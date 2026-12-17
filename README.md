@@ -35,4 +35,12 @@ python3 build.py
 npx wrangler pages deploy . --project-name=gasbase --branch=main
 ```
 
+## Support
+
+egytronic.official@googlemail.com
+
+## Team
+
+Built by **[Egytronic team](https://egytronic.pages.dev/)** (Egypt) — Youssef Khamis Ibrahim and contributors.
+
 MIT licensed.
