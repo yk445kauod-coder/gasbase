@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>melonBase docs — API, MCP and row-level security</title>
+<meta name="description" content="melonBase reference: REST actions, row-level security, MCP tools, files, sites and self-hosting. Free and MIT licensed.">
+<link rel="canonical" href="https://melonbase.pages.dev/docs/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --paper:#FBFAF6; --panel:#fff; --ink:#141210; --ink2:#3A3531; --muted:#6C6560;
+  --faint:#9A928B; --line:#E7E2D8; --line2:#D9D3C7; --melon:#E8503A; --rind:#2F7D4F;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  --r:12px; --sh:0 1px 2px rgba(20,18,16,.05),0 8px 24px -18px rgba(20,18,16,.3);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+code,kbd,pre{font-family:var(--mono)}
+#hdr{position:sticky;top:0;z-index:40;background:rgba(251,250,246,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:16px;text-decoration:none}
+.brand img{width:26px;height:26px}
+.brand b{color:var(--melon)}
+.nav .sp{flex:1}
+.nav a.l{font-size:13.5px;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:8px}
+.nav a.l:hover{color:var(--ink);background:#F1EEE6}
+.nav a.l.on{color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:9px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--ink)}
+.shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:56px}
+.side{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 62px);overflow:auto;padding:30px 0 40px}
+.side .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:18px 10px 6px}
+.side a{display:block;padding:6px 10px;border-radius:8px;font-size:13.5px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+.side a:hover{background:#F2EFE7;color:var(--ink)}
+.side a.on{color:var(--ink);font-weight:600;background:#F2EFE7;border-left-color:var(--melon)}
+.side-m{display:none}
+main{padding:34px 0 90px;min-width:0}
+.doc{max-width:760px}
+h1{font-size:clamp(1.9rem,1.2rem + 2.2vw,2.6rem);letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}
+h2{font-size:1.3rem;letter-spacing:-.02em;margin:52px 0 10px;scroll-margin-top:80px}
+h3{font-size:1rem;margin:26px 0 6px;letter-spacing:-.01em}
+p{margin:10px 0;color:var(--ink2)}
+p.lead{font-size:1.02rem;color:var(--muted);margin-bottom:24px}
+ul,ol{color:var(--ink2);padding-left:20px;margin:10px 0}
+li{margin:5px 0}
+li code,p code,td code{background:#F1EEE6;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:12.5px}
+pre{background:#171310;color:#F2EDE4;border-radius:var(--r);padding:16px 18px;overflow:auto;font-size:12.6px;line-height:1.7;margin:14px 0;border:1px solid #241E19}
+pre .c{color:#8C837A}
+pre .k{color:#F0A48F}
+pre .s{color:#9CD8B4}
+.note{border:1px solid var(--line);border-left:3px solid var(--melon);background:var(--panel);border-radius:10px;padding:13px 16px;margin:16px 0;font-size:13.5px;color:var(--ink2);box-shadow:var(--sh)}
+.note b{color:var(--ink)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:14px 0;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:10px 14px;border-bottom:1px solid var(--line);background:#FAF8F3;font-weight:500}
+td{padding:10px 14px;border-bottom:1px solid #F1EDE4;color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px;box-shadow:var(--sh)}
+.card .n{font-family:var(--mono);font-size:11px;color:var(--melon);margin-bottom:6px}
+.card b{display:block;font-size:14px;margin-bottom:4px}
+.card p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.55}
+.foot{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 60px;font-size:12.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--ink)}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;gap:0}
+  .side{display:none}
+  .side-m{display:block;margin:18px 0 4px}
+  .side-m summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:11px 14px;font-size:13.5px;font-weight:600}
+  .side-m summary::-webkit-details-marker{display:none}
+  .side-m summary::after{content:"\25BE";color:var(--faint)}
+  .side-m[open] summary::after{content:"\25B4"}
+  .side-m .lnks{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:8px 4px 0}
+  .side-m a{display:block;padding:8px 10px;font-size:13px;color:var(--muted);text-decoration:none;border-radius:8px}
+  .side-m a:hover{background:#F2EFE7;color:var(--ink)}
+  .nav{padding:0 16px;gap:10px}
+  .nav a.l{display:none}
+  .shell{padding:0 18px}
+  main{padding:20px 0 60px}
+  h2{margin-top:40px}
+}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="nav">
+    <a class="brand" href="/"><img src="/logo.svg" alt=""><span>melon<b>Base</b></span></a>
+    <span class="sp"></span>
+    <a class="l" href="/">Home</a>
+    <a class="l on" href="/docs/">Docs</a>
+    <a class="l" href="/#free">Free forever</a>
+    <a class="btn" href="/app">Open console</a>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Docs">
+    <div class="grp">Start</div>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#endpoint">The endpoint</a>
+    <a href="#roles">Roles &amp; keys</a>
+    <div class="grp">Reference</div>
+    <a href="#projects">Projects</a>
+    <a href="#schema">Tables</a>
+    <a href="#rows">Rows</a>
+    <a href="#rls">Row-level security</a>
+    <a href="#auth">End users</a>
+    <a href="#files">Files</a>
+    <a href="#sites">Sites</a>
+    <a href="#functions">Edge functions</a>
+    <a href="#auto-deploy">Auto-deploy on push</a>
+    <a href="#domain">Custom domain</a>
+    <a href="#services">Google services</a>
+    <div class="grp">Agents</div>
+    <a href="#mcp">MCP server</a>
+    <a href="#agents">Agent setup</a>
+    <a href="#tools">Tool list</a>
+    <div class="grp">Operate</div>
+    <a href="#limits">Limits</a>
+    <a href="#selfhost">Self-hosting</a>
+  </nav>
+
+  <main>
+    <details class="side-m">
+      <summary>On this page</summary>
+      <div class="lnks">
+        <a href="#quickstart">Quickstart</a>
+        <a href="#endpoint">The endpoint</a>
+        <a href="#roles">Roles &amp; keys</a>
+        <a href="#projects">Projects</a>
+        <a href="#schema">Tables</a>
+        <a href="#rows">Rows</a>
+        <a href="#sql">SQL</a>
+        <a href="#storage">Storage (S3)</a>
+        <a href="#realtime">Real-time</a>
+        <a href="#rls">Row-level security</a>
+        <a href="#auth">End users</a>
+        <a href="#files">Files</a>
+        <a href="#sites">Sites</a>
+        <a href="#auto-deploy">Auto-deploy</a>
+        <a href="#domain">Custom domain</a>
+        <a href="#mcp">MCP server</a>
+        <a href="#agents">Agent setup</a>
+        <a href="#limits">Limits</a>
+        <a href="#selfhost">Self-hosting</a>
+      </div>
+    </details>
+
+    <article class="doc">
+      <h1>melonBase docs</h1>
+      <p class="lead">One JSON endpoint, one MCP server, and a data folder in your own Google Drive. Everything below is what the platform actually does — no tiers, no license keys.</p>
+
+      <h2 id="quickstart">Quickstart</h2>
+      <div class="cards">
+        <div class="card"><div class="n">01</div><b>Create a project</b><p>Open the console and sign up — a Drive folder with schema and keys appears.</p></div>
+        <div class="card"><div class="n">02</div><b>Add a table</b><p>Columns, types and two policies: who may read, who may write.</p></div>
+        <div class="card"><div class="n">03</div><b>Call the endpoint</b><p>POST an <code>action</code> with your key. Or let an agent do it over MCP.</p></div>
+      </div>
+      <pre><span class="c"># create a table with row-level security on</span>
+curl -X POST <span class="s">https://melonbase.pages.dev/api</span> \
+  -H <span class="k">'content-type: text/plain'</span> \
+  -d <span class="k">'{
+    "action": "tableCreate",
+    "payload": {
+      "project": "notes",
+      "table": "notes",
+      "columns": [{"name":"title","type":"text"},{"name":"done","type":"bool"}],
+      "read": "auth",
+      "write": "own"
+    },
+    "token": "&lt;service key&gt;"
+  }'</span></pre>
+
+      <h2 id="endpoint">The endpoint</h2>
+      <p>Every call is a <code>POST</code> to <code>/api</code> with a JSON body of three fields. There is no path per resource; the action name <em>is</em> the route.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>action</code></td><td>string</td><td>The operation — <code>rows</code>, <code>rowInsert</code>, <code>tableCreate</code>, …</td></tr>
+          <tr><td><code>payload</code></td><td>object</td><td>Action arguments. Always includes <code>project</code> for project-scoped actions.</td></tr>
+          <tr><td><code>token</code></td><td>string</td><td>A user token, the project service key, or the anon key.</td></tr>
+        </tbody>
+      </table></div>
+      <p>The response shape never changes:</p>
+      <pre><span class="c">// success</span>
+{ <span class="k">"ok"</span>: true, <span class="k">"data"</span>: { … } }
+
+<span class="c">// failure — the message names the policy that rejected the call</span>
+{ <span class="k">"ok"</span>: false, <span class="k">"error"</span>: <span class="s">"Forbidden: cannot read \"notes\" (role=none read=auth rls=true)"</span> }</pre>
+      <div class="note"><b>Content type.</b> Send <code>text/plain</code>. Apps Script rejects some <code>application/json</code> preflights, and the body is parsed as JSON either way.</div>
+
+      <h2 id="roles">Roles &amp; keys</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Role</th><th>Comes from</th><th>Can do</th></tr></thead>
+        <tbody>
+          <tr><td><code>master</code></td><td>Founder password</td><td>Everything, including the control plane.</td></tr>
+          <tr><td><code>dev</code></td><td>Developer login (console)</td><td>Manage only the projects it owns.</td></tr>
+          <tr><td><code>service</code></td><td>Project service key</td><td>Bypass policies. Server-side only.</td></tr>
+          <tr><td><code>user</code></td><td>End-user login token</td><td>Read and write within each table's policies.</td></tr>
+          <tr><td><code>anon</code></td><td>Project anon key</td><td>Only tables with <code>read: "public"</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>Key hygiene.</b> The anon key is safe in a browser. The service key is not — it ignores row policies, so keep it in agent config or a server function.</div>
+
+      <h2 id="projects">Projects</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>projects</code></td><td>—</td><td>Every project the caller may see.</td></tr>
+          <tr><td><code>projectCreate</code></td><td><code>name</code></td><td>Project with <code>anonKey</code> and <code>serviceKey</code>.</td></tr>
+          <tr><td><code>projectRename</code></td><td><code>project</code>, <code>name</code></td><td>Updated project.</td></tr>
+          <tr><td><code>projectRotate</code></td><td><code>project</code></td><td>Fresh anon + service keys.</td></tr>
+          <tr><td><code>projectStats</code></td><td><code>project</code></td><td>Table, row and file counts.</td></tr>
+          <tr><td><code>projectExport</code></td><td><code>project</code></td><td>Full JSON snapshot.</td></tr>
+          <tr><td><code>projectImport</code></td><td><code>project</code>, <code>dump</code></td><td>Restore a snapshot.</td></tr>
+          <tr><td><code>projectDelete</code></td><td><code>project</code></td><td>Removes the folder.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="schema">Tables</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>tables</code></td><td><code>project</code></td><td>Schema for every table.</td></tr>
+          <tr><td><code>tableCreate</code></td><td><code>project</code>, <code>table</code>, <code>columns</code>, <code>read</code>, <code>write</code></td><td>Columns are <code>{name, type}</code>: text, number, bool, date, json.</td></tr>
+          <tr><td><code>tableAlter</code></td><td><code>project</code>, <code>table</code>, <code>columns</code>, <code>read</code>, <code>write</code></td><td>Adds columns, changes policies.</td></tr>
+          <tr><td><code>tableDrop</code></td><td><code>project</code>, <code>table</code></td><td>Deletes the table and its rows.</td></tr>
+          <tr><td><code>rlsEnable</code></td><td><code>project</code></td><td>Locks every table: <code>read: auth</code>, <code>write: own</code>.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="rows">Rows</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>rows</code></td><td><code>project</code>, <code>table</code>, <code>where</code>, <code>order</code>, <code>limit</code>, <code>offset</code></td><td>Query. Returns <code>{rows, total}</code>.</td></tr>
+          <tr><td><code>rowInsert</code></td><td><code>rows</code> (array) or <code>row</code></td><td>Stamps <code>_owner</code> when the table is owner-scoped.</td></tr>
+          <tr><td><code>rowUpdate</code></td><td><code>id</code> or <code>where</code>, <code>patch</code></td><td>Scoped to the caller's rows on <code>write: own</code>.</td></tr>
+          <tr><td><code>rowDelete</code></td><td><code>id</code> or <code>where</code></td><td>Same scoping as update.</td></tr>
+          <tr><td><code>changes</code></td><td><code>project</code>, <code>since</code></td><td>Event log since a timestamp, for live UIs.</td></tr>
+        </tbody>
+      </table></div>
+      <pre><span class="c"># where takes a plain object; operators are gt, gte, lt, lte, ne, in, contains</span>
+{ <span class="k">"action"</span>: <span class="s">"rows"</span>,
+  <span class="k">"payload"</span>: { <span class="k">"project"</span>: <span class="s">"notes"</span>, <span class="k">"table"</span>: <span class="s">"notes"</span>,
+               <span class="k">"where"</span>: { <span class="k">"done"</span>: false, <span class="k">"title"</span>: { <span class="k">"contains"</span>: <span class="s">"ship"</span> } },
+               <span class="k">"order"</span>: <span class="s">"-createdAt"</span>, <span class="k">"limit"</span>: 20 },
+  <span class="k">"token"</span>: <span class="s">"&lt;anon or user token&gt;"</span> }</pre>
+
+      <h2 id="sql">SQL</h2>
+      <p>The same rows are queryable with SQL. It is not a translation layer: <code>JOIN</code>, <code>GROUP BY</code>,
+        aggregates, <code>RETURNING</code> and DDL all run against the project's tables, so an agent can model data
+        the way it would in Postgres.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Statement</th><th>Supported</th></tr></thead>
+        <tbody>
+          <tr><td><code>SELECT</code></td><td><code>DISTINCT</code>, <code>JOIN</code>/<code>LEFT JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, <code>LIMIT</code>/<code>OFFSET</code>, aliases</td></tr>
+          <tr><td><code>INSERT</code></td><td>Multi-row <code>VALUES</code>, <code>RETURNING</code></td></tr>
+          <tr><td><code>UPDATE</code></td><td><code>SET col = expr</code>, <code>WHERE</code>, <code>RETURNING</code></td></tr>
+          <tr><td><code>DELETE</code></td><td><code>WHERE</code>, <code>RETURNING</code></td></tr>
+          <tr><td>DDL</td><td><code>CREATE TABLE</code>, <code>ALTER TABLE … ADD/DROP COLUMN</code>, <code>DROP TABLE</code>, <code>SHOW TABLES</code>, <code>DESCRIBE</code></td></tr>
+        </tbody>
+      </table></div>
+      <pre><span class="c"># one statement, or many separated by ;</span>
+POST <span class="s">/sql</span>
+{ <span class="k">"project"</span>: <span class="s">"notes"</span>, <span class="k">"key"</span>: <span class="s">"&lt;service key&gt;"</span>,
+  <span class="k">"sql"</span>: <span class="s">"select u.name, count(n.id) as notes
+          from users u left join notes n on n.owner = u.id
+          group by u.name order by notes desc limit 10;"</span> }</pre>
+      <p>The response is <code>{ok, data:{command, rowCount, columns, rows, ms}}</code>; with several statements it is
+        <code>{statements:[…]}</code>. Filters, policies and validation are identical to the REST actions — SQL is another
+        door into the same store, not a bypass.</p>
+
+      <h2 id="storage">Storage (S3)</h2>
+      <p>Buckets hold objects, object keys may contain slashes, and every object has an ETag and a content type. The
+        bytes are streamed by the edge worker, so an image loads as an image — no base64 in the URL.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Request</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>PUT /s3/&lt;project&gt;/&lt;bucket&gt;</code></td><td>Create a bucket.</td></tr>
+          <tr><td><code>PUT /s3/&lt;project&gt;/&lt;bucket&gt;/&lt;key&gt;</code></td><td>Upload bytes (any content type).</td></tr>
+          <tr><td><code>GET /s3/&lt;project&gt;/&lt;bucket&gt;/&lt;key&gt;</code></td><td>Download; sends <code>ETag</code>, <code>Content-Type</code>, <code>Cache-Control</code> and honours <code>If-None-Match</code>.</td></tr>
+          <tr><td><code>HEAD</code></td><td>Metadata only.</td></tr>
+          <tr><td><code>GET /s3/&lt;project&gt;/&lt;bucket&gt;?prefix=&amp;delimiter=/</code></td><td>List keys; a delimiter collapses "folders".</td></tr>
+          <tr><td><code>DELETE</code></td><td>Remove one object, or a list with <code>?keys=</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Authentication is the same key you already use, sent as <code>x-mb-key</code>. For browsers, ask for a signed
+        URL instead of shipping a key:</p>
+      <pre>POST <span class="s">/api</span>
+{ <span class="k">"action"</span>: <span class="s">"s3Presign"</span>,
+  <span class="k">"payload"</span>: { <span class="k">"project"</span>: <span class="s">"notes"</span>, <span class="k">"bucket"</span>: <span class="s">"media"</span>,
+               <span class="k">"objectKey"</span>: <span class="s">"avatars/ada.png"</span>, <span class="k">"op"</span>: <span class="s">"get"</span>, <span class="k">"ttl"</span>: 900 },
+  <span class="k">"token"</span>: <span class="s">"&lt;service key&gt;"</span> }
+<span class="c"># -> { url: "https://…/s3/…?exp=…&amp;sig=…", expires: … }</span></pre>
+      <div class="note"><b>Signing is stateless.</b> The signature is an HMAC over bucket, key, operation and expiry, so a link
+        cannot be edited into a different object, and it stops working on its own.</div>
+
+      <h2 id="realtime">Real-time</h2>
+      <p>Every write appends to a change log. A client takes a snapshot, then long-polls for everything after its cursor.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>rtSnapshot</code></td><td><code>project</code>, <code>tables</code></td><td>Current rows plus the cursor to start from.</td></tr>
+          <tr><td><code>rtPoll</code></td><td><code>project</code>, <code>since</code>, <code>wait</code> (1–25s)</td><td>Returns as soon as a row changes, or an empty list on timeout.</td></tr>
+          <tr><td><code>rtChanges</code></td><td><code>project</code>, <code>since</code></td><td>Non-blocking read of the same feed.</td></tr>
+        </tbody>
+      </table></div>
+      <pre><span class="c">// browser: one connection, no reload</span>
+<span class="k">let</span> { tables, cursor } = <span class="k">await</span> api(<span class="s">'rtSnapshot'</span>, { tables: <span class="s">'notes'</span> });
+<span class="k">for</span> (;;) {
+  <span class="k">const</span> r = <span class="k">await</span> api(<span class="s">'rtPoll'</span>, { since: cursor, wait: 20 });
+  cursor = r.cursor;
+  r.events.forEach(e =&gt; patch(e.table, e.op, e.ids));
+}</pre>
+      <p>Events look like <code>{seq, ts, table, op, ids}</code>; a timeout (<code>events: []</code>) is normal and means
+        "still connected".</p>
+
+      <h2 id="rls">Row-level security</h2>
+      <p>Each table carries two policies. They are evaluated before any row is read or written, so a rejected call never touches storage.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Policy</th><th>Value</th><th>Who gets through</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3"><code>read</code></td><td><code>public</code></td><td>Anyone with the anon key.</td></tr>
+          <tr><td><code>auth</code></td><td>Signed-in end users, developers and service keys.</td></tr>
+          <tr><td><code>own</code></td><td>Signed-in users, limited to rows where <code>_owner</code> matches them.</td></tr>
+          <tr><td rowspan="3"><code>write</code></td><td><code>service</code></td><td>Service key and developers only — the client can never write.</td></tr>
+          <tr><td><code>auth</code></td><td>Any signed-in user.</td></tr>
+          <tr><td><code>own</code></td><td>Signed-in users, only on their own rows. Inserts are stamped with <code>_owner</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>What that looks like in practice</h3>
+      <pre><span class="c"># anonymous call against a locked table</span>
+{ <span class="k">"ok"</span>: false,
+  <span class="k">"error"</span>: <span class="s">"Forbidden: cannot read \"notes\" (role=none read=auth rls=true)"</span> }
+
+<span class="c"># same call with a signed-in user — only their rows come back</span>
+{ <span class="k">"ok"</span>: true,
+  <span class="k">"data"</span>: { <span class="k">"rows"</span>: [ { <span class="k">"id"</span>: <span class="s">"r_9f2"</span>, <span class="k">"title"</span>: <span class="s">"Ship it"</span>, <span class="k">"_owner"</span>: <span class="s">"you@acme.dev"</span> } ],
+            <span class="k">"total"</span>: 1 } }</pre>
+      <div class="note"><b>Trusted roles bypass.</b> <code>master</code>, <code>dev</code> and <code>service</code> skip row scoping so an agent or an admin view can read everything. That is why the service key never ships to a browser.</div>
+
+      <h2 id="auth">End users</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>signup</code></td><td><code>project</code>, <code>email</code>, <code>password</code>, <code>meta</code></td><td>Creates an end user and returns a token.</td></tr>
+          <tr><td><code>login</code></td><td><code>project</code>, <code>email</code>, <code>password</code></td><td>Returns a token to send as <code>token</code>.</td></tr>
+          <tr><td><code>me</code></td><td><code>project</code></td><td>The caller's uid and email.</td></tr>
+          <tr><td><code>users</code></td><td><code>project</code></td><td>List end users (developer or service key).</td></tr>
+          <tr><td><code>userCreate</code></td><td><code>project</code>, <code>email</code>, <code>password</code></td><td>Admin-side creation.</td></tr>
+          <tr><td><code>userPassword</code></td><td><code>project</code>, <code>id</code>, <code>password</code></td><td>Reset a password.</td></tr>
+          <tr><td><code>userDelete</code></td><td><code>project</code>, <code>id</code></td><td>Remove an end user.</td></tr>
+        </tbody>
+      </table></div>
+      <pre><span class="c"># sign a user up, then reuse the token</span>
+curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span class="k">'content-type: text/plain'</span> \
+  -d <span class="k">'{"action":"signup","payload":{"project":"notes","email":"you@acme.dev","password":"…"}}'</span>
+
+<span class="c"># → { "ok": true, "data": { "token": "u_…", "uid": "u_3", "email": "you@acme.dev" } }</span></pre>
+
+      <h2 id="files">Files</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>upload</code></td><td><code>project</code>, <code>name</code>, <code>data</code> (base64), <code>folder</code></td><td>Writes into the project's Drive folder.</td></tr>
+          <tr><td><code>files</code></td><td><code>project</code>, <code>folder</code></td><td>Lists files with sizes.</td></tr>
+          <tr><td><code>download</code></td><td><code>project</code>, <code>id</code></td><td>Returns the file as base64.</td></tr>
+          <tr><td><code>fileShare</code></td><td><code>project</code>, <code>id</code></td><td>Creates a public share link.</td></tr>
+          <tr><td><code>fileDelete</code></td><td><code>project</code>, <code>id</code></td><td>Moves the file to trash.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="sites">Sites</h2>
+      <p>Static hosting out of the same folder. Publish an HTML string and it is served at <code>/s/&lt;project&gt;/&lt;site&gt;/</code>.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>sitePut</code></td><td><code>project</code>, <code>site</code>, <code>path</code>, <code>html</code></td><td>Create or overwrite a page.</td></tr>
+          <tr><td><code>siteList</code></td><td><code>project</code>, <code>site</code></td><td>Every published path.</td></tr>
+          <tr><td><code>siteDelete</code></td><td><code>project</code>, <code>site</code>, <code>path</code></td><td>Remove one page.</td></tr>
+        </tbody>
+      </table></div>
+      <pre><span class="c"># an agent can publish a whole page in one call</span>
+{ <span class="k">"action"</span>: <span class="s">"sitePut"</span>,
+  <span class="k">"payload"</span>: { <span class="k">"project"</span>: <span class="s">"notes"</span>, <span class="k">"site"</span>: <span class="s">"app"</span>, <span class="k">"path"</span>: <span class="s">"index.html"</span>,
+               <span class="k">"html"</span>: <span class="s">"&lt;h1&gt;Notes&lt;/h1&gt;"</span> },
+  <span class="k">"token"</span>: <span class="s">"&lt;service key&gt;"</span> }</pre>
+
+      <h3 id="functions">Edge functions — synchronous by design</h3>
+      <p>Apps Script has no <code>await</code>. A site function receives <code>(req, env, mb)</code> and
+        must return a value, not a Promise. <code>mb.fetch</code>, <code>mb.json</code>,
+        <code>mb.text</code>, <code>mb.log</code> and every table binding are synchronous.</p>
+      <pre><span class="c">// saved as-is — async/await are stripped at save time, outside strings</span>
+<span class="k">async function</span> fetch(req, env, mb) {
+  <span class="k">const</span> res = <span class="k">await</span> mb.fetch(<span class="s">'https://api.example.com/price'</span>); <span class="c">// await removed</span>
+  <span class="k">return</span> mb.json({ status: res.status, body: res.text });
+}</pre>
+      <p class="note">If a function still returns a Promise (for example <code>fetch()</code> from a copied
+        snippet), the runtime answers <code>500</code> with a message telling you to use
+        <code>mb.fetch</code>. Real parallelism needs an external server — Apps Script is single-threaded.</p>
+
+      <h3 id="auto-deploy">Auto-deploy on push (GitHub webhook)</h3>
+      <p>Console → <b>النشر</b> → <b>GitHub</b> → the “نشر تلقائي مع كل push” card. It shows the endpoint
+        and the HMAC secret. In GitHub: <i>Settings → Webhooks → Add webhook</i>, paste both,
+        <code>Content type: application/json</code>, event <code>push</code>.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Who</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td><code>siteHookGet</code></td><td>owner (<code>dev</code>)</td><td>Endpoint, secret, repo, branch, folder, last run.</td></tr>
+          <tr><td><code>siteHookSet</code></td><td>owner</td><td>Save repo/branch/folder, rotate the secret, pause the hook.</td></tr>
+          <tr><td><code>POST /__mb/hooks/github/&lt;project&gt;</code></td><td>GitHub</td><td>Verified with <code>X-Hub-Signature-256</code>, then the tree is downloaded and published.</td></tr>
+        </tbody>
+      </table></div>
+      <p>The secret never leaves Apps Script: the edge forwards the raw body, Apps Script verifies the
+        signature and returns a short-lived publish token, the edge downloads the repo as a tarball
+        (no API rate limit), and Apps Script writes the files into Drive. A bad or missing signature is
+        rejected with <code>400</code>/<code>401</code> — nothing is published.</p>
+      <p class="note">Manual “نشر الآن / مزامنة” still works without a webhook; the webhook just removes the
+        button press. Both paths share the same importer.</p>
+
+      <h3 id="domain">Custom domain</h3>
+      <p>Sites are served from <code>melonbase.pages.dev/s/&lt;project&gt;/</code>. A domain of your own needs a
+        tiny Cloudflare Worker that proxies to that path — same as before, nothing hidden:</p>
+      <pre><span class="c">// worker.js — bind it to your domain in Cloudflare</span>
+<span class="k">export default</span> {
+  <span class="k">async</span> fetch(req) {
+    <span class="k">const</span> url = <span class="k">new</span> URL(req.url);
+    <span class="k">const</span> upstream = <span class="s">'https://melonbase.pages.dev/s/&lt;project&gt;'</span> + url.pathname + url.search;
+    <span class="k">return</span> fetch(upstream, { method: req.method, headers: req.headers, body: req.body });
+  }
+}</pre>
+      <p>Point the Worker at your zone (or a route such as <code>app.example.com/*</code>) and the site is
+        live on your domain with your TLS certificate.</p>
+
+      <h2 id="services">Google services</h2>
+      <p>Thin wrappers so an agent can reach Gmail, Calendar, Docs and Sheets without its own OAuth setup.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Action</th><th>Payload</th></tr></thead>
+        <tbody>
+          <tr><td><code>sendEmail</code></td><td><code>to</code>, <code>subject</code>, <code>body</code></td></tr>
+          <tr><td><code>createEvent</code></td><td><code>title</code>, <code>start</code>, <code>end</code></td></tr>
+          <tr><td><code>createDoc</code></td><td><code>name</code>, <code>body</code></td></tr>
+          <tr><td><code>sheetAppend</code> / <code>sheetRead</code></td><td><code>id</code>, <code>values</code> / <code>id</code>, <code>range</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="mcp">MCP server</h2>
+      <p>There are two ways to give an agent this database: the <b>hosted endpoint</b> (nothing to install)
+        or the <b>local server</b> (same tools, stdio). Both expose the same 50 tools.</p>
+
+      <h3>Hosted — recommended</h3>
+      <p>One URL per project, JSON-RPC 2.0 over HTTP (Streamable HTTP, JSON responses). The project goes in
+        the path, the service key in the header.</p>
+      <pre>POST <span class="s">https://melonbase.pages.dev/mcp/&lt;project&gt;</span>
+<span class="k">Authorization</span>: Bearer <span class="s">&lt;service key&gt;</span>
+<span class="k">Content-Type</span>: application/json
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {} }</pre>
+      <p>Methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>,
+        <code>resources/list</code>, <code>resources/read</code>, <code>prompts/list</code>, <code>prompts/get</code>,
+        <code>ping</code>. Resources: <code>melonbase://schema</code> and
+        <code>melonbase://guide/&lt;sql|storage|realtime|rls|mcp&gt;</code>.</p>
+
+      <h3>Claude Code</h3>
+      <pre>claude mcp add --transport http melonbase \
+  <span class="s">https://melonbase.pages.dev/mcp/&lt;project&gt;</span> \
+  --header <span class="s">"Authorization: Bearer &lt;service key&gt;"</span></pre>
+
+      <h3>Cursor, VS Code, Cline, Roo, Windsurf, OpenCode, Antigravity</h3>
+      <pre>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"melonbase"</span>: {
+      <span class="k">"url"</span>: <span class="s">"https://melonbase.pages.dev/mcp/&lt;project&gt;"</span>,
+      <span class="k">"headers"</span>: { <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;service key&gt;"</span> }
+    }
+  }
+}</pre>
+      <p>VS Code uses <code>"servers"</code> and <code>"type": "http"</code>; Windsurf uses
+        <code>"serverUrl"</code>; OpenCode uses <code>"type": "remote"</code> under <code>mcp</code>.
+        The console's <b>Agents</b> tab renders the exact snippet for each one.</p>
+
+      <h3>Local server (stdio)</h3>
+      <p>For clients that only speak stdio — Codex CLI, Zed, Continue, Neovim, or a locked-down network.
+        No dependencies beyond Node 18.</p>
+      <pre>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"melonbase"</span>: {
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"melonbase-mcp"</span>],
+      <span class="k">"env"</span>: {
+        <span class="k">"MELONBASE_URL"</span>: <span class="s">"https://melonbase.pages.dev"</span>,
+        <span class="k">"MELONBASE_PROJECT"</span>: <span class="s">"&lt;project&gt;"</span>,
+        <span class="k">"MELONBASE_KEY"</span>: <span class="s">"&lt;service key&gt;"</span>
+      }
+    }
+  }
+}</pre>
+      <div class="note"><b>Agents without MCP</b> — Lovable, Bolt, Grok, Replit and anything else that can
+        call an HTTP API use <code>POST /api</code> with the same key. No adapter needed.</div>
+
+            <p class="note"><b>٣٤ وكيلًا جاهزًا في اللوحة</b> (صفحة الوكلاء): Claude Code، Claude، ChatGPT، Codex CLI،
+        Cursor، VS Code، GitHub Copilot CLI، Windsurf، Grok Build، Z.ai، Zed، Gemini CLI، Antigravity،
+        OpenCode، OpenHands، Devin، Pi، Autopilot، RS Code، Muse Agent، HVY، Instinct، Cline، Roo Code،
+        Continue، Neovim، JetBrains، Mistral، Replit، Bolt.new، Lovable، v0، Ollama، Hugging Face.
+        كل وكيل بياخد نفس الـ<code>/mcp/&lt;project&gt;</code> ونفس هيدر <code>Authorization: Bearer &lt;service-key&gt;</code>؛
+        اللي مش بيدعم MCP بياخد REST مباشر. أي عميل MCP تاني هيشتغل بنفس الاتنين من غير إعداد.</p>
+
+<h2 id="tools">Tool list</h2>
+      <p>Fifty tools. The server also exposes <b>resources</b> (live schema, guides) and <b>prompts</b>
+        (<code>build-app</code>, <code>add-realtime</code>, <code>migrate-data</code>) so a client can start from a recipe.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Tool</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>mb_bootstrap</code></td><td>Project + keys + endpoint + the prompt to give the agent.</td></tr>
+          <tr><td><code>mb_list_projects</code></td><td>Every project the key can see.</td></tr>
+          <tr><td><code>mb_create_project</code></td><td>New project with anon and service keys.</td></tr>
+          <tr><td><code>mb_list_tables</code></td><td>Schema of every table.</td></tr>
+          <tr><td><code>mb_create_table</code></td><td>Columns, types and read/write policies.</td></tr>
+          <tr><td><code>mb_query_rows</code></td><td>Filter, order, limit, offset.</td></tr>
+          <tr><td><code>mb_insert_rows</code></td><td>One row or a batch.</td></tr>
+          <tr><td><code>mb_update_row</code></td><td>Patch by id or where.</td></tr>
+          <tr><td><code>mb_delete_row</code></td><td>Delete by id or where.</td></tr>
+          <tr><td><code>mb_upload_file</code></td><td>Base64 upload into Drive.</td></tr>
+          <tr><td><code>mb_list_files</code></td><td>Files and sizes.</td></tr>
+          <tr><td><code>mb_create_user</code></td><td>End user with email and password.</td></tr>
+          <tr><td><code>mb_publish_site</code></td><td>Publish an HTML page as a site.</td></tr>
+          <tr><td><code>mb_list_sites</code></td><td>Published paths per site.</td></tr>
+          <tr><td><code>mb_export_project</code></td><td>Full JSON snapshot.</td></tr>
+          <tr><td><code>mb_import_project</code></td><td>Restore a snapshot.</td></tr>
+          <tr><td><code>mb_api_reference</code></td><td>The whole API as text, so the agent can self-serve.</td></tr>
+          <tr><td><code>mb_sql</code></td><td>Run SQL: joins, aggregates, DDL, <code>RETURNING</code>.</td></tr>
+          <tr><td><code>mb_sql_preview</code></td><td>Show which tables a statement touches before running it.</td></tr>
+          <tr><td><code>mb_describe_table</code></td><td>Columns, types and foreign keys.</td></tr>
+          <tr><td><code>mb_alter_table</code></td><td>Add or drop a column in place.</td></tr>
+          <tr><td><code>mb_drop_table</code></td><td>Drop a table and its rows.</td></tr>
+          <tr><td><code>mb_generate_types</code></td><td>TypeScript interfaces for every table.</td></tr>
+          <tr><td><code>mb_upsert_rows</code></td><td>Insert or merge on a key, safe to re-run.</td></tr>
+          <tr><td><code>mb_update_where</code></td><td>Update every matching row in one statement.</td></tr>
+          <tr><td><code>mb_delete_where</code></td><td>Delete by filter, returning what was removed.</td></tr>
+          <tr><td><code>mb_count_rows</code></td><td>Count, optionally grouped.</td></tr>
+          <tr><td><code>mb_aggregate</code></td><td>sum / avg / min / max / count, optionally grouped.</td></tr>
+          <tr><td><code>mb_search</code></td><td>Text search across chosen columns.</td></tr>
+          <tr><td><code>mb_create_bucket</code> · <code>mb_list_buckets</code> · <code>mb_delete_bucket</code></td><td>Bucket lifecycle.</td></tr>
+          <tr><td><code>mb_put_object</code> · <code>mb_get_object</code> · <code>mb_head_object</code></td><td>Object bytes and metadata.</td></tr>
+          <tr><td><code>mb_list_objects</code> · <code>mb_copy_object</code> · <code>mb_delete_object</code></td><td>Prefix listing, copy, delete.</td></tr>
+          <tr><td><code>mb_presign</code></td><td>Time-limited URL an agent can hand to a browser.</td></tr>
+          <tr><td><code>mb_storage_stat</code></td><td>Buckets, objects and bytes.</td></tr>
+          <tr><td><code>mb_snapshot</code> · <code>mb_watch</code> · <code>mb_changes</code></td><td>Real-time: snapshot, long-poll, drain.</td></tr>
+          <tr><td><code>mb_guide</code></td><td>Short in-server guides: sql, storage, realtime, rls, mcp.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="agents">Agent setup</h2>
+      <p>The <b>Agents</b> tab in the console lists every client with its own snippet. The short version:</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Client</th><th>Transport</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td>HTTP</td><td><code>claude mcp add --transport http …</code></td></tr>
+          <tr><td>Claude app, Cursor, Cline, Roo Code, JetBrains AI, Devin, OpenHands, Antigravity</td><td>HTTP</td><td><code>mcpServers</code> entry with <code>url</code> + headers</td></tr>
+          <tr><td>VS Code / GitHub Copilot</td><td>HTTP</td><td><code>.vscode/mcp.json</code> → <code>servers</code></td></tr>
+          <tr><td>Gemini CLI</td><td>HTTP</td><td><code>settings.json</code> → <code>httpUrl</code></td></tr>
+          <tr><td>Windsurf</td><td>HTTP</td><td><code>mcp_config.json</code> → <code>serverUrl</code></td></tr>
+          <tr><td>OpenCode</td><td>HTTP</td><td><code>opencode.json</code> → <code>mcp</code></td></tr>
+          <tr><td>Codex CLI, Zed, Continue, Neovim</td><td>stdio</td><td><code>npx -y melonbase-mcp</code> + env</td></tr>
+          <tr><td>Lovable, Bolt, Grok, Replit, v0, Ollama, Hugging Face</td><td>REST</td><td><code>POST /api</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="limits">Limits</h2>
+      <p>There is one plan. These numbers are fair-use guards for the shared Google quota — not a paywall, and nothing is unlockable.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Resource</th><th>Limit</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Projects</td><td>20</td><td>One Drive folder each.</td></tr>
+          <tr><td>Rows per project</td><td>200,000</td><td>JSON files stay fast to parse under this.</td></tr>
+          <tr><td>Storage per project</td><td>2 GB</td><td>Your own Drive quota backs it.</td></tr>
+          <tr><td>Custom domains</td><td>5</td><td>One per site.</td></tr>
+          <tr><td>Script runtime</td><td>6 min / call</td><td>A Google Apps Script ceiling, not ours.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>Outgrowing them?</b> Run your own copy — the limits then come from your own Google account, not from this instance.</div>
+
+      <h3>What actually happens as traffic grows</h3>
+      <p>The pages themselves are static: Cloudflare serves them and they never touch Google. Only the data calls
+        (<code>/api</code>, <code>/mcp</code>, <code>/s3</code>) run inside Apps Script, and those are bounded by the
+        quota of the Google account that owns the deployment.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Google ceiling (free account)</th><th>Number</th><th>What you feel</th></tr></thead>
+        <tbody>
+          <tr><td>Script runtime per day</td><td>90 minutes</td><td>~50,000 calls at 100 ms each, then calls start failing for the rest of the day.</td></tr>
+          <tr><td>Runtime per single call</td><td>6 minutes</td><td>A very large export or migration gets cut off; split it.</td></tr>
+          <tr><td>Concurrent executions</td><td>~30</td><td>Above that requests queue; the edge waits, some time out at 30 s.</td></tr>
+          <tr><td>Outbound fetches</td><td>20,000 / day</td><td>Only matters if your code calls external APIs from the script.</td></tr>
+          <tr><td>Email</td><td>100 / day</td><td><code>mb_send_email</code> stops for the day.</td></tr>
+          <tr><td>Drive</td><td>15 GB</td><td>Data plus every published page lives here.</td></tr>
+        </tbody>
+      </table></div>
+      <p>So: a busy landing page never falls over, because it is cached HTML. A data-heavy app with thousands of
+        active users in one day will hit the daily runtime ceiling — the honest answer is to shard across
+        deployments (one Google account per project group) or move the hot path to a Worker with KV cache in front.
+        Nothing here is a paywall; it is the physical shape of running on a free account.</p>
+
+
+      <h2 id="selfhost">Self-hosting</h2>
+      <p>The backend is an Apps Script project that lives in your Drive; the console is static files. Nothing phones home.</p>
+      <ol>
+        <li>Create an Apps Script project and paste the backend files, or copy the folder from an existing install.</li>
+        <li>Run <code>setup()</code> once — it creates the Drive root and reports the web-app URL.</li>
+        <li>Deploy as a web app, executing as the owner, with access for anyone.</li>
+        <li>Point the console at your endpoint (or host the static files anywhere and set the API base).</li>
+      </ol>
+      <div class="note"><b>License.</b> MIT. Use it commercially, modify it, redistribute it — no attribution required beyond keeping the notice.</div>
+
+      <div class="foot">
+        <span>melonBase · MIT · free forever</span>
+        <span><a href="/">Home</a> · <a href="/app">Console</a> · <a href="/LICENSE.txt">License</a></span>
+      </div>
+    </article>
+  </main>
+</div>
+</body>
+</html>

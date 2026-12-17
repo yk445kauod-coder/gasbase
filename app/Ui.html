@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_top">
+<title>gasBase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js" crossorigin></script>
+<style>
+:root{
+  --paper:248 249 250; --panel:255 255 255; --panel2:241 243 244;
+  --line:218 220 224; --ink:32 33 36; --ink2:95 99 104; --muted:128 134 139; --faint:154 160 166;
+  --melon:26 115 232; --rind:52 168 83;
+  --tint:232 240 254; --warn:249 171 0; --danger:217 48 37;
+}
+.dark{
+  --paper:32 33 36; --panel:41 42 45; --panel2:48 49 52;
+  --line:60 64 67; --ink:232 234 237; --ink2:154 160 166; --muted:128 134 139; --faint:95 99 104;
+  --melon:138 180 248; --rind:129 201 149;
+  --tint:40 53 78; --warn:253 214 99; --danger:242 139 130;
+}
+html,body{height:100%}
+body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
+  font-family:'Roboto','Noto Sans Arabic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:rgb(var(--tint));color:rgb(var(--ink))}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgb(var(--line));border-radius:8px;border:3px solid rgb(var(--paper))}
+::-webkit-scrollbar-thumb:hover{background:rgb(var(--faint))}
+.shimmer{background:linear-gradient(90deg,rgb(var(--panel2)) 25%,rgb(var(--line)) 50%,rgb(var(--panel2)) 75%);
+  background-size:200% 100%;animation:sh 1.3s infinite linear}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes drawerin{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.anim-rise{animation:rise .3s cubic-bezier(.2,.8,.2,1) backwards}
+.anim-pop{animation:pop .18s cubic-bezier(.2,.8,.2,1)}
+.anim-drawer{animation:drawerin .26s cubic-bezier(.2,.8,.2,1)}
+.anim-toast{animation:slidein .2s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.gb-card{border-radius:8px;border:1px solid rgb(var(--line));background:rgb(var(--panel));box-shadow:none}
+.gb-card:hover{box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.gb-nav-item{border-radius:0 16px 16px 0}
+.gb-nav-item[data-active="1"]{background:rgb(var(--tint));color:rgb(var(--melon));font-weight:500}
+.gb-topbar{background:rgb(var(--panel));border-bottom:1px solid rgb(var(--line))}
+/* material radius */
+#root .rounded-2xl{border-radius:12px}
+#root .rounded-xl{border-radius:8px}
+#root .rounded-lg{border-radius:8px}
+</style>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          paper:'rgb(var(--paper) / <alpha-value>)', panel:'rgb(var(--panel) / <alpha-value>)',
+          panel2:'rgb(var(--panel2) / <alpha-value>)', line:'rgb(var(--line) / <alpha-value>)',
+          ink:'rgb(var(--ink) / <alpha-value>)', ink2:'rgb(var(--ink2) / <alpha-value>)',
+          muted:'rgb(var(--muted) / <alpha-value>)', faint:'rgb(var(--faint) / <alpha-value>)',
+          melon:'rgb(var(--melon) / <alpha-value>)', rind:'rgb(var(--rind) / <alpha-value>)',
+          tint:'rgb(var(--tint) / <alpha-value>)', danger:'rgb(var(--danger) / <alpha-value>)', warn:'rgb(var(--warn) / <alpha-value>)'
+        },
+        fontFamily: {
+          sans:['Roboto','Noto Sans Arabic','system-ui','sans-serif'],
+          mono:['Roboto Mono','ui-monospace','monospace'],
+          display:['Roboto','Noto Sans Arabic','sans-serif']
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body>
+<div id="boot" style="font:600 15px system-ui;padding:24px;color:#7A7367">gasBase — جارٍ التحميل…</div>
+<script>
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot');
+  if (b) b.textContent = 'ERR: ' + (e.message || '?') + ' | ' + String(e.filename || '').slice(-45) + ':' + e.lineno;
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var b = document.getElementById('boot');
+  if (b) b.textContent = 'REJ: ' + ((e.reason && e.reason.message) || e.reason);
+});
+setTimeout(function () {
+  var b = document.getElementById('boot');
+  if (!b) return;
+  if (typeof React === 'undefined') b.textContent = 'ERR: React لم يُحمّل من CDN';
+  else if (typeof htm === 'undefined') b.textContent = 'ERR: htm لم يُحمّل';
+  else if (document.getElementById('root') && !document.getElementById('root').childNodes.length)
+    b.textContent = 'ERR: React موجود لكن لم يُركّب أي عنصر';
+}, 4000);
+</script>
+<div id="root">
+  <div style="display:grid;place-items:center;height:100vh;gap:14px">
+    <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px">
+      gas<span style="color:rgb(var(--melon))">Base</span>
+    </div>
+    <div class="shimmer" style="width:160px;height:6px;border-radius:99px"></div>
+  </div>
+</div>
+<noscript>يتطلب gasBase تشغيل JavaScript.</noscript>
+<?!= include('App') ?>
+<script>
+window.__mbErr = function (msg) {
+  var d = document.getElementById('mb-err');
+  if (!d) { d = document.createElement('div'); d.id = 'mb-err'; document.body.appendChild(d); }
+  d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;background:#fff;' +
+    'border:1px solid #e4453a;border-radius:12px;padding:12px 14px;font:12.5px/1.5 ui-monospace,monospace;' +
+    'white-space:pre-wrap;max-height:40vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.18);direction:ltr;text-align:left';
+  d.textContent = 'UI error — please report: ' + msg;
+};
+window.addEventListener('error', function (e) {
+  window.__mbErr((e.error && (e.error.stack || e.error.message)) || e.message || 'unknown');
+});
+window.addEventListener('unhandledrejection', function (e) {
+  window.__mbErr(String((e.reason && (e.reason.stack || e.reason.message)) || e.reason || 'unknown'));
+});
+</script>
+</body>
+</html>

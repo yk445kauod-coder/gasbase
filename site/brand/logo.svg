@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" role="img" aria-label="gasBase">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4574B"/><stop offset="1" stop-color="#CE2F1C"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10 10)">
+    <rect width="120" height="120" rx="30" fill="url(#g)"/>
+    <path d="M60 14 C72 33 84 45 84 60 a24 24 0 0 1 -48 0 C36 45 48 33 60 14 Z" fill="#fff"/>
+    <path d="M60 40 C67 51 73 56 73 63 a13 13 0 0 1 -26 0 C47 56 53 51 60 40 Z" fill="#DC3A25"/>
+    <rect x="31" y="94" width="58" height="11" rx="5.5" fill="#fff" fill-opacity="0.92"/>
+  </g>
+  <text x="158" y="92" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="62" font-weight="800" letter-spacing="-2.2" fill="#111110">gas<tspan fill="#E8452F">Base</tspan></text>
+</svg>

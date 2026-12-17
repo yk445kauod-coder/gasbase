@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — gasBase</title>
+<meta name="description" content="How gasBase handles your Google account and data.">
+<style>
+:root{--paper:#FBFAF7;--ink:#111110;--ink2:#4A4740;--ink3:#8A857B;--line:#E8E4DB;--melon:#E8452F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 ui-sans-serif,-apple-system,"Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{display:flex;align-items:center;gap:22px;height:60px;padding:0 24px;border-bottom:1px solid var(--line)}
+.brand{font-weight:750;font-size:16px;letter-spacing:-.02em;text-decoration:none}.brand em{font-style:normal;color:var(--melon)}
+nav{margin-left:auto;display:flex;gap:20px;font-size:13.5px;font-weight:550;color:var(--ink2)}
+nav a{text-decoration:none}nav a:hover{color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:clamp(36px,6vw,64px) 24px 90px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0 0 8px}
+.sub{color:var(--ink3);font-size:13px;margin:0 0 38px}
+h2{font-size:17px;letter-spacing:-.01em;margin:34px 0 10px}
+p,li{color:var(--ink2);font-size:14.5px}
+ul{padding-left:20px}li{margin:6px 0}
+.card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:18px 20px;margin:22px 0}
+.card b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:26px 24px;color:var(--ink3);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+</style></head><body>
+<header><a class="brand" href="/">gas<em>Base</em></a>
+<nav><a href="/docs/">Docs</a><a href="/agents/">Agents</a><a href="/terms/">Terms</a></nav></header>
+<main>
+<h1>Privacy Policy</h1>
+<p class="sub">Last updated: 17 December 2026</p>
+
+<div class="card"><b>The short version.</b> gasBase runs inside your own Google account. Your data is stored in your Google Drive, not on our servers. We do not sell it, share it, or use it for advertising.</div>
+
+<h2>1. Who we are</h2>
+<p>gasBase is a backend platform that runs on Google Apps Script and stores project data in the Google Drive of the account that installed it. The service is operated by the gasBase team. For any privacy question, write to <b>support@gasbase.dev</b>.</p>
+
+<h2>2. What we access</h2>
+<ul>
+<li><b>Your Google account identity</b> — email address and display name, so the workspace knows who you are and which projects belong to you.</li>
+<li><b>Files and folders gasBase creates in your Drive</b> — project databases, uploaded files, and published site files. Access is limited to files the app itself created (Google scope <code>drive.file</code>).</li>
+<li><b>Content you put into the platform</b> — table rows, uploaded files, site files, and configuration.</li>
+</ul>
+<p>We do not request access to your Gmail, Calendar, Contacts, or to the rest of your Drive.</p>
+
+<h2>3. Where your data lives</h2>
+<p>All project data is stored in your Google Drive and in Google Apps Script properties, under your Google account. gasBase does not keep a copy of your data on its own servers. The website (gasbase.pages.dev) is static and is served by Cloudflare; it does not receive your project data.</p>
+
+<h2>4. What we do not do</h2>
+<ul>
+<li>We do not sell or rent your data.</li>
+<li>We do not use your data for advertising or profiling.</li>
+<li>We do not read your data except when you ask the platform to process it.</li>
+<li>We do not transfer your Google user data to third parties, except as needed to provide the feature you requested, or as required by law.</li>
+</ul>
+
+<h2>5. Google API Services User Data Policy</h2>
+<p>gasBase's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>6. Retention and deletion</h2>
+<ul>
+<li>Data stays in your Drive until you delete it — deleting a project removes its tables, files, and published sites.</li>
+<li>Deleting your gasBase account removes its configuration records.</li>
+<li>You can revoke the app's access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Revoking access stops the app immediately; files it created stay in your Drive and remain yours to delete.</li>
+</ul>
+
+<h2>7. Security</h2>
+<p>Traffic between your browser and the app is encrypted in transit (HTTPS). Access to a project is controlled by per-project keys and row-level rules that you configure. Because data is stored in your own Drive, its protection also depends on the security of your Google account — we recommend two-step verification.</p>
+
+<h2>8. Children</h2>
+<p>gasBase is a developer tool and is not directed to children under 13 (or under 16 in the EEA). We do not knowingly collect data from children.</p>
+
+<h2>9. Changes</h2>
+<p>If this policy changes materially, we will update the date at the top of this page and note the change on the home page.</p>
+</main>
+<footer><span>© 2026 gasBase</span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/">Home</a><a href="mailto:support@gasbase.dev">support@gasbase.dev</a></footer>
+</body></html>
