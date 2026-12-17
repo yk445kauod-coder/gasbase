@@ -1,10 +1,10 @@
 /**
- * melonBase control plane: developers (tenants), plans, quotas, edge routing.
+ * gasBase control plane: developers (tenants), plans, quotas, edge routing.
  * Developers are created by signup; each one only reaches
  * the projects they own.
  */
 
-/* melonBase is free and community-funded: one plan, no tiers, no invoices.
+/* gasBase is free and community-funded: one plan, no tiers, no invoices.
    The numbers below are fair-use guards for the shared Apps Script / Drive
    quota — they are not a paywall. */
 var FREE_PLAN = {
@@ -17,7 +17,7 @@ var FREE_PLAN = {
 /* legacy plan names keep resolving so existing developers are never locked out */
 var PLANS = { free: FREE_PLAN, community: FREE_PLAN, starter: FREE_PLAN, pro: FREE_PLAN, scale: FREE_PLAN };
 
-var PLANS_NOTE = 'melonBase مجاني بالكامل ومفتوح المصدر. الحدود حماية لحصة Google المشتركة، مش بوابة دفع.';
+var PLANS_NOTE = 'gasBase مجاني بالكامل ومفتوح المصدر. الحدود حماية لحصة Google المشتركة، مش بوابة دفع.';
 
 function platformDefault_() {
   return { version: 1, developers: [], audit: [] };

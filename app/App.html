@@ -73,10 +73,10 @@ const Btn = ({ children, onClick, v = 'ghost', s = 'md', busy, disabled, icon, c
   const base = 'inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-all duration-150 disabled:opacity-40 disabled:pointer-events-none select-none';
   const sz = { sm: 'px-2.5 py-1.5 text-[12px]', md: 'px-3.5 py-2 text-[13px]', icon: 'p-2' }[s];
   const vr = {
-    primary: 'bg-melon text-white hover:brightness-95 shadow-sm',
+    primary: 'bg-brand text-white hover:brightness-95 shadow-sm',
     ghost: 'border border-line bg-panel text-ink hover:bg-panel2',
     soft: 'bg-panel2 text-ink2 hover:bg-line',
-    danger: 'bg-melon/10 text-melon border border-melon/30 hover:bg-melon hover:text-white',
+    danger: 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white',
     bare: 'text-muted hover:text-ink hover:bg-panel2'
   }[v];
   return html`<button title=${title} onClick=${onClick} disabled=${disabled || busy} className=${base + ' ' + sz + ' ' + vr + ' ' + className}>
@@ -89,18 +89,18 @@ const Field = ({ label, children }) => html`<label className='block'>
   <span className='block text-[11.5px] font-semibold text-muted mb-1.5'>${label}</span>${children}
 </label>`;
 
-const inputCls = 'w-full rounded-lg border border-line bg-panel px-3 py-2 text-[13px] text-ink placeholder:text-faint outline-none focus:border-melon focus:ring-2 focus:ring-melon/15 transition';
+const inputCls = 'w-full rounded-lg border border-line bg-panel px-3 py-2 text-[13px] text-ink placeholder:text-faint outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition';
 
 const Toasts = ({ items }) => html`<div className='fixed bottom-10 left-5 z-[90] flex flex-col gap-2'>
   ${items.map(t => html`<div key=${t.id} className=${'anim-toast flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-[12.5px] shadow-lg ' +
-      (t.kind === 'err' ? 'bg-melon text-white' : 'bg-ink text-paper')}>
+      (t.kind === 'err' ? 'bg-brand text-white' : 'bg-ink text-paper')}>
     <${Icon} n=${t.kind === 'err' ? 'alert' : 'check'} c='w-4 h-4'/>
     <span>${t.msg}</span>
   </div>`)}
 </div>`;
 
 const Progress = ({ on }) => html`<div className='fixed top-0 right-0 left-0 h-0.5 z-[95] pointer-events-none'>
-  ${on ? html`<div className='h-full bg-melon animate-pulse' style=${{ width: '100%' }}></div>` : null}
+  ${on ? html`<div className='h-full bg-brand animate-pulse' style=${{ width: '100%' }}></div>` : null}
 </div>`;
 
 /* ---------------- app state ---------------- */
@@ -650,7 +650,7 @@ function App() {
   };
 
   if (phase === 'boot') return html`<div className='grid place-items-center h-screen gap-3'>
-    <div dir='ltr' className='font-display font-extrabold text-xl'>gas<span className='text-melon'>Base</span></div>
+    <div dir='ltr' className='font-display font-extrabold text-xl'>gas<span className='text-brand'>Base</span></div>
     <div className='shimmer w-40 h-1.5 rounded-full'></div></div>`;
 
   if (phase === 'app' && !project) return html`<${NoProject} ctx=${ctx}/>`;
@@ -697,7 +697,7 @@ function GasAuth({ err, retry, busy }) {
     <div className='w-full max-w-[420px] text-center'>
       <div className='flex items-center justify-center gap-2.5 mb-8'>
         <${Logo} s=${30}/>
-        <div dir='ltr' className='font-display font-extrabold text-lg tracking-tight'>gas<span className='text-melon'>Base</span></div>
+        <div dir='ltr' className='font-display font-extrabold text-lg tracking-tight'>gas<span className='text-brand'>Base</span></div>
       </div>
       ${err ? html`
         <div className='rounded-xl border border-line bg-panel px-4 py-3 text-[12.5px] text-ink mb-4 text-start'>
@@ -707,7 +707,7 @@ function GasAuth({ err, retry, busy }) {
         <div className='text-[13px] text-muted mb-4'>جارٍ تجهيز مساحتك على حسابك في Google…</div>`}
       <button type='button' onClick=${() => retry()}
         className=${'w-full h-11 rounded-xl font-semibold text-[13.5px] transition ' +
-          (busy ? 'bg-panel2 text-faint cursor-wait' : 'bg-melon text-white hover:brightness-95')}>
+          (busy ? 'bg-panel2 text-faint cursor-wait' : 'bg-brand text-white hover:brightness-95')}>
         ${busy ? 'لحظة…' : (err ? 'إعادة المحاولة' : 'متابعة')}
       </button>
       <p className='text-[11px] text-faint mt-4 leading-relaxed'>
@@ -794,12 +794,12 @@ function AuthScreen({ onDevSubmit, onSignup, onGoogle, onGithub, busy, error, go
 
       <div className='relative flex items-center gap-2.5'>
         <${Logo} s=${30}/>
-        <div dir='ltr' className='font-display font-extrabold text-lg tracking-tight'>gas<span className='text-melon'>Base</span></div>
+        <div dir='ltr' className='font-display font-extrabold text-lg tracking-tight'>gas<span className='text-brand'>Base</span></div>
       </div>
 
       <div className='relative max-w-[30rem]'>
         <h2 className='font-display font-extrabold text-[clamp(2rem,2.6vw,2.9rem)] leading-[1.06] tracking-[-.035em]'>
-          قاعدة بياناتك<br/>على <span className='text-melon'>درايفك</span>.
+          قاعدة بياناتك<br/>على <span className='text-brand'>درايفك</span>.
         </h2>
         <p className='mt-5 text-[13.5px] leading-relaxed text-[#F5F1E8]/55 max-w-[36ch]'>
           جداول ومصادقة وتخزين ونشر و50 أداة MCP — بلا سيرفر وبلا فاتورة.
@@ -809,7 +809,7 @@ function AuthScreen({ onDevSubmit, onSignup, onGoogle, onGithub, busy, error, go
              'صلاحية لكل صف مش لكل تطبيق',
              'يشتغل مع Claude وCursor وأي عميل MCP'].map((t) => html`
             <li key=${t} className='flex items-center gap-2.5'>
-              <span className='w-5 h-5 rounded-full grid place-items-center bg-melon/15 text-melon flex-none'>
+              <span className='w-5 h-5 rounded-full grid place-items-center bg-brand/15 text-brand flex-none'>
                 <${Icon} n='check' c='w-3 h-3'/>
               </span>
               <span>${t}</span>
@@ -824,7 +824,7 @@ function AuthScreen({ onDevSubmit, onSignup, onGoogle, onGithub, busy, error, go
       <form onSubmit=${submit} noValidate className='w-full max-w-[392px] anim-pop'>
         <div className='lg:hidden flex items-center gap-2.5 mb-8'>
           <${Logo} s=${30}/>
-          <div dir='ltr' className='font-display font-extrabold text-lg tracking-tight'>gas<span className='text-melon'>Base</span></div>
+          <div dir='ltr' className='font-display font-extrabold text-lg tracking-tight'>gas<span className='text-brand'>Base</span></div>
         </div>
 
         <h1 className='font-display font-extrabold text-[26px] leading-tight tracking-tight'>
@@ -851,7 +851,7 @@ function AuthScreen({ onDevSubmit, onSignup, onGoogle, onGithub, busy, error, go
         <//>
 
         ${error ? html`<div className='mt-1 mb-1'>
-          <p className='text-[12px] text-melon flex items-start gap-1.5 leading-relaxed'>
+          <p className='text-[12px] text-brand flex items-start gap-1.5 leading-relaxed'>
             <${Icon} n='alert' c='w-3.5 h-3.5 mt-0.5 shrink-0'/>${error}</p>
           ${/تفويض|external_request|صلاحيات|UrlFetchApp/i.test(error) ? html`<p className='mt-1.5 text-[11.5px] text-muted'>
             جرّب تحديث الصفحة (Ctrl+Shift+R) أو ادخل بالبريد وكلمة المرور — التسجيل بالبريد مش محتاج أي صلاحيات.</p>` : null}
@@ -909,7 +909,7 @@ function NoProject({ ctx }) {
     <div className='w-full max-w-[460px] bg-panel border border-line rounded-2xl p-8 shadow-xl anim-pop'>
       <div className='flex items-center gap-2.5'>
         <${Logo} s=${34}/>
-        <div dir='ltr' className='font-display font-extrabold text-xl'>gas<span className='text-melon'>Base</span></div>
+        <div dir='ltr' className='font-display font-extrabold text-xl'>gas<span className='text-brand'>Base</span></div>
       </div>
       <h2 className='font-display font-extrabold text-[17px] mt-5'>أنشئ مشروعك الأول</h2>
       <p className='text-muted text-[13px] leading-relaxed mt-2'>
@@ -956,13 +956,13 @@ function MobileNav({ ctx, onMenu }) {
         const on = ctx.view === n.id;
         return html`<button key=${n.id} onClick=${() => ctx.setView(n.id)} aria-label=${n.label}
           className=${'flex flex-col items-center justify-center gap-1 h-[54px] transition ' +
-            (on ? 'text-melon' : 'text-muted active:bg-panel2')}>
+            (on ? 'text-brand' : 'text-muted active:bg-panel2')}>
           <${Icon} n=${n.icon} c='w-[19px] h-[19px]'/>
           <span className='text-[10px] font-semibold leading-none'>${NAV_SHORT[n.id] || n.label}</span>
         </button>`;
       })}
       <button onClick=${onMenu} aria-label='القائمة' className=${'flex flex-col items-center justify-center gap-1 h-[54px] ' +
-        (current ? 'text-muted' : 'text-melon')}>
+        (current ? 'text-muted' : 'text-brand')}>
         <${Icon} n='sliders' c='w-[19px] h-[19px]'/>
         <span className='text-[10px] font-semibold leading-none'>المزيد</span>
       </button>
@@ -991,7 +991,7 @@ function Tour({ ctx, onDone }) {
   return html`<div className='fixed inset-0 z-[96] bg-ink/40 backdrop-blur-[3px] flex items-end md:items-center justify-center p-3 md:p-6'>
     <div className='w-full max-w-md rounded-2xl bg-panel border border-line shadow-2xl overflow-hidden'>
       <div className='flex items-center gap-2 px-4 pt-3.5'>
-        <div className='w-7 h-7 rounded-lg bg-melon/10 text-melon grid place-items-center'>
+        <div className='w-7 h-7 rounded-lg bg-brand/10 text-brand grid place-items-center'>
           <${Icon} n=${step.i} c='w-4 h-4'/>
         </div>
         <span className='text-[10.5px] uppercase tracking-wider text-faint font-mono'>${i + 1} / ${TOUR.length}</span>
@@ -1005,7 +1005,7 @@ function Tour({ ctx, onDone }) {
       </div>
       <div className='flex items-center gap-1.5 px-4'>
         ${TOUR.map((s, k) => html`<button key=${k} onClick=${() => go(k)} aria-label=${'خطوة ' + (k + 1)}
-          className=${'h-1.5 rounded-full transition-all ' + (k === i ? 'w-5 bg-melon' : 'w-1.5 bg-line hover:bg-faint')}/>`)}
+          className=${'h-1.5 rounded-full transition-all ' + (k === i ? 'w-5 bg-brand' : 'w-1.5 bg-line hover:bg-faint')}/>`)}
       </div>
       <div className='flex items-center gap-2 p-4'>
         <button onClick=${onDone} className='text-[12px] text-muted hover:text-ink px-1'>تخطّي</button>
@@ -1038,7 +1038,7 @@ function MobileDrawer({ ctx, open, onClose }) {
         (open ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full')}>
       <div className='flex items-center gap-2 px-4 h-14 border-b border-line shrink-0'>
         <${Logo} s=${24}/>
-        <div className='font-display font-extrabold text-[15px] leading-none'>gas<span className='text-melon'>Base</span></div>
+        <div className='font-display font-extrabold text-[15px] leading-none'>gas<span className='text-brand'>Base</span></div>
         <button onClick=${onClose} aria-label='إغلاق'
           className='ms-auto w-9 h-9 grid place-items-center rounded-xl text-muted hover:bg-panel2'>
           <${Icon} n='x' c='w-4 h-4'/>
@@ -1056,10 +1056,10 @@ function MobileDrawer({ ctx, open, onClose }) {
         <div className='px-2 pt-2 pb-1'>
           ${NAV.map(n => html`<button key=${n.id} onClick=${() => { ctx.setView(n.id); onClose(); }}
             className=${'w-full flex items-center gap-3 px-3 h-11 rounded-xl text-[13.5px] font-semibold transition ' +
-              (ctx.view === n.id ? 'bg-melon/10 text-melon' : 'text-ink2 active:bg-panel2')}>
+              (ctx.view === n.id ? 'bg-brand/10 text-brand' : 'text-ink2 active:bg-panel2')}>
             <${Icon} n=${n.icon} c='w-[18px] h-[18px]'/>
             <span className='truncate'>${n.label}</span>
-            ${ctx.view === n.id ? html`<span className='ms-auto w-1.5 h-1.5 rounded-full bg-melon'></span>` : null}
+            ${ctx.view === n.id ? html`<span className='ms-auto w-1.5 h-1.5 rounded-full bg-brand'></span>` : null}
           </button>`)}
         </div>
 
@@ -1075,7 +1075,7 @@ function MobileDrawer({ ctx, open, onClose }) {
             ? html`<div className='px-2 py-2 text-[12px] text-faint leading-relaxed'>لا جداول بعد.</div>`
             : ctx.tables.map(t => html`<button key=${t.name} onClick=${() => { ctx.setTable(t.name); ctx.setView('tables'); onClose(); }}
                 className=${'w-full flex items-center gap-2 px-3 h-10 rounded-lg text-[13px] ' +
-                  (ctx.table === t.name ? 'bg-melon/10 text-melon font-semibold' : 'text-ink2 active:bg-panel2')}>
+                  (ctx.table === t.name ? 'bg-brand/10 text-brand font-semibold' : 'text-ink2 active:bg-panel2')}>
                 <${Icon} n='grid' c='w-3.5 h-3.5 opacity-70'/>
                 <span className='truncate'>${t.name}</span>
                 <span className='ms-auto font-mono text-[10px] px-1.5 rounded-full border border-line text-faint'>${t.rows}</span>
@@ -1087,7 +1087,7 @@ function MobileDrawer({ ctx, open, onClose }) {
         <div className='flex items-center gap-2'>
           <button onClick=${() => { ctx.setView('profile'); onClose(); }}
             className='flex-1 flex items-center gap-2.5 px-3 h-11 rounded-xl bg-panel2 active:bg-panel'>
-            <span className='w-7 h-7 rounded-lg bg-melon/15 text-melon grid place-items-center text-[11px] font-extrabold'>
+            <span className='w-7 h-7 rounded-lg bg-brand/15 text-brand grid place-items-center text-[11px] font-extrabold'>
               ${((ctx.me && ctx.me.developer && ctx.me.developer.name) || 'م').trim().charAt(0)}
             </span>
             <span className='text-[12.5px] font-semibold truncate'>
@@ -1099,7 +1099,7 @@ function MobileDrawer({ ctx, open, onClose }) {
             <${Icon} n=${ctx.theme === 'dark' ? 'sun' : 'moon'} c='w-[18px] h-[18px]'/>
           </button>
           <button onClick=${ctx.logout} aria-label='تسجيل الخروج'
-            className='w-11 h-11 grid place-items-center rounded-xl bg-panel2 text-muted active:bg-panel hover:text-melon'>
+            className='w-11 h-11 grid place-items-center rounded-xl bg-panel2 text-muted active:bg-panel hover:text-brand'>
             <${Icon} n='logout' c='w-[18px] h-[18px]'/>
           </button>
         </div>
@@ -1136,8 +1136,8 @@ function Shell({ ctx }) {
       if (r && r.url) window.open(r.url, '_blank', 'noopener');
     } catch (e) {}
   };
-  const authzBar = (authz && authz.ok === false) ? html`<div className='shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 bg-melon/8 border-b border-melon/25 text-[12.5px] leading-relaxed'>
-    <${Icon} n='alert' c='w-4 h-4 text-melon shrink-0'/>
+  const authzBar = (authz && authz.ok === false) ? html`<div className='shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 bg-brand/8 border-b border-brand/25 text-[12.5px] leading-relaxed'>
+    <${Icon} n='alert' c='w-4 h-4 text-brand shrink-0'/>
     <span className='font-semibold'>صلاحية واحدة ناقصة:</span>
     <span className='text-muted'>المنصّة مش قادرة تكلّم GitHub وأي API خارجي من حسابك.</span>
     <button type='button' onClick=${openAuthz}
@@ -1175,10 +1175,10 @@ function Shell({ ctx }) {
     <${MobileDrawer} ctx=${ctx} open=${menu} onClose=${() => setMenu(false)}/>
 
     <div className='hidden md:flex shrink-0 items-center gap-4 px-4 h-7 border-t border-line bg-panel text-[11px] text-faint font-mono overflow-x-auto whitespace-nowrap'>
-      <span className='flex items-center gap-1.5 text-rind'><i className='w-1.5 h-1.5 rounded-full bg-rind inline-block'></i>متصل</span>
+      <span className='flex items-center gap-1.5 text-success'><i className='w-1.5 h-1.5 rounded-full bg-success inline-block'></i>متصل</span>
       <span>${ctx.project ? ctx.project.id : '—'}</span>
       <span>${ctx.tables.length} جدول</span>
-      ${ctx.pending > 0 ? html`<span className='text-melon'>${ctx.pending} طلب جارٍ…</span>` : null}
+      ${ctx.pending > 0 ? html`<span className='text-brand'>${ctx.pending} طلب جارٍ…</span>` : null}
       <span className='ms-auto'>gasBase · Drive</span>
     </div>
 
@@ -1198,7 +1198,7 @@ function ContextPanel({ ctx }) {
         const on = ctx.view === n.id;
         return html`<button key=${n.id} onClick=${() => ctx.setView(n.id)}
           className=${'group flex items-center gap-3 h-10 ps-5 pe-3 text-[13.5px] transition rounded-e-full ' +
-            (on ? 'bg-tint text-melon font-semibold' : 'text-ink2 hover:bg-panel2')}>
+            (on ? 'bg-tint text-brand font-semibold' : 'text-ink2 hover:bg-panel2')}>
           <${Icon} n=${n.icon} c='w-[18px] h-[18px] shrink-0'/>
           <span className='truncate'>${n.label}</span>
         </button>`;
@@ -1214,7 +1214,7 @@ function ContextPanel({ ctx }) {
         ? html`<div className='ps-5 pe-3 py-2 text-[12.5px] text-faint leading-relaxed'>لا جداول بعد.</div>`
         : ctx.tables.map(t => html`<button key=${t.name} onClick=${() => { ctx.setTable(t.name); ctx.setView('tables'); }}
             className=${'w-full flex items-center gap-2 h-9 ps-5 pe-3 text-[13px] transition rounded-e-full ' +
-              (ctx.table === t.name ? 'bg-tint text-melon font-semibold' : 'text-ink2 hover:bg-panel2')}>
+              (ctx.table === t.name ? 'bg-tint text-brand font-semibold' : 'text-ink2 hover:bg-panel2')}>
             <${Icon} n='grid' c='w-3.5 h-3.5 opacity-60 shrink-0'/>
             <span className='truncate'>${t.name}</span>
             <span className='ms-auto font-mono text-[10px] px-1.5 rounded-full border border-line text-faint shrink-0'>${t.rows}</span>
@@ -1234,7 +1234,7 @@ function Topbar({ ctx, onMenu }) {
     </button>
     <button onClick=${() => ctx.setView('tables')} className='flex items-center gap-2.5 shrink-0 rounded-lg px-1 py-1 hover:bg-panel2'>
       <${Logo} s=${26}/>
-      <span className='hidden sm:block font-display font-extrabold text-[16px] tracking-tight'>gas<span className='text-melon'>Base</span></span>
+      <span className='hidden sm:block font-display font-extrabold text-[16px] tracking-tight'>gas<span className='text-brand'>Base</span></span>
     </button>
     <span className='hidden md:block h-6 w-px bg-line mx-0.5'></span>
     <div className='hidden md:flex items-center gap-1 min-w-0'>
@@ -1246,7 +1246,7 @@ function Topbar({ ctx, onMenu }) {
         <span className='pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-muted'><${Icon} n='right' c='w-3 h-3 rotate-90'/></span>
       </div>
       <button onClick=${() => ctx.setModal({ kind: 'newProject' })} title='مشروع جديد'
-        className='h-9 px-3 rounded-lg text-[12.5px] font-semibold text-melon hover:bg-tint flex items-center gap-1'>
+        className='h-9 px-3 rounded-lg text-[12.5px] font-semibold text-brand hover:bg-tint flex items-center gap-1'>
         <${Icon} n='plus' c='w-4 h-4'/>مشروع
       </button>
     </div>
@@ -1269,7 +1269,7 @@ function Topbar({ ctx, onMenu }) {
         <${Icon} n='logout' c='w-[19px] h-[19px]'/>
       </button>
       <button onClick=${() => ctx.setView('profile')} title='ملفي'
-        className='ms-1 w-9 h-9 grid place-items-center rounded-full bg-melon text-white text-[12.5px] font-bold'>
+        className='ms-1 w-9 h-9 grid place-items-center rounded-full bg-brand text-white text-[12.5px] font-bold'>
         ${initial}
       </button>
     </div>
@@ -1290,16 +1290,16 @@ function ProjectsPage({ ctx }) {
       ${cards.map(p => {
         const on = ctx.project && ctx.project.id === p.id;
         return html`<button key=${p.id} onClick=${() => ctx.switchProject(p.id)}
-          className=${'gb-card text-start p-5 transition-all hover:shadow-md ' + (on ? 'ring-2 ring-melon/40' : '')}>
+          className=${'gb-card text-start p-5 transition-all hover:shadow-md ' + (on ? 'ring-2 ring-brand/40' : '')}>
           <div className='flex items-start gap-3'>
-            <span className='w-10 h-10 rounded-lg bg-tint text-melon grid place-items-center shrink-0'>
+            <span className='w-10 h-10 rounded-lg bg-tint text-brand grid place-items-center shrink-0'>
               <${Icon} n='layers' c='w-5 h-5'/>
             </span>
             <div className='min-w-0 flex-1'>
               <div className='font-semibold text-[15px] truncate'>${p.name || 'بدون اسم'}</div>
               <div className='text-[11.5px] text-muted font-mono truncate mt-0.5'>${p.id}</div>
             </div>
-            ${on ? html`<span className='text-[10px] font-bold px-2 py-0.5 rounded-full bg-tint text-melon shrink-0'>الحالي</span>` : null}
+            ${on ? html`<span className='text-[10px] font-bold px-2 py-0.5 rounded-full bg-tint text-brand shrink-0'>الحالي</span>` : null}
           </div>
           <div className='mt-4 flex items-center gap-4 text-[12px] text-muted'>
             <span className='flex items-center gap-1'><${Icon} n='grid' c='w-3.5 h-3.5'/>جداول</span>
@@ -1308,7 +1308,7 @@ function ProjectsPage({ ctx }) {
         </button>`;
       })}
       <button onClick=${() => ctx.setModal({ kind: 'newProject' })}
-        className='rounded-lg border border-dashed border-line bg-transparent p-5 grid place-items-center min-h-[132px] text-muted hover:text-melon hover:border-melon/40 transition'>
+        className='rounded-lg border border-dashed border-line bg-transparent p-5 grid place-items-center min-h-[132px] text-muted hover:text-brand hover:border-brand/40 transition'>
         <span className='flex flex-col items-center gap-2 text-[13px] font-semibold'><${Icon} n='plus' c='w-6 h-6'/>مشروع جديد</span>
       </button>
     </div>
@@ -1348,7 +1348,7 @@ function TablesPage({ ctx }) {
         <p className='text-muted text-[13px] mt-1.5 mb-5'>الجدول ملف JSON في Drive، والمفاتيح جاهزة بالفعل.</p>
         <div className='grid gap-1.5 text-start'>
           <div className='flex items-center gap-2.5 border border-line rounded-lg px-3 py-2.5 bg-panel'>
-            <span className='w-5 h-5 rounded-full bg-rind text-white grid place-items-center'><${Icon} n='check' c='w-3 h-3'/></span>
+            <span className='w-5 h-5 rounded-full bg-success text-white grid place-items-center'><${Icon} n='check' c='w-3 h-3'/></span>
             <div><b className='text-[12.5px] block'>المشروع جاهز</b><small className='text-faint text-[11px]'>مجلد ومفاتيح أُنشئت</small></div>
           </div>
           <div className='flex items-center gap-2.5 border border-line rounded-lg px-3 py-2.5 bg-panel'>
@@ -1376,7 +1376,7 @@ function TablesPage({ ctx }) {
       <div className='flex flex-col md:flex-row md:items-center gap-2'>
       <div className='relative flex-1 min-w-0 md:max-w-[360px]'>
         <span className='absolute start-3 top-1/2 -translate-y-1/2 text-faint'><${Icon} n='search' c='w-4 h-4'/></span>
-        <input id='rowSearch' className=${inputCls + ' ps-9 bg-panel2 border-transparent focus:bg-panel focus:border-melon'}
+        <input id='rowSearch' className=${inputCls + ' ps-9 bg-panel2 border-transparent focus:bg-panel focus:border-brand'}
           placeholder='ابحث في الصفوف أو الصق فلتر JSON' value=${ctx.q}
           onInput=${e => ctx.setQ(e.target.value)}/>
       </div>
@@ -1413,8 +1413,8 @@ function TablesPage({ ctx }) {
         })()}
         <button onClick=${() => ctx.setLive(!ctx.live)}
           className=${'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11.5px] border transition ' +
-            (ctx.live ? 'text-rind border-rind/40 bg-rind/10' : 'text-muted border-line hover:text-ink')}>
-          <i className=${'w-1.5 h-1.5 rounded-full ' + (ctx.live ? 'bg-rind animate-pulse' : 'bg-faint')}></i>
+            (ctx.live ? 'text-success border-success/40 bg-success/10' : 'text-muted border-line hover:text-ink')}>
+          <i className=${'w-1.5 h-1.5 rounded-full ' + (ctx.live ? 'bg-success animate-pulse' : 'bg-faint')}></i>
           ${ctx.live ? 'حي' : 'مباشر'}
         </button>
         <${Btn} v='bare' s='icon' icon='refresh' title='تحديث' onClick=${ctx.loadRows}/>
@@ -1430,7 +1430,7 @@ function TablesPage({ ctx }) {
           <tr>
             ${names.map(n => html`<th key=${n} onClick=${() => sortBy(n)}
               className='sticky top-0 z-[5] bg-panel text-start px-3.5 py-2.5 text-[10.5px] font-bold tracking-wider uppercase text-faint border-b border-line whitespace-nowrap cursor-pointer select-none hover:text-ink transition'>
-              ${n}${ctx.sort.split(':')[0] === n ? html`<span className='text-melon ms-1'>${ctx.sort.split(':')[1] === 'desc' ? '↓' : '↑'}</span>` : null}
+              ${n}${ctx.sort.split(':')[0] === n ? html`<span className='text-brand ms-1'>${ctx.sort.split(':')[1] === 'desc' ? '↓' : '↑'}</span>` : null}
               ${types[n] ? html`<span className='font-mono text-[9px] normal-case tracking-normal text-faint/70 ms-1.5'>${types[n]}</span>` : null}
             </th>`)}
             <th className='sticky top-0 z-[5] bg-panel border-b border-line w-[96px]'></th>
@@ -1452,7 +1452,7 @@ function TablesPage({ ctx }) {
               </div>
             </td></tr>`
           : ctx.rows.map(r => html`<tr key=${r.id} onClick=${() => ctx.setSel(r.id)}
-              className=${'group transition-colors ' + (ctx.sel === r.id ? 'bg-melon/5' : 'hover:bg-panel2')}>
+              className=${'group transition-colors ' + (ctx.sel === r.id ? 'bg-brand/5' : 'hover:bg-panel2')}>
               ${names.map(n => {
                 const v = r[n];
                 const isNull = v === null || v === undefined;
@@ -1460,7 +1460,7 @@ function TablesPage({ ctx }) {
                 const num = !isNull && (typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(txt));
                 return html`<td key=${n} title=${txt} onClick=${(e) => { e.stopPropagation(); copy(txt); }}
                   className=${'px-3.5 py-2 border-b border-line/60 font-mono text-[12px] max-w-[320px] truncate cursor-copy ' +
-                    (isNull ? 'text-faint italic' : num ? 'text-rind text-end tabular-nums' : 'text-ink2')}>${txt}</td>`;
+                    (isNull ? 'text-faint italic' : num ? 'text-success text-end tabular-nums' : 'text-ink2')}>${txt}</td>`;
               })}
               <td className='px-2 border-b border-line/60'>
                 <div className='flex gap-0.5 justify-end opacity-0 group-hover:opacity-100 transition'>
@@ -1520,7 +1520,7 @@ function RowDrawer({ ctx }) {
           <div className='text-[11.5px] font-semibold text-muted mb-1.5'>JSON</div>
           <textarea value=${txt} onInput=${e => setTxt(e.target.value)} spellCheck=${false}
             dir='ltr' className=${inputCls + ' font-mono text-[12.5px] leading-relaxed min-h-[300px] resize-y bg-panel2'}/>
-          ${err ? html`<div className='text-melon text-[12px] mt-1.5'>${err}</div>` : null}
+          ${err ? html`<div className='text-brand text-[12px] mt-1.5'>${err}</div>` : null}
         </div>
       </div>
       <div className='flex items-center gap-2 px-4 py-3 border-t border-line'>
@@ -1567,7 +1567,7 @@ function Palette({ ctx }) {
         ${list.length === 0 ? html`<div className='px-3 py-4 text-[12.5px] text-faint'>لا نتائج</div>`
           : list.map((i, n) => html`<button key=${i.t + n} onMouseEnter=${() => setIdx(n)} onClick=${() => go(i)}
               className=${'w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] text-start transition ' +
-                (n === idx ? 'bg-melon/10 text-melon' : 'text-ink2 hover:bg-panel2')}>
+                (n === idx ? 'bg-brand/10 text-brand' : 'text-ink2 hover:bg-panel2')}>
               <${Icon} n='right' c='w-3.5 h-3.5 opacity-60'/>
               <span>${i.t}</span>
               ${i.k ? html`<span className='ms-auto font-mono text-[10.5px] text-faint'>${i.k}</span>` : null}
@@ -1675,7 +1675,7 @@ function ModalHost({ ctx }) {
             className=${inputCls + ' font-mono text-[12.5px] min-h-[180px] leading-relaxed bg-panel2'}/>
         <//>`}
 
-        ${err ? html`<div className='text-melon text-[12px]'>${err}</div>` : null}
+        ${err ? html`<div className='text-brand text-[12px]'>${err}</div>` : null}
       </div>
       <div className='flex items-center gap-2 px-4 py-3 border-t border-line'>
         <${Btn} v='primary' busy=${busy} onClick=${ok}>${kind === 'schema' ? 'حفظ المخطط' : kind === 'addRow' ? 'إضافة' : 'إنشاء'}<//>
@@ -1747,7 +1747,7 @@ function SqlPage({ ctx }) {
         <span className='text-[11px] font-mono text-faint'>SQL</span>
         <div className='ms-auto flex items-center gap-1.5 overflow-x-auto'>
           ${examples.map(x => html`<button key=${x.t} onClick=${() => { setQ(x.q); if (areaRef.current) areaRef.current.focus(); }}
-            className='shrink-0 rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] text-ink2 hover:border-melon/40 hover:text-melon transition'>${x.t}</button>`)}
+            className='shrink-0 rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] text-ink2 hover:border-brand/40 hover:text-brand transition'>${x.t}</button>`)}
         </div>
       </div>
       <textarea ref=${areaRef} dir='ltr' spellCheck=${false} value=${q}
@@ -1768,17 +1768,17 @@ function SqlPage({ ctx }) {
     </div>
 
     ${!ctx.tables.length ? html`<div className='mt-3 gb-card p-6 text-center'>
-      <div className='mx-auto w-12 h-12 rounded-full bg-tint text-melon grid place-items-center mb-3'><${Icon} n='grid' c='w-6 h-6'/></div>
+      <div className='mx-auto w-12 h-12 rounded-full bg-tint text-brand grid place-items-center mb-3'><${Icon} n='grid' c='w-6 h-6'/></div>
       <h3 className='font-display font-extrabold text-[16px]'>لسه مفيش جداول</h3>
       <p className='text-muted text-[12.5px] mt-1 mb-4'>اعمل جدول الأول، وبعدها اكتب SQL على بيانات حقيقية.</p>
       <${Btn} v='primary' icon='plus' onClick=${() => ctx.setModal({ kind: 'newTable' })}>إنشاء جدول<//>
     </div>` : null}
 
-    ${err ? html`<div className='mt-3 rounded-xl border border-melon/30 bg-melon/5 px-3.5 py-3'>
+    ${err ? html`<div className='mt-3 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3'>
       <div className='flex items-start gap-2'>
-        <span className='text-melon mt-0.5'><${Icon} n='alert' c='w-4 h-4'/></span>
+        <span className='text-brand mt-0.5'><${Icon} n='alert' c='w-4 h-4'/></span>
         <div>
-          <div className='text-[12.5px] font-semibold text-melon'>خطأ في التنفيذ</div>
+          <div className='text-[12.5px] font-semibold text-brand'>خطأ في التنفيذ</div>
           <pre dir='ltr' className='mt-1 font-mono text-[11.5px] text-ink2 whitespace-pre-wrap break-words'>${err}</pre>
           ${/relation .* does not exist/i.test(err) && ctx.tables.length ? html`<div className='mt-2 text-[12px] text-ink2'>
             الجداول المتاحة: ${ctx.tables.map(t => t.name).join(' · ')}
@@ -1818,7 +1818,7 @@ function SqlPage({ ctx }) {
       <div className='text-[11px] uppercase tracking-wider text-faint mb-1.5'>السجل</div>
       <div className='space-y-1'>
         ${hist.map((h, i) => html`<button key=${i} onClick=${() => { setQ(h); runSql(h); }}
-          className='block w-full text-start truncate rounded-lg border border-line bg-panel px-3 py-2 font-mono text-[11px] text-muted hover:text-ink hover:border-melon/40 transition' dir='ltr'>${h}</button>`)}
+          className='block w-full text-start truncate rounded-lg border border-line bg-panel px-3 py-2 font-mono text-[11px] text-muted hover:text-ink hover:border-brand/40 transition' dir='ltr'>${h}</button>`)}
       </div>
     </div>` : null}
   <//>`;
@@ -1997,12 +1997,12 @@ function BucketsPanel({ ctx }) {
               <tbody>
                 ${objects.map(o => html`<tr key=${o.key} className='group hover:bg-panel2'>
                   <td className='px-3 py-2 border-b border-line/60 font-mono text-[11.5px] max-w-[260px] truncate'>${o.key}</td>
-                  <td className='px-3 py-2 border-b border-line/60 font-mono text-[11px] text-end text-rind'>${(o.size / 1024).toFixed(1)}K</td>
+                  <td className='px-3 py-2 border-b border-line/60 font-mono text-[11px] text-end text-success'>${(o.size / 1024).toFixed(1)}K</td>
                   <td className='px-3 py-2 border-b border-line/60 font-mono text-[10.5px] text-faint hidden sm:table-cell'>${String(o.etag).slice(0, 10)}…</td>
                   <td className='px-2 border-b border-line/60'>
                     <div className='flex gap-0.5 justify-end'>
                       <${Btn} v='bare' s='icon' icon='copy' title='رابط موقّع' onClick=${() => copyLink(o.key)}/>
-                      <${Btn} v='bare' s='icon' icon='trash' className='hover:text-melon' title='حذف' onClick=${() => remove(o.key)}/>
+                      <${Btn} v='bare' s='icon' icon='trash' className='hover:text-brand' title='حذف' onClick=${() => remove(o.key)}/>
                     </div>
                   </td>
                 </tr>`)}
@@ -2023,7 +2023,7 @@ function StoragePage({ ctx }) {
       ${[{ id: 'files', t: 'الملفات', i: 'folder' }, { id: 'buckets', t: 'الحاويات (S3)', i: 'database' }].map(x => html`
         <button key=${x.id} onClick=${() => setTab(x.id)}
           className=${'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition ' +
-            (tab === x.id ? 'bg-melon/10 text-melon' : 'text-muted hover:text-ink')}>
+            (tab === x.id ? 'bg-brand/10 text-brand' : 'text-muted hover:text-ink')}>
           <${Icon} n=${x.i} c='w-3.5 h-3.5'/>${x.t}
         </button>`)}
     </div>
@@ -2059,13 +2059,13 @@ function StoragePage({ ctx }) {
               <tbody>
                 ${ctx.files.files.map(f => html`<tr key=${f.id} className='group hover:bg-panel2'>
                   <td className='px-3.5 py-2 border-b border-line/60 font-mono text-[12px] truncate max-w-[280px]'>${f.name}</td>
-                  <td className='px-3.5 py-2 border-b border-line/60 font-mono text-[12px] text-rind text-end'>${(f.size / 1024).toFixed(1)} KB</td>
+                  <td className='px-3.5 py-2 border-b border-line/60 font-mono text-[12px] text-success text-end'>${(f.size / 1024).toFixed(1)} KB</td>
                   <td className='px-3.5 py-2 border-b border-line/60 font-mono text-[11.5px] text-muted hidden sm:table-cell'>${String(f.updated).slice(0, 16).replace('T', ' ')}</td>
                   <td className='px-2 border-b border-line/60'>
                     <div className='flex gap-0.5 justify-end md:opacity-0 md:group-hover:opacity-100 transition'>
                       <a href=${f.url} target='_blank' rel='noopener' className='p-2 rounded-md text-muted hover:bg-panel hover:text-ink'><${Icon} n='external'/></a>
                       <${Btn} v='bare' s='icon' icon='copy' title='رابط عام' onClick=${() => ctx.shareFile(f.id)}/>
-                      <${Btn} v='bare' s='icon' icon='trash' className='hover:text-melon' title='حذف' onClick=${() => ctx.deleteFile(f.id)}/>
+                      <${Btn} v='bare' s='icon' icon='trash' className='hover:text-brand' title='حذف' onClick=${() => ctx.deleteFile(f.id)}/>
                     </div>
                   </td>
                 </tr>`)}
@@ -2119,7 +2119,7 @@ function UsersPage({ ctx }) {
                   <td className='px-3.5 py-2 border-b border-line/60 font-mono text-[11.5px] text-muted'>${u.lastLogin ? String(u.lastLogin).slice(0, 16).replace('T', ' ') : '—'}</td>
                   <td className='px-2 border-b border-line/60'>
                     <div className='flex justify-end opacity-0 group-hover:opacity-100 transition'>
-                      <${Btn} v='bare' s='icon' icon='trash' className='hover:text-melon' onClick=${() => ctx.deleteUser(u.id)}/>
+                      <${Btn} v='bare' s='icon' icon='trash' className='hover:text-brand' onClick=${() => ctx.deleteUser(u.id)}/>
                     </div>
                   </td>
                 </tr>`)}
@@ -2290,7 +2290,7 @@ function SettingsPage({ ctx }) {
       ${card('الاستخدام الحالي', 'الحصة كلها من حسابك في Google — مفيش سيرفر بينا في النص.', html`<div>
         ${[['الصفوف المخزّنة', s.rows, 'صف'], ['الملفات', s.files, 'ملف'], ['المستخدمون', s.users, 'مستخدم']].map(r => html`<div key=${r[0]} className='flex items-center gap-3 py-2 border-t border-line first:border-0'>
           <span className='text-[12px] w-[130px] shrink-0 text-muted'>${r[0]}</span>
-          <div className='flex-1 h-1.5 rounded-full bg-panel2 overflow-hidden'><div className='h-full bg-melon' style=${{ width: Math.min(100, Math.max(4, (r[1] || 0) % 100)) + '%' }}></div></div>
+          <div className='flex-1 h-1.5 rounded-full bg-panel2 overflow-hidden'><div className='h-full bg-brand' style=${{ width: Math.min(100, Math.max(4, (r[1] || 0) % 100)) + '%' }}></div></div>
           <span className='font-mono text-[11.5px] w-[74px] text-end'>${r[1]} ${r[2]}</span>
         </div>`)}
         <div className='mt-3 flex items-center gap-3 py-2 border-t border-line'>
@@ -2326,8 +2326,8 @@ function SettingsPage({ ctx }) {
           } catch (e) {}
         }}>تفويض الصلاحيات<//>
       </div>`)}
-      <section className='rounded-lg border border-melon/30 bg-panel p-4'>
-        <h4 className='text-[13px] font-bold text-melon'>حذف المشروع</h4>
+      <section className='rounded-lg border border-brand/30 bg-panel p-4'>
+        <h4 className='text-[13px] font-bold text-brand'>حذف المشروع</h4>
         <p className='text-muted text-[12px] mt-0.5 mb-3'>يحذف الجداول والملفات والمستخدمين نهائيًا. مفيش رجوع.</p>
         <${Btn} v='danger' icon='trash' onClick=${ctx.deleteProject}>حذف نهائي<//>
       </section>
@@ -2341,7 +2341,7 @@ function SettingsPage({ ctx }) {
     <div className='flex gap-1 border-b border-line mb-5 overflow-x-auto'>
       ${TABS.map(t => html`<button key=${t[0]} onClick=${() => setTab(t[0])}
         className=${'px-3.5 h-10 text-[13px] font-semibold whitespace-nowrap border-b-2 -mb-px transition ' +
-          (tab === t[0] ? 'border-melon text-melon' : 'border-transparent text-ink2 hover:text-ink')}>${t[1]}</button>`)}
+          (tab === t[0] ? 'border-brand text-brand' : 'border-transparent text-ink2 hover:text-ink')}>${t[1]}</button>`)}
     </div>
     ${body}
   </div>`;
@@ -2401,12 +2401,12 @@ function ProfilePage({ ctx }) {
   return html`<${Page} title='ملفي' sub='بياناتك، كلمة المرور، والجلسات'>
     <div className='bg-panel border border-line rounded-2xl p-4 md:p-5 mb-3.5 flex flex-col sm:flex-row sm:items-center gap-3.5'>
       <div className='flex items-center gap-3 min-w-0 flex-1'>
-      <div className='w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-melon/10 text-melon grid place-items-center font-display font-extrabold text-[17px] md:text-[19px] flex-none'>${initials || '·'}</div>
+      <div className='w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-brand/10 text-brand grid place-items-center font-display font-extrabold text-[17px] md:text-[19px] flex-none'>${initials || '·'}</div>
       <div className='min-w-0 flex-1'>
         <div className='font-display font-extrabold text-[17px] tracking-tight truncate'>${dev.name || 'بدون اسم'}</div>
         <div dir='ltr' className='text-muted text-[12.5px] font-mono truncate text-right'>${dev.email || ''}</div>
         <div className='flex flex-wrap items-center gap-1.5 mt-2'>
-          <span className='text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-rind/10 text-rind'>مطوّر</span>
+          <span className='text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-success/10 text-success'>مطوّر</span>
           <span className='text-[10.5px] px-2 py-0.5 rounded-full bg-panel2 text-muted'>عضو منذ ${joined}</span>
           ${dev.hasPassword ? null : html`<span className='text-[10.5px] px-2 py-0.5 rounded-full bg-panel2 text-muted'>دخول بجوجل</span>`}
         </div>
@@ -2466,8 +2466,8 @@ function ProfilePage({ ctx }) {
       <${Btn} icon='shield' onClick=${ctx.logoutEverywhere}>خروج من كل الأجهزة<//>
     </div>
 
-    <div className='bg-panel border border-melon/30 rounded-xl p-4'>
-      <h4 className='text-[13px] font-bold text-melon'>حذف الحساب</h4>
+    <div className='bg-panel border border-brand/30 rounded-xl p-4'>
+      <h4 className='text-[13px] font-bold text-brand'>حذف الحساب</h4>
       <p className='text-muted text-[12px] mt-0.5 mb-3'>
         يحذف حسابك وكل مشاريعك (${usage.projects}) نهائيًا. مفيش رجوع.
       </p>
@@ -2580,61 +2580,61 @@ const J = (o, n) => JSON.stringify(o, null, n);
 
 const AGENTS = [
   { id: 'claude-code', name: 'Claude Code', icon: 'claude', color: '#D97757', kind: 'http', note: 'CLI — أمر واحد',
-    cmd: (u, k, pj) => 'claude mcp add --transport http melonbase ' + u + ' --header "Authorization: Bearer ' + k + '"' },
+    cmd: (u, k, pj) => 'claude mcp add --transport http gasbase ' + u + ' --header "Authorization: Bearer ' + k + '"' },
   { id: 'claude-app', name: 'Claude (تطبيق)', icon: 'anthropic', color: '#D97757', kind: 'http', note: 'Settings → Connectors → Add custom',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{type:'http',url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{type:'http',url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'chatgpt', name: 'ChatGPT', icon: 'openai', color: '#10A37F', kind: 'http', note: 'Settings → Connectors → Advanced',
     cmd: (u, k, pj) => 'URL:  ' + u + '\nAuth: Bearer ' + k },
   { id: 'codex', name: 'Codex CLI', icon: 'openai', color: '#0B0B0B', kind: 'http', note: '~/.codex/config.toml',
-    cmd: (u, k, pj) => '[mcp_servers.melonbase]\nurl = "' + u + '"\nhttp_headers = { Authorization = "Bearer ' + k + '" }' },
+    cmd: (u, k, pj) => '[mcp_servers.gasbase]\nurl = "' + u + '"\nhttp_headers = { Authorization = "Bearer ' + k + '" }' },
   { id: 'cursor', name: 'Cursor', icon: 'cursor', color: '#111827', kind: 'http', note: '~/.cursor/mcp.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'vscode', name: 'VS Code', icon: 'visualstudiocode', color: '#007ACC', kind: 'http', note: '.vscode/mcp.json',
-    cmd: (u, k, pj) => J({servers:{melonbase:{type:'http',url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({servers:{gasbase:{type:'http',url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'copilot', name: 'GitHub Copilot CLI', icon: 'githubcopilot', color: '#1F2328', kind: 'http', note: '~/.copilot/mcp-config.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{type:'http',url:u,headers:{Authorization:'Bearer '+k},tools:['*']}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{type:'http',url:u,headers:{Authorization:'Bearer '+k},tools:['*']}}},2) },
   { id: 'windsurf', name: 'Windsurf', icon: 'windsurf', color: '#0EA5E9', kind: 'http', note: '~/.codeium/windsurf/mcp_config.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{serverUrl:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{serverUrl:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'grok', name: 'Grok Build (xAI)', icon: 'x', color: '#000000', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'zai', name: 'Z.ai (GLM)', icon: 'zai', color: '#1E3A8A', mono: 'Z', kind: 'http', note: 'متوافق مع Claude Code',
-    cmd: (u, k, pj) => 'ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic \\\n  claude mcp add --transport http melonbase ' + u + ' --header "Authorization: Bearer ' + k + '"' },
+    cmd: (u, k, pj) => 'ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic \\\n  claude mcp add --transport http gasbase ' + u + ' --header "Authorization: Bearer ' + k + '"' },
   { id: 'zed', name: 'Zed', icon: 'zedindustries', color: '#084CCF', kind: 'stdio', note: 'settings.json → context_servers',
-    cmd: (u, k, pj) => J({context_servers:{melonbase:{command:{path:'npx',args:['-y','melonbase-mcp'],env:{MELONBASE_URL:'https://gasbase.pages.dev',MELONBASE_PROJECT:pj,MELONBASE_KEY:k}}}}},2) },
+    cmd: (u, k, pj) => J({context_servers:{gasbase:{command:{path:'npx',args:['-y','gasbase-mcp'],env:{GASBASE_URL:'https://gasbase.pages.dev',GASBASE_PROJECT:pj,GASBASE_KEY:k}}}}},2) },
   { id: 'gemini', name: 'Gemini CLI', icon: 'googlegemini', color: '#4E82EE', kind: 'http', note: '~/.gemini/settings.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{httpUrl:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{httpUrl:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'antigravity', name: 'Antigravity', icon: 'antigravity', color: '#1A73E8', kind: 'http', note: 'mcp_config.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'opencode', name: 'OpenCode', icon: 'opencode', color: '#111827', kind: 'http', note: 'opencode.json',
-    cmd: (u, k, pj) => J({mcp:{melonbase:{type:'remote',url:u,headers:{Authorization:'Bearer '+k},enabled:true}}},2) },
+    cmd: (u, k, pj) => J({mcp:{gasbase:{type:'remote',url:u,headers:{Authorization:'Bearer '+k},enabled:true}}},2) },
   { id: 'openhands', name: 'OpenHands', icon: 'openhands', color: '#C24C1F', mono: 'OH', kind: 'http', note: 'Settings → MCP servers',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'devin', name: 'Devin', icon: 'devin', color: '#111827', mono: 'DV', kind: 'http', note: 'Settings → MCP servers',
-    cmd: (u, k, pj) => J({melonbase:{url:u,api_key:k}},2) },
+    cmd: (u, k, pj) => J({gasbase:{url:u,api_key:k}},2) },
   { id: 'pi', name: 'Pi', icon: 'pi', color: '#7C3AED', mono: 'PI', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'autopilot', name: 'Autopilot', icon: 'autopilot', color: '#0F766E', mono: 'AP', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'rscode', name: 'RS Code', icon: 'rscode', color: '#DC2626', mono: 'RS', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'muse', name: 'Muse Agent', icon: 'muse', color: '#9333EA', mono: 'MU', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'hvy', name: 'HVY', icon: 'hvy', color: '#0B7285', mono: 'HV', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'instinct', name: 'Instinct', icon: 'instinct', color: '#B45309', mono: 'IN', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'cline', name: 'Cline', icon: 'cline', color: '#2563EB', kind: 'http', note: 'cline_mcp_settings.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k},disabled:false}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k},disabled:false}}},2) },
   { id: 'roo', name: 'Roo Code', icon: 'roocode', color: '#7C3AED', mono: 'RC', kind: 'http', note: 'mcp_settings.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'continue', name: 'Continue', icon: 'continue', color: '#0EA5E9', mono: 'CN', kind: 'stdio', note: 'config.yaml',
-    cmd: (u, k, pj) => 'mcpServers:\n  - name: melonbase\n    command: npx\n    args: ["-y", "melonbase-mcp"]\n    env:\n      MELONBASE_PROJECT: ' + pj + '\n      MELONBASE_KEY: ' + k },
+    cmd: (u, k, pj) => 'mcpServers:\n  - name: gasbase\n    command: npx\n    args: ["-y", "gasbase-mcp"]\n    env:\n      GASBASE_PROJECT: ' + pj + '\n      GASBASE_KEY: ' + k },
   { id: 'neovim', name: 'Neovim (mcphub)', icon: 'neovim', color: '#57A143', kind: 'stdio', note: '~/.config/mcphub/servers.json',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{command:'npx',args:['-y','melonbase-mcp'],env:{MELONBASE_PROJECT:pj,MELONBASE_KEY:k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{command:'npx',args:['-y','gasbase-mcp'],env:{GASBASE_PROJECT:pj,GASBASE_KEY:k}}}},2) },
   { id: 'jetbrains', name: 'JetBrains AI', icon: 'jetbrains', color: '#000000', kind: 'http', note: 'Settings → AI Assistant → MCP',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'mistral', name: 'Mistral (Le Chat)', icon: 'mistralai', color: '#FA520F', kind: 'http', note: 'أي عميل MCP — JSON عام',
-    cmd: (u, k, pj) => J({mcpServers:{melonbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
+    cmd: (u, k, pj) => J({mcpServers:{gasbase:{url:u,headers:{Authorization:'Bearer '+k}}}},2) },
   { id: 'replit', name: 'Replit Agent', icon: 'replit', color: '#F26207', kind: 'rest', note: 'REST + مفتاح',
     cmd: (u, k, pj) => 'POST https://gasbase.pages.dev/api\n{ "action": "rows", "payload": { "project": "' + pj + '", "table": "posts", "apikey": "' + k + '" } }' },
   { id: 'bolt', name: 'Bolt.new', icon: 'bolt', color: '#0F172A', mono: 'BO', kind: 'rest', note: 'REST + مفتاح',
@@ -2728,7 +2728,7 @@ function AgentsPage({ ctx }) {
     const rpc = (id, method, params) => JSON.stringify({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
     try {
       const r1 = await fetch(mcpUrl, { method: 'POST', headers: hdr,
-        body: rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'melonbase-console', version: '1' } }) });
+        body: rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'gasbase-console', version: '1' } }) });
       const j1 = await r1.json();
       if (j1.error) throw new Error(j1.error.message || 'رفض الاتصال');
       const r2 = await fetch(mcpUrl, { method: 'POST', headers: hdr, body: rpc(2, 'tools/list') });
@@ -2742,14 +2742,14 @@ function AgentsPage({ ctx }) {
   };
 
   return html`<${Page} title='الوكلاء (Agent First)' sub='MCP مستضاف جاهز — لا تثبيت ولا خادم محلي'>
-    <div className='bg-panel border border-melon/30 rounded-xl p-4 mb-3.5'>
+    <div className='bg-panel border border-brand/30 rounded-xl p-4 mb-3.5'>
       <div className='flex items-center gap-2 mb-1.5 flex-wrap'>
-        <span className='w-6 h-6 rounded-lg bg-melon/10 text-melon grid place-items-center'><${Icon} n='command' c='w-3.5 h-3.5'/></span>
+        <span className='w-6 h-6 rounded-lg bg-brand/10 text-brand grid place-items-center'><${Icon} n='command' c='w-3.5 h-3.5'/></span>
         <h4 className='text-[13px] font-bold'>MCP مستضاف — جاهز الآن</h4>
-        <span className='text-[10.5px] px-1.5 py-0.5 rounded bg-melon/10 text-melon font-semibold'>Remote HTTP</span>
+        <span className='text-[10.5px] px-1.5 py-0.5 rounded bg-brand/10 text-brand font-semibold'>Remote HTTP</span>
         <span className='ms-auto flex items-center gap-2'>
           ${probe ? html`<span className=${'text-[11px] px-2 py-1 rounded-lg font-semibold ' +
-              (probe.ok ? 'bg-green/10 text-green' : 'bg-melon/10 text-melon')}>
+              (probe.ok ? 'bg-green/10 text-green' : 'bg-brand/10 text-brand')}>
             ${probe.ok ? '✓ متصل · ' + probe.n + ' أداة' : '✕ ' + probe.msg}</span>` : null}
           <${Btn} v='primary' s='sm' icon='bolt' busy=${probing} onClick=${testConn}>اختبر الاتصال<//>
         </span>
@@ -2768,8 +2768,8 @@ function AgentsPage({ ctx }) {
         </div>
       </div>
       <div className='mt-2.5 flex flex-wrap gap-2'>
-        <${Btn} v='primary' s='sm' icon='copy' onClick=${() => copy('claude mcp add --transport http melonbase ' + mcpUrl + ' --header "Authorization: Bearer ' + key + '"', 'أمر Claude Code جاهز')}>أمر Claude Code<//>
-        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(JSON.stringify({ mcpServers: { melonbase: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer ' + key } } } }, null, 2), 'إعداد JSON جاهز')}>إعداد JSON<//>
+        <${Btn} v='primary' s='sm' icon='copy' onClick=${() => copy('claude mcp add --transport http gasbase ' + mcpUrl + ' --header "Authorization: Bearer ' + key + '"', 'أمر Claude Code جاهز')}>أمر Claude Code<//>
+        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(JSON.stringify({ mcpServers: { gasbase: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer ' + key } } } }, null, 2), 'إعداد JSON جاهز')}>إعداد JSON<//>
       </div>
     </div>
 
@@ -2791,7 +2791,7 @@ function AgentsPage({ ctx }) {
           const on = open === a.id;
           return html`<button key=${a.id} onClick=${() => setOpen(a.id)} title=${a.name}
             className=${'group flex flex-col items-center gap-1.5 rounded-xl border p-2.5 transition ' +
-              (on ? 'border-melon/50 bg-melon/5 shadow-sm' : 'border-line bg-panel hover:bg-panel2')}>
+              (on ? 'border-brand/50 bg-brand/5 shadow-sm' : 'border-line bg-panel hover:bg-panel2')}>
             <span className='w-8 h-8 grid place-items-center'><${AgentLogo} a=${a} s=${26}/></span>
             <span className=${'text-[10.5px] leading-tight text-center truncate w-full ' + (on ? 'text-ink font-semibold' : 'text-muted')}>${a.name}</span>
           </button>`;
@@ -2814,7 +2814,7 @@ function AgentsPage({ ctx }) {
           <pre dir='ltr' className='bg-panel p-3 font-mono text-[10.5px] leading-relaxed overflow-auto max-h-[240px] whitespace-pre-wrap break-all m-0'>${snippet}</pre>
           <div className='px-3 py-2 bg-panel2/40 border-t border-line text-[11px] text-muted leading-relaxed'>
             ${a.kind === 'stdio'
-              ? html`شغّل السطر ده في الترمنال، وبعدها افتح ${a.name} — الأدوات هتظهر باسم melonbase.`
+              ? html`شغّل السطر ده في الترمنال، وبعدها افتح ${a.name} — الأدوات هتظهر باسم gasbase.`
               : html`حط الملف/الإعداد في المكان المكتوب فوق، وأعد تشغيل ${a.name}. لو بيدعم «Add MCP server» استخدم نفس الرابط والمفتاح.`}
           </div>
         </div>`;
@@ -2827,7 +2827,7 @@ function AgentsPage({ ctx }) {
 
     <div className='bg-panel border border-line rounded-xl p-4 mb-3.5'>
       <div className='flex items-center gap-2 mb-2'>
-        <span className='w-6 h-6 rounded-lg bg-melon/10 text-melon grid place-items-center font-mono text-[11px]'>2</span>
+        <span className='w-6 h-6 rounded-lg bg-brand/10 text-brand grid place-items-center font-mono text-[11px]'>2</span>
         <h4 className='text-[13px] font-bold'>خادم محلي (اختياري)</h4>
       </div>
       <p className='text-muted text-[12px] mb-2.5'>لو وكيلك لا يدعم HTTP، شغّل نفس الأدوات محليًا — بلا اعتماديات.</p>
@@ -2836,17 +2836,17 @@ function AgentsPage({ ctx }) {
           className=${'px-2.5 py-1 rounded-md text-[12px] transition ' + (tab === i ? 'bg-panel2 text-ink' : 'text-muted hover:text-ink')}>${t}</button>`)}
       </div>
       <pre dir='ltr' className='bg-panel2 border border-line rounded-lg p-3 font-mono text-[11px] overflow-auto max-h-[240px]'>${tab === 1
-        ? JSON.stringify({ servers: { melonbase: { type: 'stdio', command: 'npx', args: ['-y', 'melonbase-mcp'], env: m.mcp.melonbase.env } } }, null, 2)
+        ? JSON.stringify({ servers: { gasbase: { type: 'stdio', command: 'npx', args: ['-y', 'gasbase-mcp'], env: m.mcp.gasbase.env } } }, null, 2)
         : JSON.stringify(m.mcpNpx, null, 2)}</pre>
       <div className='mt-2.5 flex gap-2'>
-        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(tab === 1 ? JSON.stringify({ servers: { melonbase: { type: 'stdio', command: 'npx', args: ['-y', 'melonbase-mcp'], env: m.mcp.melonbase.env } } }, null, 2) : JSON.stringify(m.mcpNpx, null, 2))}>نسخ الإعداد<//>
+        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(tab === 1 ? JSON.stringify({ servers: { gasbase: { type: 'stdio', command: 'npx', args: ['-y', 'gasbase-mcp'], env: m.mcp.gasbase.env } } }, null, 2) : JSON.stringify(m.mcpNpx, null, 2))}>نسخ الإعداد<//>
         <${Btn} v='bare' s='sm' icon='copy' onClick=${() => copy(JSON.stringify(m.mcp, null, 2))}>نسخ نسخة node<//>
       </div>
     </div>
 
     <div className='bg-panel border border-line rounded-xl p-4 mb-3.5'>
       <div className='flex items-center gap-2 mb-2'>
-        <span className='w-6 h-6 rounded-lg bg-melon/10 text-melon grid place-items-center font-mono text-[11px]'>3</span>
+        <span className='w-6 h-6 rounded-lg bg-brand/10 text-brand grid place-items-center font-mono text-[11px]'>3</span>
         <h4 className='text-[13px] font-bold'>الصق هذا الطلب في الوكيل</h4>
       </div>
       <pre dir='rtl' className='bg-panel2 border border-line rounded-lg p-3 text-[11.5px] leading-relaxed whitespace-pre-wrap'>${m.prompt}</pre>
@@ -2860,7 +2860,7 @@ function AgentsPage({ ctx }) {
         <h4 className='text-[13px] font-bold mb-2.5'>الأدوات المتاحة (${m.tools.length})</h4>
         <div className='space-y-1'>
           ${m.tools.map(t => html`<div key=${t.name} className='flex items-baseline gap-2 py-1 border-b border-line/60 last:border-0'>
-            <span className='font-mono text-[11.5px] text-melon'>${t.name}</span>
+            <span className='font-mono text-[11.5px] text-brand'>${t.name}</span>
             <span className='text-[11px] text-faint truncate'>${t.desc}</span>
           </div>`)}
         </div>
@@ -3098,7 +3098,7 @@ function SitesPage({ ctx }) {
         <${Icon} n='external' c='w-3.5 h-3.5'/> فتح الموقع
       </a>
       <span className='text-[11px] px-2 py-1 rounded-lg bg-panel2 text-muted font-mono'>${mode}</span>
-      ${cfg && cfg.framework && cfg.framework !== 'static' ? html`<span className='text-[11px] px-2 py-1 rounded-lg bg-melon/10 text-melon font-mono'>${cfg.framework}</span>` : null}
+      ${cfg && cfg.framework && cfg.framework !== 'static' ? html`<span className='text-[11px] px-2 py-1 rounded-lg bg-brand/10 text-brand font-mono'>${cfg.framework}</span>` : null}
     </div>
 
     ${tab === 'files' ? html`
@@ -3127,7 +3127,7 @@ function SitesPage({ ctx }) {
             <label className='block'>
               <input type='file' multiple className='hidden' id='mb-up'
                 onChange=${e => upload(e.target.files)}/>
-              <span className='inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-line bg-panel2 text-[12.5px] font-semibold cursor-pointer hover:border-melon/40'>
+              <span className='inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-line bg-panel2 text-[12.5px] font-semibold cursor-pointer hover:border-brand/40'>
                 <${Icon} n='upload' c='w-4 h-4'/> اختيار ملفات
               </span>
             </label>
@@ -3145,7 +3145,7 @@ function SitesPage({ ctx }) {
                     <span className='text-faint text-[10px] font-mono'>${Math.max(1, Math.round(f.size / 1024))}k</span>
                     <a href=${base + f.path.split('/').map(encodeURIComponent).join('/')} target='_blank' rel='noopener'
                       className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-ink'><${Icon} n='external' c='w-3.5 h-3.5'/></a>
-                    <button onClick=${() => del(f.path)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-melon'><${Icon} n='trash' c='w-3.5 h-3.5'/></button>
+                    <button onClick=${() => del(f.path)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-brand'><${Icon} n='trash' c='w-3.5 h-3.5'/></button>
                   </div>`)}
                 </div>`}
           </div>
@@ -3163,7 +3163,7 @@ function SitesPage({ ctx }) {
                ['function', 'دوال (SSR)', 'كل طلب يروح لدالة fetch']
               ].map(([id, label, hint]) => html`<button key=${id} onClick=${() => saveSettings({ mode: id })}
                 className=${'w-full text-start px-3 py-2.5 rounded-lg border transition ' +
-                  (mode === id ? 'border-melon/50 bg-melon/5' : 'border-line hover:border-line bg-panel2')}>
+                  (mode === id ? 'border-brand/50 bg-brand/5' : 'border-line hover:border-line bg-panel2')}>
                 <div className='text-[12.5px] font-bold'>${label}</div>
                 <div className='text-[11px] text-muted mt-0.5'>${hint}</div>
               </button>`)}
@@ -3225,7 +3225,7 @@ function SitesPage({ ctx }) {
               <span dir='ltr' className='font-mono text-[12px] w-40 truncate'>${e.key}</span>
               <span dir='ltr' className='font-mono text-[11.5px] text-muted flex-1 truncate'>${e.value}</span>
               <span className='text-[10px] px-1.5 py-0.5 rounded bg-panel2 text-muted'>${e.secret ? 'سري' : 'عام'}</span>
-              <button onClick=${() => delEnv(e.key)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-melon'><${Icon} n='trash' c='w-3.5 h-3.5'/></button>
+              <button onClick=${() => delEnv(e.key)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-brand'><${Icon} n='trash' c='w-3.5 h-3.5'/></button>
             </div>`)}
       </div>` : null}
 
@@ -3272,7 +3272,7 @@ function SitesPage({ ctx }) {
               <span dir='ltr' className='font-mono text-[12px] w-28 truncate'>${b.name}</span>
               <span className='text-[10.5px] px-1.5 py-0.5 rounded bg-panel2 text-muted'>${b.type}</span>
               <span dir='ltr' className='font-mono text-[11.5px] text-muted flex-1 truncate'>${b.table || b.folder || b.key || ''}</span>
-              <button onClick=${() => delBind(b.name)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-melon'><${Icon} n='trash' c='w-3.5 h-3.5'/></button>
+              <button onClick=${() => delBind(b.name)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-brand'><${Icon} n='trash' c='w-3.5 h-3.5'/></button>
             </div>`)}
       </div>` : null}
 
@@ -3302,7 +3302,7 @@ function SitesPage({ ctx }) {
           ${!cfg || !cfg.functions || !cfg.functions.length
             ? html`<p className='text-muted text-[12px]'>لا دوال بعد.</p>`
             : cfg.functions.map(f => html`<div key=${f.name} className='flex items-center gap-1.5 py-1.5 border-b border-line/60 last:border-0'>
-                <button onClick=${() => openFn(f.name)} className='font-mono text-[12px] truncate flex-1 text-start hover:text-melon'>${f.name}</button>
+                <button onClick=${() => openFn(f.name)} className='font-mono text-[12px] truncate flex-1 text-start hover:text-brand'>${f.name}</button>
                 <span className='text-faint text-[10px] font-mono'>${f.runs || 0}×</span>
                 <button onClick=${() => openFn(f.name)} className='p-1.5 rounded-md text-muted hover:bg-panel2 hover:text-ink'><${Icon} n='edit' c='w-3.5 h-3.5'/></button>
               </div>`)}
@@ -3351,7 +3351,7 @@ function SitesPage({ ctx }) {
 
       <div className='mt-3.5 bg-panel border border-line rounded-xl p-4'>
         <div className='flex items-center gap-2 flex-wrap'>
-          <span className='w-7 h-7 rounded-lg bg-melon/10 text-melon grid place-items-center'><${Icon} n='bolt' c='w-4 h-4'/></span>
+          <span className='w-7 h-7 rounded-lg bg-brand/10 text-brand grid place-items-center'><${Icon} n='bolt' c='w-4 h-4'/></span>
           <h4 className='text-[13px] font-bold'>نشر تلقائي مع كل push</h4>
           <span className=${'text-[10.5px] px-2 py-0.5 rounded-full font-semibold ' +
             (hook && hook.enabled !== false ? 'bg-green/10 text-green' : 'bg-panel2 text-faint')}>
@@ -3443,18 +3443,18 @@ app.innerHTML =
   '<nav>' + Object.keys(routes).map(r => '<a href="' + r + '">' + routes[r] + '</a>').join('') + '</nav>' +
   '</div>';`;
 
-const SPA_TEMPLATE_CSS = `:root{--ink:#14110F;--paper:#FBFAF6;--melon:#F2544A}
+const SPA_TEMPLATE_CSS = `:root{--ink:#14110F;--paper:#FBFAF6;--brand:#F2544A}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 .card{background:#fff;border:1px solid #E7E2D8;border-radius:18px;padding:32px 28px;max-width:520px;
   box-shadow:0 18px 40px -24px rgba(20,17,15,.35)}
-.pill{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--melon)}
+.pill{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
 h1{font-size:30px;margin:10px 0 6px;letter-spacing:-.02em}
 p{color:#6E675C;font-size:14px;line-height:1.7}
 code{font-family:ui-monospace,monospace;background:#F6F3EC;padding:2px 6px;border-radius:6px;font-size:12px}
 nav{display:flex;gap:10px;margin-top:18px}
-nav a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--melon)}`;
+nav a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--brand)}`;
 
 const FN_TEMPLATE = `// (req, env, mb) — متزامن. ارجع string أو { status, type, body }
 const rows = env.DB ? env.DB.all() : [];
@@ -3480,8 +3480,8 @@ class Boundary extends React.Component {
     if (!this.state.err) return this.props.children;
     var msg = String((this.state.err && this.state.err.message) || this.state.err);
     return html`<div className='p-6 max-w-[560px]'>
-      <div className='bg-panel border border-melon/30 rounded-xl p-5'>
-        <h3 className='font-display font-extrabold text-[15px] text-melon'>تعذّر عرض هذه الصفحة</h3>
+      <div className='bg-panel border border-brand/30 rounded-xl p-5'>
+        <h3 className='font-display font-extrabold text-[15px] text-brand'>تعذّر عرض هذه الصفحة</h3>
         <p className='text-muted text-[12.5px] mt-1.5'>${msg}</p>
         <button onClick=${() => this.setState({ err: null })}
           className='mt-3 px-3 py-1.5 rounded-lg border border-line bg-panel text-[12.5px] font-semibold hover:bg-panel2'>

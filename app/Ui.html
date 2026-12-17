@@ -16,13 +16,13 @@
 :root{
   --paper:248 249 250; --panel:255 255 255; --panel2:241 243 244;
   --line:218 220 224; --ink:32 33 36; --ink2:95 99 104; --muted:128 134 139; --faint:154 160 166;
-  --melon:26 115 232; --rind:52 168 83;
+  --brand:26 115 232; --success:52 168 83;
   --tint:232 240 254; --warn:249 171 0; --danger:217 48 37;
 }
 .dark{
   --paper:32 33 36; --panel:41 42 45; --panel2:48 49 52;
   --line:60 64 67; --ink:232 234 237; --ink2:154 160 166; --muted:128 134 139; --faint:95 99 104;
-  --melon:138 180 248; --rind:129 201 149;
+  --brand:138 180 248; --success:129 201 149;
   --tint:40 53 78; --warn:253 214 99; --danger:242 139 130;
 }
 html,body{height:100%}
@@ -47,7 +47,7 @@ body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
 .gb-card{border-radius:8px;border:1px solid rgb(var(--line));background:rgb(var(--panel));box-shadow:none}
 .gb-card:hover{box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
 .gb-nav-item{border-radius:0 16px 16px 0}
-.gb-nav-item[data-active="1"]{background:rgb(var(--tint));color:rgb(var(--melon));font-weight:500}
+.gb-nav-item[data-active="1"]{background:rgb(var(--tint));color:rgb(var(--brand));font-weight:500}
 .gb-topbar{background:rgb(var(--panel));border-bottom:1px solid rgb(var(--line))}
 /* material radius */
 #root .rounded-2xl{border-radius:12px}
@@ -64,7 +64,7 @@ body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
           panel2:'rgb(var(--panel2) / <alpha-value>)', line:'rgb(var(--line) / <alpha-value>)',
           ink:'rgb(var(--ink) / <alpha-value>)', ink2:'rgb(var(--ink2) / <alpha-value>)',
           muted:'rgb(var(--muted) / <alpha-value>)', faint:'rgb(var(--faint) / <alpha-value>)',
-          melon:'rgb(var(--melon) / <alpha-value>)', rind:'rgb(var(--rind) / <alpha-value>)',
+          brand:'rgb(var(--brand) / <alpha-value>)', success:'rgb(var(--success) / <alpha-value>)',
           tint:'rgb(var(--tint) / <alpha-value>)', danger:'rgb(var(--danger) / <alpha-value>)', warn:'rgb(var(--warn) / <alpha-value>)'
         },
         fontFamily: {
@@ -100,7 +100,7 @@ setTimeout(function () {
 <div id="root">
   <div style="display:grid;place-items:center;height:100vh;gap:14px">
     <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px">
-      gas<span style="color:rgb(var(--melon))">Base</span>
+      gas<span style="color:rgb(var(--brand))">Base</span>
     </div>
     <div class="shimmer" style="width:160px;height:6px;border-radius:99px"></div>
   </div>

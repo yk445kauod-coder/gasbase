@@ -1,13 +1,13 @@
-# melonBase SaaS — التشغيل التجاري
+# gasBase SaaS — التشغيل التجاري
 
 ## العناوين
 
 | الغرض | العنوان |
 |---|---|
-| التطبيق (الواجهة) | https://melonbase.pages.dev |
-| واجهة API | `POST https://melonbase.pages.dev/api` |
-| الحافة للمشاريع | https://melonbase.yk445kauod.workers.dev/&lt;slug&gt; |
-| موقع مشروع | https://melonbase.pages.dev/s/&lt;slug&gt; |
+| التطبيق (الواجهة) | https://gasbase.pages.dev |
+| واجهة API | `POST https://gasbase.pages.dev/api` |
+| الحافة للمشاريع | https://gasbase.yk445kauod.workers.dev/&lt;slug&gt; |
+| موقع مشروع | https://gasbase.pages.dev/s/&lt;slug&gt; |
 
 الواجهة **ملف ثابت** يُخدَم من Cloudflare Pages، والبيانات تصل إلى Apps Script عبر
 `/api` (Worker يعيد توجيه الطلب إلى `doPost`). لا يوجد iframe من Apps Script،
@@ -21,7 +21,7 @@
 | الهوية | `devLogin` / `devMe` | كل مطوّر يدخل ببريده؛ التوكن يحمل `role: dev` وينتهي بعد 7 أيام |
 | العزل | `requireProject_` + `CURRENT_CTX` | مطوّر لا يرى أو يلمس إلا مشاريعه (`owner`) |
 | الحصص | `devQuota_` | عدد المشاريع محدود بالخطة قبل الإنشاء |
-| الحافة | `melonbase-edge/worker.js` | توجيه النطاقات إلى نشر المشروع عبر Cloudflare |
+| الحافة | `gasbase-edge/worker.js` | توجيه النطاقات إلى نشر المشروع عبر Cloudflare |
 
 ## الخطط
 
@@ -58,7 +58,7 @@
 
 1. أضف النطاق إلى Cloudflare (Zone).
 2. أضف سجل `CNAME` يشير إلى `<edge-host>` (أو `AAAA 100::` مع تفعيل الوكيل).
-3. اضبط مسار Worker `*.<domain>/*` على `melonbase`.
+3. اضبط مسار Worker `*.<domain>/*` على `gasbase`.
 4. أدخل النطاق في حقل `domain` للمطوّر ثم اضغط «نشر».
 
 ## قائمة الإطلاق
@@ -117,9 +117,9 @@ Apps Script ينفّذ السكربت باسم **مالك النشر**، لذل�
 ## بناء الواجهة الثابتة
 
 ```bash
-cd /workspace/tools/melonbase-pages
+cd /workspace/tools/gasbase-pages
 python3 build.py            # app/index.html من Ui.html + App.html، و index.html من landing.html
-npx wrangler pages deploy . --project-name=melonbase --branch=main
+npx wrangler pages deploy . --project-name=gasbase --branch=main
 ```
 
 ## تسجيل الدخول الاجتماعي (Google + GitHub)
@@ -137,11 +137,11 @@ npx wrangler pages deploy . --project-name=melonbase --branch=main
 
 ### الإعداد (دقيقتان)
 1. **Google** — Google Cloud → Credentials → OAuth client ID → **Web application**
-   - Authorized JavaScript origins: `https://melonbase.pages.dev`
+   - Authorized JavaScript origins: `https://gasbase.pages.dev`
    - انسخ الـ Client ID.
 2. **GitHub** — Settings → Developer settings → OAuth Apps → New
-   - Homepage: `https://melonbase.pages.dev`
-   - Callback URL: `https://melonbase.pages.dev/app`
+   - Homepage: `https://gasbase.pages.dev`
+   - Callback URL: `https://gasbase.pages.dev/app`
    - انسخ Client ID وClient Secret.
 3. افتح `/sudo` → سجّل دخول المؤسس → **تسجيل الدخول الاجتماعي** → الصق القيم → حفظ.
    الأزرار تظهر فورًا في `/app` دون إعادة نشر.

@@ -1,6 +1,6 @@
 /**
- * melonBase core: Drive-backed JSON store, projects, keys, HMAC sessions.
- * Storage layout: melonBase/projects.json + melonBase/p_<id>/{db,files,auth,events}
+ * gasBase core: Drive-backed JSON store, projects, keys, HMAC sessions.
+ * Storage layout: gasBase/projects.json + gasBase/p_<id>/{db,files,auth,events}
  */
 
 var ROOT = 'gasBase';

@@ -1,4 +1,4 @@
-# melonBase
+# gasBase
 
 قاعدة بيانات + تخزين + مصادقة + استضافة، كلها على Google Drive، بتكلفة صفرية.
 مبنية لتكون **Agent First**: الوكيل الذكي يبني التطبيق بالكامل عبر MCP.
@@ -7,7 +7,7 @@
 
 ```
 Google Drive
-└── melonBase/
+└── gasBase/
     ├── projects.json            فهرس المشاريع ومفاتيحها
     └── p_<id>/
         ├── db/_schema.json      الجداول والسياسات
@@ -32,25 +32,25 @@ Google Drive
 ### خادم MCP
 
 ```bash
-node /path/to/melonbase-mcp/index.js
+node /path/to/gasbase-mcp/index.js
 # أو
-npx -y melonbase-mcp
+npx -y gasbase-mcp
 ```
 
 متغيرات البيئة:
 
 | المتغير | القيمة |
 |---|---|
-| `MELONBASE_URL` | رابط `/exec` |
-| `MELONBASE_PROJECT` | معرّف المشروع |
-| `MELONBASE_KEY` | المفتاح `service` |
+| `GASBASE_URL` | رابط `/exec` |
+| `GASBASE_PROJECT` | معرّف المشروع |
+| `GASBASE_KEY` | المفتاح `service` |
 
 إعداد Claude/Cursor:
 
 ```json
-{ "mcpServers": { "melonbase": {
-  "command": "npx", "args": ["-y", "melonbase-mcp"],
-  "env": { "MELONBASE_URL": "...", "MELONBASE_PROJECT": "...", "MELONBASE_KEY": "..." }
+{ "mcpServers": { "gasbase": {
+  "command": "npx", "args": ["-y", "gasbase-mcp"],
+  "env": { "GASBASE_URL": "...", "GASBASE_PROJECT": "...", "GASBASE_KEY": "..." }
 } } }
 ```
 
@@ -126,5 +126,5 @@ MIT
 - **لوحة المنصّة**: يدخل المؤسس بكلمة مروره ويرى المطوّرين، الخطط، MRR/ARR، الحصص، وسجل الأحداث.
 - **دخول المطوّر**: تبويب «مطوّر» في شاشة الدخول (بريد + كلمة مرور). كل مطوّر معزول تمامًا عن مشاريع غيره.
 - **الحصص**: `free / starter / pro / scale` — تُفرض عند إنشاء المشروع.
-- **الحافة**: Cloudflare Worker في `../melonbase-edge` يوجّه `https://<edge-host>/<slug>` إلى نشر المشروع.
+- **الحافة**: Cloudflare Worker في `../gasbase-edge` يوجّه `https://<edge-host>/<slug>` إلى نشر المشروع.
 - التفاصيل وقائمة الإطلاق: [`docs/SAAS.md`](docs/SAAS.md).

@@ -76,7 +76,7 @@ for c in chips:
 
 # ---- url ----
 f_url = font(F_INTER, 19, 500)
-url = 'melonbase.pages.dev'
+url = 'gasbase.pages.dev'
 uw = d.textlength(url, font=f_url)
 d.text((W - 96 - uw, 470), url, font=f_url, fill=TEXT3)
 

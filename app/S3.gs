@@ -248,7 +248,7 @@ function s3Presign_(pid, p) {
   var exp = Math.floor(Date.now() / 1000) + ttl;
   var payload = [pid, b, key, op, exp].join('\n');
   var sig = s3Sign_(proj.serviceKey, payload);
-  var base = (p.baseUrl || cfCfg_().host || 'https://melonbase.pages.dev').replace(/\/+$/, '');
+  var base = (p.baseUrl || cfCfg_().host || 'https://gasbase.pages.dev').replace(/\/+$/, '');
   var path = '/s3/' + encodeURIComponent(pid) + '/' + encodeURIComponent(b) + '/' + key.split('/').map(encodeURIComponent).join('/');
   return {
     url: (base ? base : '') + path + '?exp=' + exp + '&sig=' + sig + '&op=' + op,

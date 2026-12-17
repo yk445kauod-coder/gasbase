@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""melonBase test suite: syntax, static regressions, MCP contract."""
+"""gasBase test suite: syntax, static regressions, MCP contract."""
 import json, os, re, shutil, subprocess, sys, tempfile
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MCP = '/workspace/tools/melonbase-mcp'
+MCP = '/workspace/tools/gasbase-mcp'
 results = []
 
 

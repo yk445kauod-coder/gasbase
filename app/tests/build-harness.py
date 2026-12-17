@@ -45,13 +45,13 @@ const mockData = {
   projectStats: { tables: 1, rows: 1, files: 0, bytes: 0, users: 0 },
   agentManifest: { endpoint: 'https://x/exec', project: 'p1', keys: { anon: 'a', service: 's' },
     tools: [{ name: 'mb_x', desc: 'd' }],
-    mcp: { melonbase: { command: 'node', args: [], env: {} } },
-    mcpNpx: { melonbase: { command: 'npx', args: [], env: {} } },
+    mcp: { gasbase: { command: 'node', args: [], env: {} } },
+    mcpNpx: { gasbase: { command: 'npx', args: [], env: {} } },
     prompt: 'prompt' },
   siteList: [], projectExport: { tables: {} },
   platformOverview: { developers: 2, active: 2, projects: 3, mrr: 38, arr: 456, byPlan: { free: 1, pro: 1 }, plans: { free: { label: 'Free', price: 0 } }, recent: [] },
   platformDevelopers: [{ id: 'd1', name: 'A', email: 'a@b.c', plan: 'pro', status: 'active', projectsCount: 2 }],
-  platformEdgeConfig: { configured: true, host: 'melonbase.yk445kauod.workers.dev', account: 'x', namespace: 'y' }
+  platformEdgeConfig: { configured: true, host: 'gasbase.yk445kauod.workers.dev', account: 'x', namespace: 'y' }
 };
 const noop = () => {};
 const ctx = {
@@ -132,5 +132,5 @@ function attempt(name, c) {
 
 out = os.path.join(D, 'tests', 'harness.html')
 open(out, 'w').write(harness)
-open('/workspace/tools/melonbase-logo/harness.html', 'w').write(harness)
+open('/workspace/tools/gasbase-logo/harness.html', 'w').write(harness)
 print('harness built:', len(harness), 'chars')

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>melonBase docs — API, MCP and row-level security</title>
-<meta name="description" content="melonBase reference: REST actions, row-level security, MCP tools, files, sites and self-hosting. Free and MIT licensed.">
-<link rel="canonical" href="https://melonbase.pages.dev/docs/">
+<title>gasBase docs — API, MCP and row-level security</title>
+<meta name="description" content="gasBase reference: REST actions, row-level security, MCP tools, files, sites and self-hosting. Free and MIT licensed.">
+<link rel="canonical" href="https://gasbase.pages.dev/docs/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{
   --paper:#FBFAF6; --panel:#fff; --ink:#141210; --ink2:#3A3531; --muted:#6C6560;
-  --faint:#9A928B; --line:#E7E2D8; --line2:#D9D3C7; --melon:#E8503A; --rind:#2F7D4F;
+  --faint:#9A928B; --line:#E7E2D8; --line2:#D9D3C7; --brand:#E8503A; --success:#2F7D4F;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
   --r:12px; --sh:0 1px 2px rgba(20,18,16,.05),0 8px 24px -18px rgba(20,18,16,.3);
@@ -24,7 +24,7 @@ code,kbd,pre{font-family:var(--mono)}
 .nav{max-width:1180px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;gap:18px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:16px;text-decoration:none}
 .brand img{width:26px;height:26px}
-.brand b{color:var(--melon)}
+.brand b{color:var(--brand)}
 .nav .sp{flex:1}
 .nav a.l{font-size:13.5px;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:8px}
 .nav a.l:hover{color:var(--ink);background:#F1EEE6}
@@ -35,7 +35,7 @@ code,kbd,pre{font-family:var(--mono)}
 .side .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:18px 10px 6px}
 .side a{display:block;padding:6px 10px;border-radius:8px;font-size:13.5px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
 .side a:hover{background:#F2EFE7;color:var(--ink)}
-.side a.on{color:var(--ink);font-weight:600;background:#F2EFE7;border-left-color:var(--melon)}
+.side a.on{color:var(--ink);font-weight:600;background:#F2EFE7;border-left-color:var(--brand)}
 .side-m{display:none}
 main{padding:34px 0 90px;min-width:0}
 .doc{max-width:760px}
@@ -51,7 +51,7 @@ pre{background:#171310;color:#F2EDE4;border-radius:var(--r);padding:16px 18px;ov
 pre .c{color:#8C837A}
 pre .k{color:#F0A48F}
 pre .s{color:#9CD8B4}
-.note{border:1px solid var(--line);border-left:3px solid var(--melon);background:var(--panel);border-radius:10px;padding:13px 16px;margin:16px 0;font-size:13.5px;color:var(--ink2);box-shadow:var(--sh)}
+.note{border:1px solid var(--line);border-left:3px solid var(--brand);background:var(--panel);border-radius:10px;padding:13px 16px;margin:16px 0;font-size:13.5px;color:var(--ink2);box-shadow:var(--sh)}
 .note b{color:var(--ink)}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:14px 0;box-shadow:var(--sh)}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
@@ -60,7 +60,7 @@ td{padding:10px 14px;border-bottom:1px solid #F1EDE4;color:var(--ink2);vertical-
 tr:last-child td{border-bottom:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
 .card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px;box-shadow:var(--sh)}
-.card .n{font-family:var(--mono);font-size:11px;color:var(--melon);margin-bottom:6px}
+.card .n{font-family:var(--mono);font-size:11px;color:var(--brand);margin-bottom:6px}
 .card b{display:block;font-size:14px;margin-bottom:4px}
 .card p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.55}
 .foot{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 60px;font-size:12.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
@@ -88,7 +88,7 @@ tr:last-child td{border-bottom:0}
 <body>
 <header id="hdr">
   <div class="nav">
-    <a class="brand" href="/"><img src="/logo.svg" alt=""><span>melon<b>Base</b></span></a>
+    <a class="brand" href="/"><img src="/logo.svg" alt=""><span>brand<b>Base</b></span></a>
     <span class="sp"></span>
     <a class="l" href="/">Home</a>
     <a class="l on" href="/docs/">Docs</a>
@@ -151,7 +151,7 @@ tr:last-child td{border-bottom:0}
     </details>
 
     <article class="doc">
-      <h1>melonBase docs</h1>
+      <h1>gasBase docs</h1>
       <p class="lead">One JSON endpoint, one MCP server, and a data folder in your own Google Drive. Everything below is what the platform actually does — no tiers, no license keys.</p>
 
       <h2 id="quickstart">Quickstart</h2>
@@ -161,7 +161,7 @@ tr:last-child td{border-bottom:0}
         <div class="card"><div class="n">03</div><b>Call the endpoint</b><p>POST an <code>action</code> with your key. Or let an agent do it over MCP.</p></div>
       </div>
       <pre><span class="c"># create a table with row-level security on</span>
-curl -X POST <span class="s">https://melonbase.pages.dev/api</span> \
+curl -X POST <span class="s">https://gasbase.pages.dev/api</span> \
   -H <span class="k">'content-type: text/plain'</span> \
   -d <span class="k">'{
     "action": "tableCreate",
@@ -358,7 +358,7 @@ POST <span class="s">/sql</span>
         </tbody>
       </table></div>
       <pre><span class="c"># sign a user up, then reuse the token</span>
-curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span class="k">'content-type: text/plain'</span> \
+curl -X POST <span class="s">https://gasbase.pages.dev/api</span> -H <span class="k">'content-type: text/plain'</span> \
   -d <span class="k">'{"action":"signup","payload":{"project":"notes","email":"you@acme.dev","password":"…"}}'</span>
 
 <span class="c"># → { "ok": true, "data": { "token": "u_…", "uid": "u_3", "email": "you@acme.dev" } }</span></pre>
@@ -424,13 +424,13 @@ curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span cla
         button press. Both paths share the same importer.</p>
 
       <h3 id="domain">Custom domain</h3>
-      <p>Sites are served from <code>melonbase.pages.dev/s/&lt;project&gt;/</code>. A domain of your own needs a
+      <p>Sites are served from <code>gasbase.pages.dev/s/&lt;project&gt;/</code>. A domain of your own needs a
         tiny Cloudflare Worker that proxies to that path — same as before, nothing hidden:</p>
       <pre><span class="c">// worker.js — bind it to your domain in Cloudflare</span>
 <span class="k">export default</span> {
   <span class="k">async</span> fetch(req) {
     <span class="k">const</span> url = <span class="k">new</span> URL(req.url);
-    <span class="k">const</span> upstream = <span class="s">'https://melonbase.pages.dev/s/&lt;project&gt;'</span> + url.pathname + url.search;
+    <span class="k">const</span> upstream = <span class="s">'https://gasbase.pages.dev/s/&lt;project&gt;'</span> + url.pathname + url.search;
     <span class="k">return</span> fetch(upstream, { method: req.method, headers: req.headers, body: req.body });
   }
 }</pre>
@@ -456,26 +456,26 @@ curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span cla
       <h3>Hosted — recommended</h3>
       <p>One URL per project, JSON-RPC 2.0 over HTTP (Streamable HTTP, JSON responses). The project goes in
         the path, the service key in the header.</p>
-      <pre>POST <span class="s">https://melonbase.pages.dev/mcp/&lt;project&gt;</span>
+      <pre>POST <span class="s">https://gasbase.pages.dev/mcp/&lt;project&gt;</span>
 <span class="k">Authorization</span>: Bearer <span class="s">&lt;service key&gt;</span>
 <span class="k">Content-Type</span>: application/json
 
 { "jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {} }</pre>
       <p>Methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>,
         <code>resources/list</code>, <code>resources/read</code>, <code>prompts/list</code>, <code>prompts/get</code>,
-        <code>ping</code>. Resources: <code>melonbase://schema</code> and
-        <code>melonbase://guide/&lt;sql|storage|realtime|rls|mcp&gt;</code>.</p>
+        <code>ping</code>. Resources: <code>gasbase://schema</code> and
+        <code>gasbase://guide/&lt;sql|storage|realtime|rls|mcp&gt;</code>.</p>
 
       <h3>Claude Code</h3>
-      <pre>claude mcp add --transport http melonbase \
-  <span class="s">https://melonbase.pages.dev/mcp/&lt;project&gt;</span> \
+      <pre>claude mcp add --transport http gasbase \
+  <span class="s">https://gasbase.pages.dev/mcp/&lt;project&gt;</span> \
   --header <span class="s">"Authorization: Bearer &lt;service key&gt;"</span></pre>
 
       <h3>Cursor, VS Code, Cline, Roo, Windsurf, OpenCode, Antigravity</h3>
       <pre>{
   <span class="k">"mcpServers"</span>: {
-    <span class="k">"melonbase"</span>: {
-      <span class="k">"url"</span>: <span class="s">"https://melonbase.pages.dev/mcp/&lt;project&gt;"</span>,
+    <span class="k">"gasbase"</span>: {
+      <span class="k">"url"</span>: <span class="s">"https://gasbase.pages.dev/mcp/&lt;project&gt;"</span>,
       <span class="k">"headers"</span>: { <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;service key&gt;"</span> }
     }
   }
@@ -489,13 +489,13 @@ curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span cla
         No dependencies beyond Node 18.</p>
       <pre>{
   <span class="k">"mcpServers"</span>: {
-    <span class="k">"melonbase"</span>: {
+    <span class="k">"gasbase"</span>: {
       <span class="k">"command"</span>: <span class="s">"npx"</span>,
-      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"melonbase-mcp"</span>],
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"gasbase-mcp"</span>],
       <span class="k">"env"</span>: {
-        <span class="k">"MELONBASE_URL"</span>: <span class="s">"https://melonbase.pages.dev"</span>,
-        <span class="k">"MELONBASE_PROJECT"</span>: <span class="s">"&lt;project&gt;"</span>,
-        <span class="k">"MELONBASE_KEY"</span>: <span class="s">"&lt;service key&gt;"</span>
+        <span class="k">"GASBASE_URL"</span>: <span class="s">"https://gasbase.pages.dev"</span>,
+        <span class="k">"GASBASE_PROJECT"</span>: <span class="s">"&lt;project&gt;"</span>,
+        <span class="k">"GASBASE_KEY"</span>: <span class="s">"&lt;service key&gt;"</span>
       }
     }
   }
@@ -566,7 +566,7 @@ curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span cla
           <tr><td>Gemini CLI</td><td>HTTP</td><td><code>settings.json</code> → <code>httpUrl</code></td></tr>
           <tr><td>Windsurf</td><td>HTTP</td><td><code>mcp_config.json</code> → <code>serverUrl</code></td></tr>
           <tr><td>OpenCode</td><td>HTTP</td><td><code>opencode.json</code> → <code>mcp</code></td></tr>
-          <tr><td>Codex CLI, Zed, Continue, Neovim</td><td>stdio</td><td><code>npx -y melonbase-mcp</code> + env</td></tr>
+          <tr><td>Codex CLI, Zed, Continue, Neovim</td><td>stdio</td><td><code>npx -y gasbase-mcp</code> + env</td></tr>
           <tr><td>Lovable, Bolt, Grok, Replit, v0, Ollama, Hugging Face</td><td>REST</td><td><code>POST /api</code></td></tr>
         </tbody>
       </table></div>
@@ -617,7 +617,7 @@ curl -X POST <span class="s">https://melonbase.pages.dev/api</span> -H <span cla
       <div class="note"><b>License.</b> MIT. Use it commercially, modify it, redistribute it — no attribution required beyond keeping the notice.</div>
 
       <div class="foot">
-        <span>melonBase · MIT · free forever</span>
+        <span>gasBase · MIT · free forever</span>
         <span><a href="/">Home</a> · <a href="/app">Console</a> · <a href="/LICENSE.txt">License</a></span>
       </div>
     </article>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="melonBase">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="gasBase">
   <defs>
     <linearGradient id="mb-f" x1=".1" y1=".1" x2=".9" y2=".9">
       <stop offset="0" stop-color="#FF9A8E"/><stop offset=".45" stop-color="#F2544A"/><stop offset="1" stop-color="#CF372D"/>

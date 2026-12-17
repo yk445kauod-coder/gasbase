@@ -165,7 +165,7 @@ function siteFiles_(pid, name) {
 }
 
 function sitePublicUrl_(pid, path) {
-  return 'https://melonbase.pages.dev/s/' + pid + '/' + String(path || '').split('/').map(encodeURIComponent).join('/');
+  return 'https://gasbase.pages.dev/s/' + pid + '/' + String(path || '').split('/').map(encodeURIComponent).join('/');
 }
 
 /* bulk publish: one Drive write per file, manifest saved once */
@@ -636,7 +636,7 @@ function siteHookGet_(pid, input) {
   if (fresh) { cfg.site.updated = now_(); hostingSave_(pid, cfg.hosting); }
   return {
     site: cfg.site.name,
-    url: 'https://melonbase.pages.dev/__mb/hooks/github/' + pid,
+    url: 'https://gasbase.pages.dev/__mb/hooks/github/' + pid,
     secret: h.secret,
     repo: h.repo || '', branch: h.branch || 'main', root: h.root || '',
     mode: h.mode || '', enabled: h.enabled !== false, last: h.last || null
@@ -733,7 +733,7 @@ function siteHookPublish_(pid, input) {
   cfg.site.updated = now_();
   hostingSave_(pid, cfg.hosting);
   return { ok: true, published: true, files: files.length, sha: h.last.sha,
-    framework: input.framework || '', url: 'https://melonbase.pages.dev/s/' + pid + '/' };
+    framework: input.framework || '', url: 'https://gasbase.pages.dev/s/' + pid + '/' };
 }
 
 function env_(pid, site) { return siteFnEnv_(pid, site); }
@@ -767,7 +767,7 @@ function siteGithubTokenSet_(token) {
 }
 
 function ghFetch_(url, accept) {
-  var headers = { 'User-Agent': 'melonBase', 'Accept': accept || 'application/vnd.github+json' };
+  var headers = { 'User-Agent': 'gasBase', 'Accept': accept || 'application/vnd.github+json' };
   var tok = githubToken_();
   if (tok) headers['Authorization'] = 'Bearer ' + tok;
   var res = UrlFetchApp.fetch(url, { headers: headers, muteHttpExceptions: true, followRedirects: true });
@@ -859,7 +859,7 @@ function siteGithubDeploy_(pid, input) {
   return {
     site: pub.site, framework: framework, files: files.length, bytes: bytes,
     commit: sha.slice(0, 10), mode: pub.mode,
-    url: 'https://melonbase.pages.dev/s/' + pid + '/'
+    url: 'https://gasbase.pages.dev/s/' + pid + '/'
   };
 }
 

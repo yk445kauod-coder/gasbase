@@ -1,5 +1,5 @@
 /**
- * Agent-first surface: everything an AI agent needs to drive melonBase.
+ * Agent-first surface: everything an AI agent needs to drive gasBase.
  */
 
 var MCP_TOOLS = [
@@ -58,9 +58,9 @@ var MCP_TOOLS = [
 function agentManifest_(proj) {
   var base = ScriptApp.getService().getUrl();
   var env = {
-    MELONBASE_URL: base,
-    MELONBASE_PROJECT: proj.id,
-    MELONBASE_KEY: proj.serviceKey
+    GASBASE_URL: base,
+    GASBASE_PROJECT: proj.id,
+    GASBASE_KEY: proj.serviceKey
   };
   return {
     endpoint: base,
@@ -68,17 +68,17 @@ function agentManifest_(proj) {
     keys: { anon: proj.anonKey, service: proj.serviceKey },
     tools: MCP_TOOLS,
     mcp: {
-      melonbase: {
+      gasbase: {
         command: 'node',
-        args: ['/absolute/path/to/melonbase-mcp/index.js'],
+        args: ['/absolute/path/to/gasbase-mcp/index.js'],
         env: env
       }
     },
     mcpNpx: {
-      melonbase: { command: 'npx', args: ['-y', 'melonbase-mcp'], env: env }
+      gasbase: { command: 'npx', args: ['-y', 'gasbase-mcp'], env: env }
     },
     prompt:
-      'أنت تبني تطبيقًا كاملًا على melonBase (قاعدة بيانات + تخزين + مصادقة + استضافة على Google Drive).\n' +
+      'أنت تبني تطبيقًا كاملًا على gasBase (قاعدة بيانات + تخزين + مصادقة + استضافة على Google Drive).\n' +
       'المشروع: ' + proj.id + '\nالـ endpoint: ' + base + '\n\n' +
       'خطتك: (1) صمّم الجداول والأعمدة، (2) أنشئها عبر mb_create_table، (3) أدخل بيانات البداية، ' +
       '(4) ابنِ الواجهة وارفعها بـ mb_publish_site، (5) اربط الواجهة بالـ API بالمفتاح anon. ' +

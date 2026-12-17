@@ -1,8 +1,8 @@
 /**
- * melonBase — hosted MCP endpoint.
+ * gasBase — hosted MCP endpoint.
  *
  * Speaks JSON-RPC 2.0 over HTTP (Streamable HTTP, JSON response mode) so any
- * MCP client can point at https://melonbase.pages.dev/mcp/<project> with the
+ * MCP client can point at https://gasbase.pages.dev/mcp/<project> with the
  * project's service key and get the same tool surface as the local server.
  */
 
@@ -205,7 +205,7 @@ const MCP_TOOLS = [
   T('mb_api_reference', 'The whole HTTP API as text.', {}, [], null, null, async (a, api) => {
     const t = await api('tables');
     return {
-      endpoint: 'POST https://melonbase.pages.dev/api  {action, payload, token}',
+      endpoint: 'POST https://gasbase.pages.dev/api  {action, payload, token}',
       actions: ['rows', 'rowInsert', 'rowUpdate', 'rowDelete', 'tables', 'tableCreate', 'tableAlter', 'tableDrop',
         'sql', 's3Buckets', 's3Put', 's3Get', 's3List', 's3Delete', 's3Presign', 'rtSnapshot', 'rtPoll', 'rtChanges',
         'users', 'userCreate', 'sitePut', 'siteList', 'files', 'upload', 'sendEmail', 'createEvent', 'createDoc',
@@ -248,9 +248,9 @@ const GUIDES = {
   ].join('\n'),
   mcp: [
     '# MCP',
-    'Hosted: POST https://melonbase.pages.dev/mcp/<project> with Authorization: Bearer <service key>.',
-    'Local: node melonbase-mcp/index.js with MELONBASE_URL, MELONBASE_PROJECT, MELONBASE_KEY.',
-    'Resources: melonbase://schema and melonbase://guide/<topic>.',
+    'Hosted: POST https://gasbase.pages.dev/mcp/<project> with Authorization: Bearer <service key>.',
+    'Local: node gasbase-mcp/index.js with GASBASE_URL, GASBASE_PROJECT, GASBASE_KEY.',
+    'Resources: gasbase://schema and gasbase://guide/<topic>.',
     'Prompts: build-app, add-realtime, migrate-data.',
   ].join('\n'),
 };
@@ -261,7 +261,7 @@ const MCP_PROMPTS = [
     description: 'Model the data, then build the page, against this project.',
     arguments: [{ name: 'idea', description: 'What the app should do', required: true }],
     messages: (a) => [
-      { role: 'user', content: { type: 'text', text: `Build this on melonBase: ${a.idea || 'a small app'}.\n\n1. mb_list_tables, then mb_create_table for each entity (text/number/boolean/date/json columns, sensible read/write policies).\n2. mb_insert_rows with a few realistic rows.\n3. mb_publish_site with one self-contained HTML page that calls the API with the anon key.\n4. Report the site path and one example query.` } },
+      { role: 'user', content: { type: 'text', text: `Build this on gasBase: ${a.idea || 'a small app'}.\n\n1. mb_list_tables, then mb_create_table for each entity (text/number/boolean/date/json columns, sensible read/write policies).\n2. mb_insert_rows with a few realistic rows.\n3. mb_publish_site with one self-contained HTML page that calls the API with the anon key.\n4. Report the site path and one example query.` } },
     ],
   },
   {
@@ -302,7 +302,7 @@ export async function handleMcp(url, request, ctx) {
 
   if (request.method === 'GET') {
     return new Response(
-      'melonBase MCP endpoint\n\n' +
+      'gasBase MCP endpoint\n\n' +
       'POST JSON-RPC 2.0 here with Authorization: Bearer <service key>.\n' +
       'Project: /mcp/<project> or the x-mb-project header.\n' +
       'Methods: initialize, tools/list, tools/call, resources/list, resources/read, prompts/list, prompts/get.\n',
@@ -331,8 +331,8 @@ export async function handleMcp(url, request, ctx) {
           return rpcOk(id, {
             protocolVersion: '2025-06-18',
             capabilities: { tools: { listChanged: false }, resources: {}, prompts: {} },
-            serverInfo: { name: 'melonbase', version: '0.4.0' },
-            instructions: 'melonBase is a Postgres-like store on Google Drive. Read melonbase://schema first, then use mb_sql or the row tools.',
+            serverInfo: { name: 'gasbase', version: '0.4.0' },
+            instructions: 'gasBase is a Postgres-like store on Google Drive. Read gasbase://schema first, then use mb_sql or the row tools.',
           });
         case 'notifications/initialized':
         case 'notifications/cancelled':
@@ -370,20 +370,20 @@ export async function handleMcp(url, request, ctx) {
         case 'resources/list':
           return rpcOk(id, {
             resources: [
-              { uri: 'melonbase://schema', name: 'Project schema', mimeType: 'application/json', description: 'Live tables, columns and policies' },
+              { uri: 'gasbase://schema', name: 'Project schema', mimeType: 'application/json', description: 'Live tables, columns and policies' },
               ...Object.keys(GUIDES).map((g) => ({
-                uri: 'melonbase://guide/' + g, name: 'Guide: ' + g, mimeType: 'text/markdown',
-                description: 'How ' + g + ' works on melonBase',
+                uri: 'gasbase://guide/' + g, name: 'Guide: ' + g, mimeType: 'text/markdown',
+                description: 'How ' + g + ' works on gasBase',
               })),
             ],
           });
         case 'resources/read': {
           const uri = (params && params.uri) || '';
-          if (uri === 'melonbase://schema') {
+          if (uri === 'gasbase://schema') {
             const data = await callApi('tables');
             return rpcOk(id, { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data, null, 1) }] });
           }
-          const g = uri.replace('melonbase://guide/', '');
+          const g = uri.replace('gasbase://guide/', '');
           if (GUIDES[g]) return rpcOk(id, { contents: [{ uri, mimeType: 'text/markdown', text: GUIDES[g] }] });
           return rpcErr(id, -32602, 'Unknown resource: ' + uri);
         }

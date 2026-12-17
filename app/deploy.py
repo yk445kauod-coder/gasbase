@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Push melonBase sources to Apps Script and redeploy the web app."""
+"""Push gasBase sources to Apps Script and redeploy the web app."""
 import json, os, time, urllib.request, urllib.parse, urllib.error
 
-ENV = '/workspace/.secrets/melonbase.env'
+ENV = '/workspace/.secrets/gasbase.env'
 TOK = '/workspace/.secrets/gas_token.json'
 D = os.path.dirname(os.path.abspath(__file__))
 
@@ -24,7 +24,7 @@ def env():
 
 
 def save(env_map):
-    lines = ['# melonBase credentials — private (chmod 600)']
+    lines = ['# gasBase credentials — private (chmod 600)']
     lines += ['%s=%s' % (k, v) for k, v in env_map.items()]
     open(ENV, 'w').write('\n'.join(lines) + '\n')
     os.chmod(ENV, 0o600)
@@ -81,11 +81,11 @@ def main():
     if st != 200:
         raise SystemExit(1)
     st2, ver = call('POST', 'https://script.googleapis.com/v1/projects/%s/versions' % sid,
-                    {'description': 'melonBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
+                    {'description': 'gasBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
     print('VERSION', st2, ver.get('versionNumber'))
     st3, out = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, dep),
                     {'deploymentConfig': {'scriptId': sid, 'versionNumber': ver['versionNumber'],
-                                          'manifestFileName': 'appsscript', 'description': 'melonBase'}}, tok)
+                                          'manifestFileName': 'appsscript', 'description': 'gasBase'}}, tok)
     print('DEPLOY', st3, out.get('deploymentConfig', {}).get('versionNumber'))
 
 

@@ -14,7 +14,7 @@ function siteName_(path) {
 function sitePid_(proj) { return typeof proj === 'string' ? proj : (proj && proj.id); }
 
 function siteUrl_(proj, name) {
-  return 'https://melonbase.pages.dev/s/' + sitePid_(proj) + '/' + encodeURIComponent(name);
+  return 'https://gasbase.pages.dev/s/' + sitePid_(proj) + '/' + encodeURIComponent(name);
 }
 
 function siteFolder_(proj, site, create) {
@@ -87,7 +87,7 @@ function serveSite_(pid, path) {
     page = notFoundPage_(String(err && err.message ? err.message : err));
   }
   return HtmlService.createHtmlOutput(page)
-    .setTitle('melonBase site')
+    .setTitle('gasBase site')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
@@ -98,5 +98,5 @@ function notFoundPage_(detail) {
     'code{font-family:ui-monospace,monospace;background:#F6F3EC;padding:2px 6px;border-radius:5px}</style></head>' +
     '<body><div><div style="font-size:42px;font-weight:800">404</div>' +
     '<p style="color:#7A7367">الصفحة غير موجودة — <code>' + String(detail || '') + '</code></p>' +
-    '<p style="color:#A8A197;font-size:12px">melonBase static hosting</p></div></body></html>';
+    '<p style="color:#A8A197;font-size:12px">gasBase static hosting</p></div></body></html>';
 }

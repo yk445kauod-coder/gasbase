@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * End-to-end check against a running melonBase console, driven through CDP.
+ * End-to-end check against a running gasBase console, driven through CDP.
  * No dependencies: Node 18+ ships fetch and WebSocket.
  *
  *   node tests/e2e.js --email a@b.c --password 'secret123' [--url ...] [--shots /tmp/shots]
@@ -17,7 +17,7 @@ const arg = (n, d) => {
   const i = args.indexOf('--' + n);
   return i >= 0 && args[i + 1] ? args[i + 1] : d;
 };
-const URL_ = arg('url', 'https://melonbase.pages.dev/app/');
+const URL_ = arg('url', 'https://gasbase.pages.dev/app/');
 const EMAIL = arg('email', '');
 const PASSWORD = arg('password', '');
 const SHOTS = arg('shots', '');

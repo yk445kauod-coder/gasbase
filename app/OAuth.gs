@@ -14,7 +14,7 @@ function oauthCfg_() {
     googleClientType: String(o.googleClientType || 'desktop'),
     githubClientId: String(o.githubClientId || ''),
     githubSecret: String(o.githubSecret || ''),
-    baseUrl: String(o.baseUrl || 'https://melonbase.pages.dev').replace(/\/+$/, ''),
+    baseUrl: String(o.baseUrl || 'https://gasbase.pages.dev').replace(/\/+$/, ''),
     callback: String(o.callback || '/app')
   };
 }
