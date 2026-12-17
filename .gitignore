@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.wrangler/
+.openhands/
+node_modules/
+.env
+.secrets*
+MEMORY.md
+*.bak
