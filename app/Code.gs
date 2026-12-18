@@ -113,7 +113,14 @@ function dispatch_(action, payload) {
 /* ---------------- policy ---------------- */
 
 /* actions that are public by design: published sites and liveness */
-var PUBLIC_ACTIONS = { health: 1, siteServe: 1, siteEnv: 1, siteFn: 1 };
+var PUBLIC_ACTIONS = {
+  health: 1, siteServe: 1, siteEnv: 1, siteFn: 1,
+  /* the login surface: these validate credentials themselves and must stay
+     reachable by a caller that has no session yet */
+  instance: 1, plans: 1, authInfo: 1, authz: 1, oauthProviders: 1, oauthConfig: 1,
+  whoami: 1, googleSignIn: 1, devLogin: 1, devSignup: 1, devGoogle: 1, devMe: 1,
+  githubStart: 1, githubCallback: 1
+};
 
 var TRUSTED_ROLES = { service: 1, dev: 1 };
 

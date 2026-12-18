@@ -16,6 +16,10 @@ const store = (function () {
     set: function (k, v) {
       try { window.localStorage.setItem(k, v); } catch (e) { /* keep memory copy */ }
       mem[k] = v;
+    },
+    del: function (k) {
+      try { window.localStorage.removeItem(k); } catch (e) { /* sandboxed */ }
+      delete mem[k];
     }
   };
 })();
@@ -246,7 +250,14 @@ function App() {
         }
         if (!token) return setPhase('login');
         await loadProjects();
-      } catch (e) { setPhase('login'); }
+      } catch (e) {
+        // a stale token (deleted dev, rotated secret) must land on the login
+        // screen, not on an error page
+        if (/forbidden|needs a key|unauthor|session/i.test(String((e && e.message) || ''))) {
+          store.del('mb_token'); store.del('mb_role'); setToken(''); setRole('');
+        }
+        setPhase('login');
+      }
     })();
   }, []);
 
