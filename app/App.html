@@ -178,7 +178,14 @@ function App() {
       }
       const onRes = r => {
         if (!r) return finish(reject, new Error('رد فارغ من الخادم'));
-        if (r.ok) finish(resolve, r.data); else finish(reject, new Error(r.error || 'خطأ غير معروف'));
+        if (r.ok) return finish(resolve, r.data);
+        const msg = r.error || 'خطأ غير معروف';
+        /* the saved project can outlive its data (deleted, or a stray root) */
+        if (/Project not found/i.test(msg)) {
+          try { store.del('mb_project'); } catch (e) {}
+          setTimeout(() => location.reload(), 600);
+        }
+        finish(reject, new Error(msg));
       };
       try {
         if (window.google && google.script && google.script.run) {

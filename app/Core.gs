@@ -53,6 +53,10 @@ function dirIn_(parent, name) {
     } catch (e) { /* stale id */ }
     idxDel_(key); cacheDrop_(key);
   }
+  /* a lost cache/index entry must not create a second folder with the same
+     name: look first, create only when nothing is there */
+  var hit = findDir_(parent, name);
+  if (hit) { idxSet_(key, hit.getId()); cachePut_(key, hit.getId(), CACHE_TTL_ID); return hit; }
   var made = parent.createFolder(name);
   idxSet_(key, made.getId()); cachePut_(key, made.getId(), CACHE_TTL_ID);
   return made;
@@ -69,23 +73,96 @@ function fileIn_(folder, name, create) {
     idxDel_(key); cacheDrop_(key); cacheDrop_('j:' + folder.getId() + ':' + name);
   }
   if (!create) return null;
+  /* same rule for files: duplicate projects.json copies made reads
+     non-deterministic and corrupted the index. Keep the richest copy. */
+  var it = folder.getFilesByName(name), best = null, bestSize = -1;
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.isTrashed()) continue;
+    var size = 0;
+    try { size = f.getSize(); } catch (e) {}
+    if (size > bestSize) { best = f; bestSize = size; }
+  }
+  if (best) { idxSet_(key, best.getId()); cachePut_(key, best.getId(), CACHE_TTL_ID); return best; }
   var made = create();
   idxSet_(key, made.getId()); cachePut_(key, made.getId(), CACHE_TTL_ID);
   return made;
 }
 
 function root_() {
+  var props = props_();
   var id = cacheGet_('root') || idxGet_('root');
   if (id) {
     try {
       var f = DRV.getFolderById(id);
-      if (!f.isTrashed()) { cachePut_('root', id, CACHE_TTL_ID); return f; }
+      if (!f.isTrashed()) {
+        if (props.getProperty('ROOT_MERGED')) { cachePut_('root', id, CACHE_TTL_ID); return f; }
+        return mergeRoots_();
+      }
     } catch (e) { /* stale id */ }
     idxDel_('root'); cacheDrop_('root');
   }
+  var best = mergeRoots_();
+  if (best) return best;
   var made = DRV.createFolder(ROOT);
   idxSet_('root', made.getId()); cachePut_('root', made.getId(), CACHE_TTL_ID);
+  props.setProperty('ROOT_MERGED', '1');
   return made;
+}
+
+function findDir_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  while (it.hasNext()) {
+    var f = it.next();
+    if (!f.isTrashed()) return f;
+  }
+  return null;
+}
+
+function projectsIn_(folder) {
+  try {
+    if (!folder.getFilesByName('projects.json').hasNext()) return [];
+    return (readJson_(folder, 'projects.json', { projects: [] }).projects) || [];
+  } catch (e) { return []; }
+}
+
+/* Losing the cached root id used to create a second "gasBase" folder, which
+   scattered projects across roots: the console would list a project and then
+   fail with "Project not found" because the next call resolved another root.
+   Merge every root into the one holding the most projects and pin it. */
+function mergeRoots_() {
+  var props = props_();
+  var roots = [], it = DRV.getFoldersByName(ROOT);
+  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) roots.push(f); }
+  if (!roots.length) return null;
+
+  var best = roots[0], bestList = projectsIn_(best);
+  for (var i = 1; i < roots.length; i++) {
+    var list = projectsIn_(roots[i]);
+    if (list.length > bestList.length) { best = roots[i]; bestList = list; }
+  }
+
+  var index = {}, merged = bestList.slice(), moved = 0;
+  for (var a = 0; a < merged.length; a++) index[merged[a].id] = 1;
+  for (var j = 0; j < roots.length; j++) {
+    if (roots[j].getId() === best.getId()) continue;
+    var other = projectsIn_(roots[j]);
+    for (var k = 0; k < other.length; k++) {
+      var p = other[k];
+      if (index[p.id]) continue;
+      var sub = findDir_(roots[j], 'p_' + p.id);
+      if (sub) { try { sub.moveTo(best); } catch (e) {} }
+      merged.push(p); index[p.id] = 1; moved++;
+    }
+  }
+  if (moved) {
+    writeJson_(best, 'projects.json', { projects: merged });
+    cacheDrop_('j:' + best.getId() + ':projects.json');
+  }
+  props.setProperty('ROOT_MERGED', '1');
+  idxSet_('root', best.getId());
+  cachePut_('root', best.getId(), CACHE_TTL_ID);
+  return best;
 }
 
 function sub_(parent, name) {
