@@ -155,9 +155,9 @@ const Logo = ({ s = 26 }) => {
   </defs>
   <path d='M24 24 L108 24 A84 84 0 0 1 24 108 Z' fill=${'url(#' + id + '-f)'}/>
   <path d='M108 24 A84 84 0 0 1 24 108' fill='none' stroke=${'url(#' + id + '-r)'} strokeWidth='13'/>
-  <ellipse cx='56' cy='50' rx='4.6' ry='6.4' fill='#14110F' transform='rotate(-24 56 50)'/>
-  <ellipse cx='70' cy='66' rx='4.6' ry='6.4' fill='#14110F' transform='rotate(-4 70 66)'/>
-  <ellipse cx='48' cy='70' rx='4.6' ry='6.4' fill='#14110F' transform='rotate(-42 48 70)'/>
+  <ellipse cx='56' cy='50' rx='4.6' ry='6.4' fill='#202124' transform='rotate(-24 56 50)'/>
+  <ellipse cx='70' cy='66' rx='4.6' ry='6.4' fill='#202124' transform='rotate(-4 70 66)'/>
+  <ellipse cx='48' cy='70' rx='4.6' ry='6.4' fill='#202124' transform='rotate(-42 48 70)'/>
 </svg>`;
 };
 
@@ -2712,7 +2712,7 @@ const SITE_TEMPLATE = `<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تطبيقي</title>
-<style>body{font-family:system-ui;margin:0;padding:40px;background:#FBFAF6;color:#14110F}
+<style>body{font-family:system-ui;margin:0;padding:40px;background:#FBFAF6;color:#202124}
 h1{font-size:24px}ul{padding:0;list-style:none}li{background:#fff;border:1px solid #E6E1D6;
 border-radius:10px;padding:12px 14px;margin-bottom:8px}</style></head>
 <body><h1>مرحبًا 👋</h1><ul id="list"></ul>
@@ -3268,7 +3268,7 @@ app.innerHTML =
   '<nav>' + Object.keys(routes).map(r => '<a href="' + r + '">' + routes[r] + '</a>').join('') + '</nav>' +
   '</div>';`;
 
-const SPA_TEMPLATE_CSS = `:root{--ink:#14110F;--paper:#FBFAF6;--brand:#F2544A}
+const SPA_TEMPLATE_CSS = `:root{--ink:#202124;--paper:#FBFAF6;--brand:#F2544A}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}

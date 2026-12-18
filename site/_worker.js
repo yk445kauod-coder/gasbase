@@ -150,7 +150,7 @@ function siteHeaders(extra) {
 function siteError(status, message) {
   return new Response(
     '<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>' + status + '</title>' +
-    '<body style="font-family:system-ui;display:grid;place-items:center;height:100vh;background:#FBFAF6;color:#14110F">' +
+    '<body style="font-family:system-ui;display:grid;place-items:center;height:100vh;background:#FBFAF6;color:#202124">' +
     '<div style="text-align:center"><div style="font-size:40px;font-weight:800">' + status + '</div>' +
     '<p style="color:#7A7367">' + message + '</p>' +
     '<p style="color:#A8A197;font-size:12px">gasBase hosting</p></div></body></html>',

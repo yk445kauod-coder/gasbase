@@ -94,7 +94,7 @@ function serveSite_(pid, path) {
 function notFoundPage_(detail) {
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<title>404</title><style>body{margin:0;height:100vh;display:grid;place-items:center;' +
-    'font-family:system-ui,sans-serif;background:#FBFAF6;color:#14110F;text-align:center}' +
+    'font-family:system-ui,sans-serif;background:#FBFAF6;color:#202124;text-align:center}' +
     'code{font-family:ui-monospace,monospace;background:#F6F3EC;padding:2px 6px;border-radius:5px}</style></head>' +
     '<body><div><div style="font-size:42px;font-weight:800">404</div>' +
     '<p style="color:#7A7367">الصفحة غير موجودة — <code>' + String(detail || '') + '</code></p>' +

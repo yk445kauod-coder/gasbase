@@ -8,7 +8,7 @@ HERE = pathlib.Path(__file__).parent
 html = (HERE / 'app_shell.html').read_text()
 (HERE / 'app').mkdir(exist_ok=True)
 (HERE / 'app' / 'index.html').write_text(html)
-(HERE / 'index.html').write_text((HERE / 'en.html').read_text())
+(HERE / 'index.html').write_text((HERE / 'landing.html').read_text())
 (HERE / 'ar').mkdir(exist_ok=True)
 (HERE / 'ar' / 'index.html').write_text((HERE / 'landing.html').read_text())
 (HERE / 'en').mkdir(exist_ok=True)
