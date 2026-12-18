@@ -175,6 +175,7 @@ function sitePublish_(pid, input) {
   if (!Array.isArray(files) || !files.length) throw new Error('لا ملفات للنشر');
   var cfg = siteCfg_(pid, name);
   var m = siteManifest_(pid, name);
+  siteDeployRecord_(pid, name, input.label || '');
   var written = 0, bytes = 0;
   files.forEach(function (f) {
     var p = sitePath_(f.path);
@@ -890,4 +891,74 @@ function siteSourceSet_(pid, input) {
   cfg.site.updated = now_();
   hostingSave_(pid, cfg.hosting);
   return cfg.site.source;
+}
+
+/* ---------------- deploy history & rollback ----------------
+   Publishing replaces a file with a new one and trashes the old id, so a
+   snapshot only needs the previous manifest: rolling back un-trashes those
+   ids. Cheap (no copies) and the trash keeps them for 30 days. */
+
+function siteDeploysFile_(pid, name) {
+  return readJson_(siteDir_(pid, name), '_deploys.json', { list: [] });
+}
+
+function siteDeployRecord_(pid, name, label) {
+  var m = siteManifest_(pid, name);
+  if (!Object.keys(m.files).length) return 0;
+  var d = siteDeploysFile_(pid, name);
+  var last = d.list[0];
+  var recent = last && (Date.now() - new Date(last.at).getTime() < 120000);
+  if (recent && !label) {
+    last.files = m.files; last.at = now_();
+  } else {
+    d.list.unshift({
+      n: (d.list.length ? Number(d.list[0].n) : 0) + 1,
+      at: now_(), label: label || '', files: m.files
+    });
+    d.list = d.list.slice(0, 12);
+  }
+  writeJson_(siteDir_(pid, name), '_deploys.json', d);
+  return d.list[0].n;
+}
+
+function siteDeploys_(pid, name) {
+  return siteDeploysFile_(pid, name).list.map(function (d) {
+    var paths = Object.keys(d.files || {});
+    var bytes = 0;
+    paths.forEach(function (p) { bytes += Number((d.files[p] || {}).size || 0); });
+    return { n: d.n, at: d.at, label: d.label || '', files: paths.length, bytes: bytes };
+  });
+}
+
+function siteRollback_(pid, name, n) {
+  var d = siteDeploysFile_(pid, name);
+  var entry = null;
+  for (var i = 0; i < d.list.length; i++) if (String(d.list[i].n) === String(n)) entry = d.list[i];
+  if (!entry) throw new Error('نسخة غير موجودة');
+  siteDeployRecord_(pid, name, 'قبل الرجوع');
+  var cur = siteManifest_(pid, name);
+  var restored = 0, missing = [];
+  Object.keys(entry.files).forEach(function (p) {
+    try { DRV.getFileById(entry.files[p].id).setTrashed(false); restored++; }
+    catch (e) { missing.push(p); }
+  });
+  Object.keys(cur.files).forEach(function (p) {
+    if (entry.files[p]) return;
+    try { DRV.getFileById(cur.files[p].id).setTrashed(true); } catch (e) {}
+  });
+  siteManifestSave_(pid, name, { files: entry.files });
+  return { restored: restored, missing: missing, at: entry.at };
+}
+
+function siteFolderDelete_(pid, name, prefix) {
+  var m = siteManifest_(pid, name);
+  var pre = sitePath_(prefix).replace(/\/+$/, '') + '/';
+  var n = 0;
+  Object.keys(m.files).forEach(function (p) {
+    if (p.indexOf(pre) !== 0) return;
+    try { DRV.getFileById(m.files[p].id).setTrashed(true); } catch (e) {}
+    delete m.files[p]; n++;
+  });
+  if (n) { siteDeployRecord_(pid, name, 'حذف ' + pre); siteManifestSave_(pid, name, m); }
+  return { deleted: n, prefix: pre };
 }

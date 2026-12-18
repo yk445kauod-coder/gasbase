@@ -425,6 +425,9 @@ var HANDLERS = {
     return siteFilePut_(requireProject_(pid), p.site, p.path, p.content, p.encoding);
   },
   siteFileDel: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFileDelete_(requireProject_(pid), p.site, p.path); },
+  siteDeploys: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteDeploys_(requireProject_(pid), p.site); },
+  siteRollback: function (p, ctx, pid) { need_(ctx, ['dev']); return siteRollback_(requireProject_(pid), p.site, p.n); },
+  siteFolderDelete: function (p, ctx, pid) { need_(ctx, ['dev']); return siteFolderDelete_(requireProject_(pid), p.site, p.path); },
   sitePublish: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return sitePublish_(requireProject_(pid), p); },
   siteEnvSet: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteEnvSet_(requireProject_(pid), p); },
   siteEnvDel: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteEnvDelete_(requireProject_(pid), p); },

@@ -41,8 +41,9 @@ function folderObj(m) {
     setTrashed: v => { m.trashed = !!v; },
     createFolder: name => folderObj(mk(name, FOLDER, m.id)),
     createFile: (a, b, c) => {
-      const name = typeof a === 'string' ? a : (a && a.getName && a.getName()) || 'file';
-      const body = typeof a === 'string' ? b : '';
+      const isBlob = a && typeof a === 'object' && typeof a.getDataAsString === 'function';
+      const name = typeof a === 'string' ? a : (isBlob ? a.getName() : 'file');
+      const body = typeof a === 'string' ? b : (isBlob ? a.getDataAsString() : '');
       return fileObj(mk(name, c || 'text/plain', m.id, body === undefined ? '' : String(body)));
     },
     getFiles: () => it(list("'" + m.id + "' in parents").filter(f => f.mimeType !== FOLDER), fileObj),
@@ -59,6 +60,8 @@ function fileObj(m) {
     isTrashed: () => !!m.trashed,
     getMimeType: () => m.mimeType,
     getSize: () => (m.content || '').length,
+    getLastUpdated: () => new Date(),
+    getUrl: () => 'https://drive.example/' + m.id,
     getBlob: () => ({ getDataAsString: () => m.content, getBytes: () => [], setName() { return this; } }),
     setContent: t => { m.content = String(t); },
     setName: n => { m.name = n; },
@@ -92,6 +95,8 @@ const sandbox = {
     base64Encode: s => Buffer.from(String(s)).toString('base64'),
     base64Decode: s => Buffer.from(String(s), 'base64').toString(),
     computeHmacSha256Signature: () => ({ getBytes: () => [1, 2, 3] }),
+    computeDigest: () => [1, 2, 3, 4],
+    base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'),
     DigestAlgorithm: { SHA_256: 'SHA_256' },
     Charset: { UTF_8: 'UTF_8' },
     formatDate: () => '2026-12-18T00:00:00Z',
@@ -164,6 +169,14 @@ run('insert rows', () => sandbox.rowsInsert_(sandbox.projectsAll_()[0].id, 'post
 run('sql select', () => sandbox.api('sql', { project: sandbox.projectsAll_()[0].id, sql: 'select * from posts;' }, ''));
 run('health probe', () => sandbox.api('health', {}, ''));
 run('instance', () => sandbox.api('instance', {}, ''));
+const pid0 = () => sandbox.projectsAll_()[0].id;
+run('publish v1', () => sandbox.sitePublish_(pid0(), { site: 'default', files: [{ path: 'index.html', content: 'v1' }] }).written);
+run('publish v2', () => sandbox.sitePublish_(pid0(), { site: 'default', files: [{ path: 'index.html', content: 'v2' }] }).written);
+run('deploys listed', () => sandbox.siteDeploys_(pid0(), 'default').length);
+run('rollback', () => sandbox.siteRollback_(pid0(), 'default', 1).restored);
+run('content after rollback', () => sandbox.siteReadFile_(pid0(), 'default', 'index.html').text);
+run('folder delete', () => sandbox.siteFolderDelete_(pid0(), 'default', 'index.html').deleted);
+
 run('readJson_ twice', () => {
   const r = sandbox.root_();
   return [sandbox.readJson_(r, 'projects.json', { projects: [] }).projects.length,
