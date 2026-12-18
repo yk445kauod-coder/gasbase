@@ -9,8 +9,10 @@
 
 import { handleMcp } from './mcp.js';
 
-const GAS = 'https://gasbase.yk445kauod.workers.dev';
-const API = GAS + '/api';
+/* the owner-run Apps Script deployment (executeAs USER_DEPLOYING): it is the
+   only endpoint a server-to-server caller can reach without a Google session */
+const GAS = 'https://script.google.com/macros/s/AKfycbxkcrmiOOwn2r2I3JDaXo1PurKGcfzDHb-Fk-puMqhs1PcuYhdkeu1U53hbw3WUdpiJ/exec';
+const API = GAS;
 
 const CORS = {
   'access-control-allow-origin': '*',

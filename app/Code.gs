@@ -98,11 +98,19 @@ function dispatch_(action, payload) {
     if (only.length === 1) pid = only[0].id;
   }
   var ctx = context_(pid, payload);
+  // Anonymous edge traffic may only read published sites and health. The edge
+  // deployment runs as the owner, so anything else would be an open door.
+  if (ctx.role === 'none' && !PUBLIC_ACTIONS[action]) {
+    throw new Error('Forbidden: this action needs a key or a session');
+  }
   CURRENT_CTX = ctx;
   try { return fn(payload, ctx, pid); } finally { CURRENT_CTX = null; }
 }
 
 /* ---------------- policy ---------------- */
+
+/* actions that are public by design: published sites and liveness */
+var PUBLIC_ACTIONS = { health: 1, siteServe: 1, siteEnv: 1, siteFn: 1 };
 
 var TRUSTED_ROLES = { service: 1, dev: 1 };
 
