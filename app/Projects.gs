@@ -2,7 +2,26 @@
  * Project registry. One Drive folder per project holds its db, files and auth data.
  */
 
-function projectsIndex_() { return readJson_(root_(), 'projects.json', { projects: [] }); }
+function projectsIndex_() {
+  var root = root_();
+  var idx = readJson_(root, 'projects.json', { projects: [] });
+  if ((idx.projects || []).length) return idx;
+  /* The pinned root can be an empty leftover from an older build (melonBase /
+     GasBase / gasBase all match the same name). Prefer a sibling that still
+     holds projects, and re-pin so later writes land there too. */
+  var it = DRV.getFoldersByName(ROOT), best = null;
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.isTrashed() || f.getId() === root.getId()) continue;
+    var list = projectsIn_(f);
+    if (list.length && (!best || list.length > best.list.length)) best = { folder: f, list: list };
+  }
+  if (!best) return idx;
+  idxSet_('root', best.folder.getId());
+  cachePut_('root', best.folder.getId(), CACHE_TTL_ID);
+  cacheDrop_('j:' + best.folder.getId() + ':projects.json');
+  return { projects: best.list };
+}
 
 function projectsSave_(idx) { writeJson_(root_(), 'projects.json', idx); return idx; }
 
