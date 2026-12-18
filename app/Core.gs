@@ -247,11 +247,28 @@ function context_(projectId, payload) {
     }
     return { role: 'none' };
   }
+  /* The Apps Script console already has a Google session. Trust it only when
+     the deployment runs as the caller: on an execute-as-owner deployment the
+     active user is the owner for every visitor, so the session proves nothing. */
+  var caller = callerEmail_();
+  if (caller) {
+    var dev = devFind_(platform_(), caller);
+    if (dev && dev.status === 'active') return { role: 'dev', devId: dev.id, email: dev.email };
+  }
   if (!projectId) return { role: 'none' };
   var proj = projectGet_(projectId);
   if (key && key === proj.serviceKey) return { role: 'service' };
   if (key && key === proj.anonKey) return { role: 'anon' };
   return { role: 'none' };
+}
+
+function callerEmail_() {
+  var active = '', effective = '';
+  try { active = String(Session.getActiveUser().getEmail() || ''); } catch (e) {}
+  try { effective = String(Session.getEffectiveUser().getEmail() || ''); } catch (e) {}
+  if (!active) return '';
+  if (effective && active !== effective) return '';
+  return active;
 }
 
 function need_(ctx, levels) {

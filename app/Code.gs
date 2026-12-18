@@ -104,7 +104,7 @@ function dispatch_(action, payload) {
   // Anonymous edge traffic may only read published sites and health. The edge
   // deployment runs as the owner, so anything else would be an open door.
   if (ctx.role === 'none' && !PUBLIC_ACTIONS[action]) {
-    throw new Error('Forbidden: this action needs a key or a session');
+    throw new Error('Forbidden: ' + action + ' needs a key or a session');
   }
   CURRENT_CTX = ctx;
   try { return fn(payload, ctx, pid); } finally { CURRENT_CTX = null; }
