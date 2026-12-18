@@ -236,7 +236,7 @@ function devProfile_(dev) {
   });
   return {
     developer: devPublic_(dev),
-    usage: { projects: usage.projects, rows: usage.rows, tables: tables },
+    usage: { projects: usage.projects, rows: usage.rows, tables: tables, files: usage.files, bytes: usage.bytes },
     limits: planOf_(dev)
   };
 }

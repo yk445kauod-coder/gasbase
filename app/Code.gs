@@ -284,6 +284,13 @@ var HANDLERS = {
   projectRotate: function (p, ctx, pid) { need_(ctx, ['dev']); return projectRotateKeys_(requireProject_(pid)); },
   projectDelete: function (p, ctx, pid) { need_(ctx, ['dev']); return projectDelete_(requireProject_(pid)); },
   projectStats: function (p, ctx, pid) { need_(ctx, ['dev']); return projectStats_(requireProject_(pid)); },
+  projectUsage: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return projectUsage_(requireProject_(pid)); },
+  devUsage: function (p, ctx) { need_(ctx, ['dev']); return devUsage_(ctx.devId); },
+  analyticsEvent: function (p, ctx, pid) { return analyticsPush_(requireProject_(pid), p.name, p.n); },
+  analytics: function (p, ctx, pid) { need_(ctx, ['dev']); return analyticsSummary_(requireProject_(pid)); },
+  logError: function (p, ctx, pid) { return logPush_(requireProject_(pid), p.level, p.message, p.meta); },
+  logs: function (p, ctx, pid) { need_(ctx, ['dev']); return logsList_(requireProject_(pid)); },
+  logsClear: function (p, ctx, pid) { need_(ctx, ['dev']); return logsClear_(requireProject_(pid)); },
   diag: function (p, ctx, pid) {
     need_(ctx, ['dev']);
     var root = root_();

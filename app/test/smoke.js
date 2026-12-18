@@ -177,6 +177,12 @@ run('rollback', () => sandbox.siteRollback_(pid0(), 'default', 1).restored);
 run('content after rollback', () => sandbox.siteReadFile_(pid0(), 'default', 'index.html').text);
 run('folder delete', () => sandbox.siteFolderDelete_(pid0(), 'default', 'index.html').deleted);
 
+run('usage', () => sandbox.projectUsage_(pid0()));
+run('analytics push', () => sandbox.analyticsPush_(pid0(), 'pageview', 3).total);
+run('analytics summary', () => sandbox.analyticsSummary_(pid0()).total);
+run('log push', () => sandbox.logPush_(pid0(), 'error', 'boom', { a: 1 }).kept);
+run('log list', () => sandbox.logsList_(pid0()).length);
+run('log clear', () => sandbox.logsClear_(pid0()).cleared);
 run('readJson_ twice', () => {
   const r = sandbox.root_();
   return [sandbox.readJson_(r, 'projects.json', { projects: [] }).projects.length,

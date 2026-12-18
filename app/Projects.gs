@@ -89,12 +89,10 @@ function projectDelete_(id) {
 
 function projectStats_(id) {
   var folder = projectFolder_(id);
-  var tables = tablesAll_(id);
-  var rows = 0;
-  tables.forEach(function (t) { rows += tableRows_(id, t.name).length; });
-  var files = 0, bytes = 0;
-  var fit = sub_(folder, 'files').getFiles();
-  while (fit.hasNext()) { var f = fit.next(); files++; bytes += f.getSize(); }
+  var u = projectUsage_(id);
   var users = readJson_(sub_(folder, 'auth'), 'users.json', { users: [] }).users.length;
-  return { tables: tables.length, rows: rows, files: files, bytes: bytes, users: users, folderUrl: folder.getUrl() };
+  return {
+    tables: u.tables, rows: u.rows, files: u.files + u.siteFiles, bytes: u.bytes,
+    storageFiles: u.files, siteFiles: u.siteFiles, users: users, folderUrl: folder.getUrl()
+  };
 }

@@ -2433,8 +2433,9 @@ function ProfilePage({ ctx }) {
       <${Btn} v='ghost' icon='logout' className='w-full sm:w-auto' onClick=${ctx.logout}>تسجيل الخروج<//>
     </div>
 
-    <div className='grid grid-cols-3 gap-2.5 mb-3.5'>
+    <div className='grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3.5'>
       ${stat('المشاريع', usage.projects)}${stat('الجداول', usage.tables)}${stat('الصفوف', usage.rows)}
+      ${stat('المساحة', ((usage.bytes || 0) / 1048576).toFixed(1) + ' MB', (usage.files || 0) + ' ملف')}
     </div>
 
     <div className='bg-panel border border-line rounded-xl p-4 mb-3.5'>
@@ -2929,6 +2930,8 @@ function SitesPage({ ctx }) {
   const [dragOver, setDragOver] = useState(false);
   const [deploys, setDeploys] = useState([]);
   const [delPrefix, setDelPrefix] = useState('');
+  const [mon, setMon] = useState(null);
+  const [logs, setLogs] = useState([]);
   const [busy, setBusy] = useState(false);
   const [env, setEnv] = useState({ key: '', value: '', secret: true });
   const [bind, setBind] = useState({ name: '', type: 'table', table: '', folder: '', key: '' });
@@ -2949,6 +2952,8 @@ function SitesPage({ ctx }) {
     try {
       const [c, f] = await Promise.all([ctx.call('siteConfig', { site }), ctx.call('siteFiles', { site })]);
       ctx.call('siteDeploys', { site }).then(d => setDeploys(Array.isArray(d) ? d : [])).catch(() => {});
+      ctx.call('analytics', { site }).then(setMon).catch(() => {});
+      ctx.call('logs', { site }).then(l => setLogs(Array.isArray(l) ? l : [])).catch(() => {});
       ctx.call('siteHookGet', { site }).then(setHook).catch(() => {});
       setCfg(c);
       setFiles(Array.isArray(f) ? f : []);
@@ -2991,6 +2996,11 @@ function SitesPage({ ctx }) {
       load();
     } catch (e) { ctx.toast(e.message || 'فشل النشر', 'err'); }
     finally { setBusy(false); setProg(null); }
+  };
+
+  const clearLogs = async () => {
+    if (!confirm('تفريغ سجل الأخطاء؟')) return;
+    try { await ctx.run('logsClear', { site }, 'اتفرّغ'); load(); } catch (e) {}
   };
 
   const rollback = async (n) => {
@@ -3123,10 +3133,11 @@ function SitesPage({ ctx }) {
 
   const copy = (t) => { if (navigator.clipboard) navigator.clipboard.writeText(t); ctx.toast('تم النسخ'); };
   const tabs = [
-    ['files', 'الملفات'], ['deploys', 'النشر'], ['settings', 'الإعدادات'], ['env', 'المتغيرات'],
+    ['files', 'الملفات'], ['deploys', 'النشر'], ['monitor', 'المراقبة'], ['settings', 'الإعدادات'], ['env', 'المتغيرات'],
     ['bind', 'الربط'], ['fn', 'الدوال'], ['gh', 'GitHub']
   ];
   const mode = (cfg && cfg.mode) || 'static';
+  const monMax = Math.max(1, ...(((mon && mon.series) || []).map(d => d.count)));
 
   return html`<${Page} title='النشر والاستضافة' sub='مواقع حقيقية من Drive: ملفات وأصول، SPA، متغيرات، ربط، ودوال حافة'>
     <div className='flex flex-wrap items-center gap-2 mb-4'>
@@ -3227,6 +3238,44 @@ function SitesPage({ ctx }) {
                   </div>`)}
                 </div>`}
           </div>
+        </div>
+      </div>` : null}
+
+    ${tab === 'monitor' ? html`
+      <div className='grid lg:grid-cols-2 gap-3.5'>
+        <div className='bg-panel border border-line rounded-xl p-4'>
+          <h4 className='text-[13px] font-bold mb-1'>الزيارات</h4>
+          <p className='text-muted text-[11.5px] mb-3 leading-relaxed'>
+            عدّاد خفيف جوه المشروع. من موقعك نادي
+            <span dir='ltr' className='font-mono'> analyticsEvent </span> بـ <span dir='ltr' className='font-mono'>name</span>.
+          </p>
+          <div className='flex items-end gap-1 h-24'>
+            ${((mon && mon.series) || []).map(d => html`<div key=${d.day} title=${d.day + ' · ' + d.count}
+              className='flex-1 bg-brand/70 rounded-t transition-all'
+              style=${{ height: Math.max(4, Math.round(d.count / Math.max(1, monMax) * 100)) + '%' }}/>`)}
+          </div>
+          <div className='flex items-center justify-between mt-2 text-[11.5px] text-muted'>
+            <span>آخر 14 يوم</span>
+            <span>الإجمالي: <span className='font-mono text-ink'>${(mon && mon.total) || 0}</span></span>
+          </div>
+        </div>
+        <div className='bg-panel border border-line rounded-xl p-4'>
+          <div className='flex items-center justify-between mb-2'>
+            <h4 className='text-[13px] font-bold'>سجل الأخطاء</h4>
+            <${Btn} v='ghost' icon='trash' busy=${busy} onClick=${clearLogs}>تفريغ<//>
+          </div>
+          ${logs.length === 0
+            ? html`<p className='text-muted text-[12px]'>مفيش أخطاء مسجّلة.</p>`
+            : html`<div className='max-h-[300px] overflow-auto divide-y divide-line'>
+              ${logs.map((l, i) => html`
+                <div key=${i} className='py-2'>
+                  <div className='flex items-center gap-2'>
+                    <span className='text-[10px] font-bold px-1.5 py-0.5 rounded bg-panel2 text-muted'>${l.level}</span>
+                    <span className='text-[10.5px] text-muted font-mono' dir='ltr'>${new Date(l.at).toLocaleString('ar-EG')}</span>
+                  </div>
+                  <div className='text-[12px] mt-1 break-words' dir='auto'>${l.message}</div>
+                </div>`)}
+            </div>`}
         </div>
       </div>` : null}
 
