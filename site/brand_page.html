@@ -1,51 +1,61 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brand kit — gasBase</title>
-<meta name="description" content="Download the gasBase logo, mark, and brand assets.">
+<meta name="description" content="gasBase brand kit: logo, mark, colours, type, voice and usage rules.">
 <meta property="og:image" content="/brand/og.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Noto+Sans+Arabic:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#FBFAF7;--ink:#111110;--ink2:#4A4740;--ink3:#8A857B;--line:#E8E4DB;--brand:#E8452F}
+:root{--paper:#F8F9FA;--surface:#fff;--ink:#202124;--ink2:#5F6368;--ink3:#80868B;--line:#DADCE0;--brand:#1A73E8;--deep:#1557B0;--tint:#E8F0FE;--ok:#34A853}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Roboto,"Noto Sans Arabic",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-header{display:flex;align-items:center;gap:22px;height:60px;padding:0 24px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:9px;line-height:1;font-weight:750;font-size:16px;letter-spacing:-.02em;text-decoration:none}
+header{display:flex;align-items:center;gap:22px;height:64px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;line-height:1;font-weight:700;font-size:16px;letter-spacing:-.01em;text-decoration:none}
 .brand em{font-style:normal;color:var(--brand)}
-.brand img{width:24px;height:24px}
-nav{margin-left:auto;display:flex;gap:20px;font-size:13.5px;font-weight:550;color:var(--ink2)}
-nav a{text-decoration:none}nav a:hover{color:var(--ink)}
-main{max-width:880px;margin:0 auto;padding:clamp(36px,6vw,68px) 24px 90px}
-h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.035em;margin:0 0 10px}
-.lede{color:var(--ink2);margin:0 0 34px;font-size:15.5px;max-width:56ch}
-h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin:44px 0 14px}
+.brand img{width:26px;height:26px}
+nav{margin-left:auto;display:flex;gap:22px;font-size:14px;font-weight:500;color:var(--ink2)}
+nav a{text-decoration:none}nav a:hover{color:var(--brand)}
+main{max-width:900px;margin:0 auto;padding:clamp(36px,6vw,64px) 24px 90px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{color:var(--ink2);margin:0 0 32px;font-size:16px;max-width:60ch}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin:44px 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.tile{border:1px solid var(--line);border-radius:16px;background:#fff;display:grid;place-items:center;padding:34px;min-height:200px}
-.tile.dark{background:#111110;border-color:#111110}
-.tile img{width:132px;height:132px}
-.tile.wide img{width:100%;max-width:330px;height:auto}
+.tile{border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;place-items:center;padding:34px;min-height:190px}
+.tile.dark{background:#202124;border-color:#202124}
+.tile img{width:120px;height:120px}
+.tile.wide img{width:100%;max-width:320px;height:auto}
+.tile.dark.wide img{filter:invert(1) hue-rotate(180deg)}
 .dl{display:flex;flex-wrap:wrap;gap:10px}
-.dl a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;
-  padding:10px 16px;font:600 13.5px/1 inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
-.dl a:hover{transform:translateY(-1px);box-shadow:0 10px 22px -16px rgba(0,0,0,.5)}
-.dl a.primary{background:#111110;color:#fff;border-color:#111110}
-.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.sw div{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.sw i{display:block;height:66px}
-.sw span{display:block;padding:9px 12px;font:600 12.5px/1.5 ui-monospace,monospace;color:var(--ink2)}
+.dl a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;
+  padding:10px 16px;font:500 14px/1 Roboto,sans-serif;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.dl a:hover{transform:translateY(-1px);box-shadow:0 6px 18px -12px rgba(32,33,36,.6)}
+.dl a.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.sw div{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:64px}
+.sw span{display:block;padding:9px 12px;font:500 12.5px/1.5 "Roboto Mono",monospace;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11.5px/1 Roboto;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);background:#F1F3F4}
+tr:last-child td{border-bottom:0}
+code{font:500 13px/1 "Roboto Mono",monospace;background:var(--tint);color:var(--deep);padding:3px 7px;border-radius:5px}
 .rules{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.rules li{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;font-size:14px;color:var(--ink2)}
+.rules li{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 16px;font-size:14.5px;color:var(--ink2)}
 .rules b{color:var(--ink)}
-footer{border-top:1px solid var(--line);padding:26px 24px;color:var(--ink3);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
-footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.ok{color:var(--ok);font-weight:700}.no{color:#D93025;font-weight:700}
+footer{border-top:1px solid var(--line);padding:26px 24px;color:var(--ink3);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;background:var(--surface)}
+footer a{text-decoration:none}footer a:hover{color:var(--brand)}
 @media(max-width:620px){.hero{grid-template-columns:1fr}}
 </style></head><body>
 <header><a class="brand" href="/"><img src="/brand/mark.svg" alt=""><span>gas<em>Base</em></span></a>
 <nav><a href="/docs/">Docs</a><a href="/agents/">Agents</a><a href="/">Home</a></nav></header>
 <main>
 <h1>Brand kit</h1>
-<p class="lede">The gasBase mark: a flame standing on a base. One tile, two shapes, legible down to 16&nbsp;px.</p>
+<p class="lede">gasBase — خلفية كاملة لوكيلك الذكي، بتعيش على Google Drive. The mark is a flame on a base: one tile, two shapes, legible down to 16&nbsp;px.</p>
 <div class="dl">
   <a class="primary" href="/brand/gasbase-brand.zip" download>Download everything (.zip)</a>
   <a href="/brand/logo.svg" download>logo.svg</a>
@@ -54,30 +64,65 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <a href="/brand/mark-1024.png" download>mark-1024.png</a>
   <a href="/brand/og.png" download>og.png</a>
 </div>
+
+<h2>Identity</h2>
+<table>
+  <tr><th>Field</th><th>Value</th></tr>
+  <tr><td>Name</td><td><b>gasBase</b> — always one word, capital <code>B</code></td></tr>
+  <tr><td>Tagline (AR)</td><td>خلفية كاملة لوكيلك الذكي — على Google Drive</td></tr>
+  <tr><td>Tagline (EN)</td><td>Backend on your own Google Drive</td></tr>
+  <tr><td>What it is</td><td>جداول + مصادقة + تخزين + استضافة + REST/MCP — من غير سيرفر ولا فاتورة</td></tr>
+  <tr><td>Category</td><td>Backend-as-a-service, agent-first</td></tr>
+  <tr><td>Built by</td><td><a href="https://egytronic.pages.dev/" rel="noopener">Egytronic team</a> · Egypt</td></tr>
+  <tr><td>Contact</td><td><a href="mailto:egytronic.official@googlemail.com">egytronic.official@googlemail.com</a></td></tr>
+  <tr><td>License</td><td>MIT</td></tr>
+</table>
+
 <h2>Primary</h2>
 <div class="hero">
   <div class="tile"><img src="/brand/mark.svg" alt="gasBase mark"></div>
   <div class="tile wide"><img src="/brand/logo.svg" alt="gasBase logo"></div>
 </div>
+
 <h2>On dark</h2>
 <div class="hero">
   <div class="tile dark"><img src="/brand/mark.svg" alt="gasBase mark on dark"></div>
-  <div class="tile dark wide"><img src="/brand/logo.svg" alt="gasBase logo on dark" style="filter:invert(1) hue-rotate(180deg)"></div>
+  <div class="tile dark wide"><img src="/brand/logo.svg" alt="gasBase logo on dark"></div>
 </div>
+
 <h2>Palette</h2>
 <div class="sw">
-  <div><i style="background:#E8452F"></i><span>#E8452F · flame</span></div>
-  <div><i style="background:#CE2F1C"></i><span>#CE2F1C · flame deep</span></div>
-  <div><i style="background:#111110"></i><span>#111110 · ink</span></div>
-  <div><i style="background:#FBFAF7"></i><span>#FBFAF7 · paper</span></div>
+  <div><i style="background:#1A73E8"></i><span>#1A73E8 · brand</span></div>
+  <div><i style="background:#1557B0"></i><span>#1557B0 · brand deep</span></div>
+  <div><i style="background:#202124"></i><span>#202124 · ink</span></div>
+  <div><i style="background:#5F6368"></i><span>#5F6368 · ink 2</span></div>
+  <div><i style="background:#F8F9FA;border-bottom:1px solid #DADCE0"></i><span>#F8F9FA · paper</span></div>
+  <div><i style="background:#34A853"></i><span>#34A853 · success</span></div>
 </div>
+
+<h2>Type</h2>
+<table>
+  <tr><th>Role</th><th>Family</th><th>Weights</th></tr>
+  <tr><td>UI &amp; headings</td><td>Roboto</td><td>400 · 500 · 700</td></tr>
+  <tr><td>Arabic copy</td><td>Noto Sans Arabic</td><td>400 · 500 · 700</td></tr>
+  <tr><td>Keys, SQL, code</td><td>Roboto Mono</td><td>400 · 500</td></tr>
+</table>
+
+<h2>Voice</h2>
+<ul class="rules">
+  <li><b>Arabic first,</b> then English. Short sentences. Say what the thing does, not how it feels.</li>
+  <li><b>Numbers stay in Latin digits</b> in code and keys; Arabic copy may use ٠١٢٣.</li>
+  <li><b>No hype.</b> «يعيش على درايفك» beats «ثورة في الباك إند».</li>
+</ul>
+
 <h2>Rules</h2>
 <ul class="rules">
   <li><b>Clear space:</b> keep at least half the tile width free on every side.</li>
   <li><b>Minimum size:</b> 16 px for the mark, 24 px height for the lockup.</li>
-  <li><b>Do not</b> stretch, rotate, recolor the glyph, or place the tile on a busy photo.</li>
-  <li><b>Do not</b> rebuild the wordmark in another typeface — use the supplied lockup.</li>
+  <li><span class="ok">Do</span> use the supplied lockup for the wordmark, and the tile for avatars.</li>
+  <li><span class="no">Don't</span> stretch, rotate, recolour the glyph, or place the tile on a busy photo.</li>
+  <li><span class="no">Don't</span> rebuild the wordmark in another typeface, and don't write «gas Base» or «Gasbase».</li>
 </ul>
 </main>
-<footer><span>© 2026 gasBase</span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/">Home</a></footer>
+<footer><span>© 2026 gasBase · MIT</span><a href="https://egytronic.pages.dev/" rel="noopener">Egytronic team</a><a href="mailto:egytronic.official@googlemail.com">Email</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/">Home</a></footer>
 </body></html>

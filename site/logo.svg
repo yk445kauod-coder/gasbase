@@ -1,17 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="gasBase">
   <defs>
-    <linearGradient id="mb-f" x1=".1" y1=".1" x2=".9" y2=".9">
-      <stop offset="0" stop-color="#FF9A8E"/><stop offset=".45" stop-color="#F2544A"/><stop offset="1" stop-color="#CF372D"/>
-    </linearGradient>
-    <linearGradient id="mb-r" x1="1" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#63D697"/><stop offset="1" stop-color="#256B42"/>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A73E8"/><stop offset="1" stop-color="#1557B0"/>
     </linearGradient>
   </defs>
-  <path d="M24 24 L108 24 A84 84 0 0 1 24 108 Z" fill="url(#mb-f)"/>
-  <path d="M108 24 A84 84 0 0 1 24 108" fill="none" stroke="url(#mb-r)" stroke-width="13"/>
-  <path d="M95 24 A71 71 0 0 1 24 95" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/>
-  <ellipse cx="56" cy="50" rx="4.6" ry="6.4" fill="#14110F" transform="rotate(-24 56 50)"/>
-  <ellipse cx="70" cy="66" rx="4.6" ry="6.4" fill="#14110F" transform="rotate(-4 70 66)"/>
-  <ellipse cx="48" cy="70" rx="4.6" ry="6.4" fill="#14110F" transform="rotate(-42 48 70)"/>
-  <path d="M24 24 L92 24" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" stroke-linecap="round"/>
+  <rect width="120" height="120" rx="30" fill="url(#g)"/>
+  <path d="M60 14 C72 33 84 45 84 60 a24 24 0 0 1 -48 0 C36 45 48 33 60 14 Z" fill="#fff"/>
+  <path d="M60 40 C67 51 73 56 73 63 a13 13 0 0 1 -26 0 C47 56 53 51 60 40 Z" fill="#1A73E8"/>
+  <rect x="31" y="94" width="58" height="11" rx="5.5" fill="#fff" fill-opacity="0.92"/>
 </svg>
