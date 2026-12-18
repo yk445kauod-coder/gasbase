@@ -22,7 +22,7 @@ function fileUpload_(pid, p) {
   if (bytes.length > MAX_UPLOAD) throw new Error('File too large (max 25MB)');
   var blob = Utilities.newBlob(bytes, p.mimeType || 'application/octet-stream', p.name);
   var file = filesDir_(pid, p.folder).createFile(blob);
-  if (p.public) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  if (p.public) file.setSharing(DRV.Access.ANYONE_WITH_LINK, DRV.Permission.VIEW);
   return fileInfo_(file);
 }
 
@@ -39,7 +39,7 @@ function fileList_(pid, folder) {
 }
 
 function fileGet_(pid, id) {
-  var file = DriveApp.getFileById(id);
+  var file = DRV.getFileById(id);
   if (file.getSize() > MAX_DOWNLOAD) {
     throw new Error('File is ' + file.getSize() + ' bytes; open it directly in Drive: ' + file.getUrl());
   }
@@ -50,13 +50,13 @@ function fileGet_(pid, id) {
 }
 
 function fileDelete_(pid, id) {
-  DriveApp.getFileById(id).setTrashed(true);
+  DRV.getFileById(id).setTrashed(true);
   return { deleted: id };
 }
 
 function fileShare_(pid, id, p) {
-  var file = DriveApp.getFileById(id);
-  if (p.anyone) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var file = DRV.getFileById(id);
+  if (p.anyone) file.setSharing(DRV.Access.ANYONE_WITH_LINK, DRV.Permission.VIEW);
   else if (p.email) {
     file.addViewer(p.email);
     if (p.role === 'writer') file.addEditor(p.email);

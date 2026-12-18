@@ -48,7 +48,7 @@ function dirIn_(parent, name) {
   var id = cacheGet_(key) || idxGet_(key);
   if (id) {
     try {
-      var found = DriveApp.getFolderById(id);
+      var found = DRV.getFolderById(id);
       if (!found.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return found; }
     } catch (e) { /* stale id */ }
     idxDel_(key); cacheDrop_(key);
@@ -63,7 +63,7 @@ function fileIn_(folder, name, create) {
   var id = cacheGet_(key) || idxGet_(key);
   if (id) {
     try {
-      var found = DriveApp.getFileById(id);
+      var found = DRV.getFileById(id);
       if (!found.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return found; }
     } catch (e) { /* stale id */ }
     idxDel_(key); cacheDrop_(key); cacheDrop_('j:' + folder.getId() + ':' + name);
@@ -78,12 +78,12 @@ function root_() {
   var id = cacheGet_('root') || idxGet_('root');
   if (id) {
     try {
-      var f = DriveApp.getFolderById(id);
+      var f = DRV.getFolderById(id);
       if (!f.isTrashed()) { cachePut_('root', id, CACHE_TTL_ID); return f; }
     } catch (e) { /* stale id */ }
     idxDel_('root'); cacheDrop_('root');
   }
-  var made = DriveApp.createFolder(ROOT);
+  var made = DRV.createFolder(ROOT);
   idxSet_('root', made.getId()); cachePut_('root', made.getId(), CACHE_TTL_ID);
   return made;
 }
@@ -98,7 +98,7 @@ function projectFolder_(pid) {
   var id = cacheGet_(key) || idxGet_(key);
   if (id) {
     try {
-      var hit = DriveApp.getFolderById(id);
+      var hit = DRV.getFolderById(id);
       if (!hit.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return hit; }
     } catch (e) { /* stale id, heal below */ }
     idxDel_(key); cacheDrop_(key);
@@ -109,7 +109,7 @@ function projectFolder_(pid) {
   var found = it.hasNext() ? it.next() : null;
   if (!found) {
     // the storage root may have been re-created; look for the project folder anywhere
-    var anywhere = DriveApp.getFoldersByName('p_' + pid);
+    var anywhere = DRV.getFoldersByName('p_' + pid);
     if (anywhere.hasNext()) found = anywhere.next();
   }
   if (!found) found = root_().createFolder('p_' + pid);
@@ -149,7 +149,7 @@ function writeJson_(folder, name, obj) {
 function jsonDrop_(folder, name) {
   var key = 'fid:' + folder.getId() + ':' + name;
   var id = cacheGet_(key) || idxGet_(key);
-  if (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* already gone */ } }
+  if (id) { try { DRV.getFileById(id).setTrashed(true); } catch (e) { /* already gone */ } }
   idxDel_(key); cacheDrop_(key); cacheDrop_('j:' + folder.getId() + ':' + name);
 }
 

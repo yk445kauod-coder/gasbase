@@ -32,9 +32,9 @@ function svcCreateDoc_(pid, p) {
     String(p.content).split('\n').forEach(function (line) { body.appendParagraph(line); });
   }
   doc.saveAndClose();
-  var file = DriveApp.getFileById(doc.getId());
+  var file = DRV.getFileById(doc.getId());
   file.moveTo(projectFolder_(pid));
-  if (p.public) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  if (p.public) file.setSharing(DRV.Access.ANYONE_WITH_LINK, DRV.Permission.VIEW);
   return { id: doc.getId(), url: doc.getUrl(), title: title };
 }
 
@@ -44,8 +44,8 @@ function svcSheet_(pid, title) {
   var hit = fileIn_(folder, name, null);
   if (hit) return SpreadsheetApp.openById(hit.getId());
   var ss = SpreadsheetApp.create(title || 'sheet');
-  DriveApp.getFileById(ss.getId()).moveTo(folder);
-  DriveApp.getFileById(ss.getId()).setName(name);
+  DRV.getFileById(ss.getId()).moveTo(folder);
+  DRV.getFileById(ss.getId()).setName(name);
   return SpreadsheetApp.openById(ss.getId());
 }
 

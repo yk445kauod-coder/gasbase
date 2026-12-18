@@ -150,7 +150,7 @@ function siteFileDelete_(pid, name, path) {
   var p = sitePath_(path);
   var m = siteManifest_(pid, name);
   if (!m.files[p]) return { deleted: 0 };
-  try { DriveApp.getFileById(m.files[p].id).setTrashed(true); } catch (e) {}
+  try { DRV.getFileById(m.files[p].id).setTrashed(true); } catch (e) {}
   delete m.files[p];
   siteManifestSave_(pid, name, m);
   return { deleted: 1, path: p };
@@ -213,7 +213,7 @@ function siteReadFile_(pid, name, path) {
   var rec = m.files[path];
   if (!rec) return null;
   var file;
-  try { file = DriveApp.getFileById(rec.id); } catch (e) { return null; }
+  try { file = DRV.getFileById(rec.id); } catch (e) { return null; }
   var blob = file.getBlob();
   var text = siteIsText_(rec.mime) ? blob.getDataAsString() : null;
   return {

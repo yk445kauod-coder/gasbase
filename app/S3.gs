@@ -77,7 +77,7 @@ function s3BucketDelete_(pid, name) {
   var index = s3IndexRead_(pid, b);
   var keys = Object.keys(index.keys || {});
   keys.forEach(function (k) {
-    try { DriveApp.getFileById(index.keys[k].id).setTrashed(true); } catch (e) { /* already gone */ }
+    try { DRV.getFileById(index.keys[k].id).setTrashed(true); } catch (e) { /* already gone */ }
   });
   var dir = bucketDir_(pid, b);
   try { dir.setTrashed(true); } catch (e) { /* ignore */ }
@@ -115,7 +115,7 @@ function s3Put_(pid, p) {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    if (prev) { try { DriveApp.getFileById(prev.id).setTrashed(true); } catch (e) { /* replaced */ } }
+    if (prev) { try { DRV.getFileById(prev.id).setTrashed(true); } catch (e) { /* replaced */ } }
     var blob = Utilities.newBlob(bytes, contentType, s3FileName_(key));
     var file = s3FolderFor_(pid, b, key).createFile(blob);
     var etag = s3Etag_(bytes);
@@ -164,7 +164,7 @@ function s3Get_(pid, p) {
   if (r.entry.size > MAX_DOWNLOAD) {
     throw new Error('Object is ' + r.entry.size + ' bytes; max inline download is ' + MAX_DOWNLOAD + '. Use a signed URL to stream it.');
   }
-  var file = DriveApp.getFileById(r.entry.id);
+  var file = DRV.getFileById(r.entry.id);
   return {
     bucket: r.bucket, key: r.key, size: r.entry.size, etag: r.entry.etag,
     contentType: r.entry.contentType, updated: r.entry.updated,
@@ -209,7 +209,7 @@ function s3Delete_(pid, p) {
     var key = s3KeyClean_(raw);
     var hit = index.keys[key];
     if (!hit) return;
-    try { DriveApp.getFileById(hit.id).setTrashed(true); } catch (e) { /* already gone */ }
+    try { DRV.getFileById(hit.id).setTrashed(true); } catch (e) { /* already gone */ }
     delete index.keys[key];
     deleted.push(key);
   });
@@ -221,7 +221,7 @@ function s3Copy_(pid, p) {
   var from = { bucket: p.fromBucket || p.bucket, objectKey: p.fromKey || s3KeyOf_(p) };
   var to = { bucket: p.toBucket || p.bucket, objectKey: p.toKey || s3KeyOf_(p) };
   var src = s3Entry_(pid, from);
-  var file = DriveApp.getFileById(src.entry.id);
+  var file = DRV.getFileById(src.entry.id);
   var bytes = file.getBlob().getBytes();
   return s3Put_(pid, {
     bucket: to.bucket, objectKey: s3KeyClean_(to.objectKey), dataBase64: Utilities.base64Encode(bytes),

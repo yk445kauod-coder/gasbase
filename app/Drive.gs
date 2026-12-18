@@ -1,0 +1,163 @@
+/**
+ * Drive REST v3 adapter.
+ *
+ * DriveApp (the built-in service) refuses to run below the full `auth/drive`
+ * scope, which forces Google verification on every third-party user. The REST
+ * API works with `drive.file` (app-created files only), so gasBase talks to it
+ * directly and keeps the public app verification-free.
+ *
+ * Only the surface gasBase needs is implemented, shaped like DriveApp so call
+ * sites stay unchanged.
+ */
+var DRV = (function () {
+  var API = 'https://www.googleapis.com/drive/v3';
+  var UP = 'https://www.googleapis.com/upload/drive/v3';
+  var FOLDER = 'application/vnd.google-apps.folder';
+  var FIELDS = 'id,name,mimeType,size,modifiedTime,trashed,webViewLink,parents';
+
+  function token() { return ScriptApp.getOAuthToken(); }
+
+  function call(method, url, body, raw, contentType) {
+    var params = { method: method, headers: { Authorization: 'Bearer ' + token() }, muteHttpExceptions: true };
+    if (raw) { params.payload = body; params.contentType = contentType; }
+    else if (body !== undefined && body !== null) {
+      params.payload = JSON.stringify(body);
+      params.contentType = 'application/json';
+    }
+    var res = UrlFetchApp.fetch(url, params);
+    var code = res.getResponseCode();
+    if (code >= 400) {
+      var msg = res.getContentText();
+      try { msg = JSON.parse(msg).error.message; } catch (e) {}
+      throw new Error('Drive API ' + code + ': ' + msg);
+    }
+    var txt = res.getContentText();
+    return txt ? JSON.parse(txt) : {};
+  }
+
+  function meta(id) {
+    return call('get', API + '/files/' + encodeURIComponent(id) + '?fields=' + FIELDS);
+  }
+
+  function list(q) {
+    var out = [], pageToken = null;
+    do {
+      var url = API + '/files?fields=nextPageToken,files(' + FIELDS + ')&pageSize=1000' +
+        (q ? '&q=' + encodeURIComponent(q) : '') +
+        (pageToken ? '&pageToken=' + pageToken : '');
+      var res = call('get', url);
+      out = out.concat(res.files || []);
+      pageToken = res.nextPageToken;
+    } while (pageToken);
+    return out;
+  }
+
+  function iterator(items, wrap) {
+    var i = 0;
+    return {
+      hasNext: function () { return i < items.length; },
+      next: function () {
+        if (i >= items.length) throw new Error('No more items');
+        return wrap(items[i++]);
+      }
+    };
+  }
+
+  function upload(m, bytes, mime) {
+    var boundary = 'gb' + Utilities.getUuid().replace(/-/g, '');
+    var head = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+      JSON.stringify(m) + '\r\n--' + boundary + '\r\nContent-Type: ' + mime + '\r\n\r\n';
+    var payload = Utilities.newBlob(head).getBytes()
+      .concat(bytes)
+      .concat(Utilities.newBlob('\r\n--' + boundary + '--').getBytes());
+    return call('post', UP + '/files?uploadType=multipart&fields=' + FIELDS, payload, true,
+      'multipart/related; boundary=' + boundary);
+  }
+
+  function folderObj(m) {
+    return {
+      getId: function () { return m.id; },
+      getName: function () { return m.name; },
+      isTrashed: function () { return !!m.trashed; },
+      setTrashed: function (v) { call('patch', API + '/files/' + m.id, { trashed: !!v }); m.trashed = !!v; },
+      createFolder: function (name) {
+        return folderObj(call('post', API + '/files?fields=' + FIELDS,
+          { name: name, mimeType: FOLDER, parents: [m.id] }));
+      },
+      createFile: function (a, b, c) {
+        var isBlob = a && typeof a === 'object' && typeof a.getBytes === 'function';
+        var blob = isBlob ? a : Utilities.newBlob(String(a === undefined ? '' : a), c || 'text/plain', b || 'file');
+        var made = upload({ name: blob.getName() || 'file', parents: [m.id] }, blob.getBytes(),
+          blob.getContentType() || 'application/octet-stream');
+        return fileObj(made);
+      },
+      getFiles: function () {
+        return iterator(list("'" + m.id + "' in parents and mimeType != '" + FOLDER + "' and trashed = false"), fileObj);
+      },
+      getFolders: function () {
+        return iterator(list("'" + m.id + "' in parents and mimeType = '" + FOLDER + "' and trashed = false"), folderObj);
+      },
+      getFoldersByName: function (name) {
+        return iterator(list("name = '" + String(name).replace(/'/g, "\\'") + "' and mimeType = '" + FOLDER +
+          "' and '" + m.id + "' in parents and trashed = false"), folderObj);
+      }
+    };
+  }
+
+  function fileObj(m) {
+    return {
+      getId: function () { return m.id; },
+      getName: function () { return m.name; },
+      getMimeType: function () { return m.mimeType; },
+      getSize: function () { return Number(m.size || 0); },
+      getLastUpdated: function () { return new Date(m.modifiedTime || Date.now()); },
+      getUrl: function () { return m.webViewLink || ('https://drive.google.com/file/d/' + m.id + '/view'); },
+      getDownloadUrl: function () { return 'https://drive.google.com/uc?id=' + m.id + '&export=download'; },
+      getBlob: function () {
+        var res = UrlFetchApp.fetch(API + '/files/' + m.id + '?alt=media',
+          { headers: { Authorization: 'Bearer ' + token() }, muteHttpExceptions: true });
+        if (res.getResponseCode() >= 400) {
+          throw new Error('Drive download failed (' + res.getResponseCode() + ') for ' + m.name);
+        }
+        return res.getBlob().setName(m.name || 'file');
+      },
+      setContent: function (txt) {
+        var mime = m.mimeType || 'text/plain';
+        var made = call('patch', UP + '/files/' + m.id + '?uploadType=media&fields=' + FIELDS,
+          Utilities.newBlob(String(txt)).getBytes(), true, mime);
+        m.size = made.size; m.modifiedTime = made.modifiedTime;
+      },
+      setTrashed: function (v) { call('patch', API + '/files/' + m.id, { trashed: !!v }); m.trashed = !!v; },
+      setName: function (n) { var made = call('patch', API + '/files/' + m.id + '?fields=' + FIELDS, { name: n }); m.name = made.name; },
+      moveTo: function (folder) {
+        var from = (m.parents || []).join(',');
+        call('patch', API + '/files/' + m.id + '?addParents=' + folder.getId() +
+          (from ? '&removeParents=' + from : '') + '&fields=' + FIELDS);
+        m.parents = [folder.getId()];
+      },
+      setSharing: function (access, perm) {
+        call('post', API + '/files/' + m.id + '/permissions', { role: perm, type: access });
+      },
+      addViewer: function (email) {
+        call('post', API + '/files/' + m.id + '/permissions', { role: 'reader', type: 'user', emailAddress: email });
+      },
+      addEditor: function (email) {
+        call('post', API + '/files/' + m.id + '/permissions', { role: 'writer', type: 'user', emailAddress: email });
+      }
+    };
+  }
+
+  return {
+    Access: { ANYONE: 'anyone', ANYONE_WITH_LINK: 'anyone', DOMAIN_WITH_LINK: 'domain' },
+    Permission: { VIEW: 'reader', EDIT: 'writer', COMMENT: 'commenter' },
+    getFolderById: function (id) { return folderObj(meta(id)); },
+    getFileById: function (id) { return fileObj(meta(id)); },
+    createFolder: function (name) {
+      return folderObj(call('post', API + '/files?fields=' + FIELDS, { name: name, mimeType: FOLDER }));
+    },
+    getFoldersByName: function (name) {
+      return iterator(list("name = '" + String(name).replace(/'/g, "\\'") + "' and mimeType = '" + FOLDER +
+        "' and trashed = false"), folderObj);
+    }
+  };
+})();

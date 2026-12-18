@@ -24,7 +24,7 @@ function siteFolder_(proj, site, create) {
     var k = 'd:' + root.getId() + ':' + name;
     var id = cacheGet_(k) || idxGet_(k);
     if (!id) return null;
-    try { return DriveApp.getFolderById(id); } catch (e) { return null; }
+    try { return DRV.getFolderById(id); } catch (e) { return null; }
   }
   return dirIn_(root, name);
 }

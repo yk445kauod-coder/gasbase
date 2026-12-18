@@ -61,7 +61,7 @@ function projectDelete_(id) {
   if (kept.length === idx.projects.length) throw new Error('Project not found');
   var pkey = 'd:' + root_().getId() + ':p_' + id;
   var pid_ = cacheGet_(pkey) || idxGet_(pkey);
-  if (pid_) { try { DriveApp.getFolderById(pid_).setTrashed(true); } catch (e) { /* already gone */ } }
+  if (pid_) { try { DRV.getFolderById(pid_).setTrashed(true); } catch (e) { /* already gone */ } }
   idxDel_(pkey); cacheDrop_(pkey); cacheDrop_('pf:' + id);
   idx.projects = kept;
   projectsSave_(idx);
