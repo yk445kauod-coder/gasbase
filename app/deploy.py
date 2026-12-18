@@ -85,6 +85,20 @@ def main():
         print('SMOKE FAILED — not deploying')
         raise SystemExit(1)
 
+    # the console is one inline script: a syntax error blanks the whole UI
+    import re as _re, tempfile as _tf
+    html = open(os.path.join(D, 'App.html'), encoding='utf-8').read()
+    for block in _re.findall(r'<script[^>]*>(.*?)</script>', html, _re.S):
+        if not block.strip():
+            continue
+        tmp = _tf.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8')
+        tmp.write(block); tmp.close()
+        chk = subprocess.run(['node', '--check', tmp.name], capture_output=True, text=True)
+        os.unlink(tmp.name)
+        if chk.returncode:
+            print('APP.HTML SYNTAX ERROR:', chk.stderr[:400])
+            raise SystemExit(1)
+
     st, res = call('PUT', 'https://script.googleapis.com/v1/projects/%s/content' % sid, {'files': files}, tok)
     print('PUSH', st, len(res.get('files', [])) if st == 200 else str(res)[:300])
     if st != 200:

@@ -2925,6 +2925,8 @@ function SitesPage({ ctx }) {
   const [files, setFiles] = useState([]);
   const [path, setPath] = useState('index.html');
   const [code, setCode] = useState(SITE_TEMPLATE);
+  const [prog, setProg] = useState(null);
+  const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [env, setEnv] = useState({ key: '', value: '', secret: true });
   const [bind, setBind] = useState({ name: '', type: 'table', table: '', folder: '', key: '' });
@@ -2957,29 +2959,35 @@ function SitesPage({ ctx }) {
     if (!code.trim()) return ctx.toast('الصفحة فارغة', 'err');
     setBusy(true);
     try { await ctx.run('siteFilePut', { site, path, content: code }, 'تم النشر'); load(); }
-    catch (e) {} finally { setBusy(false); }
+    catch (e) { ctx.toast(e.message || 'فشل النشر', 'err'); } finally { setBusy(false); }
   };
 
   const upload = async (list) => {
-    const arr = Array.from(list || []);
+    const arr = Array.from(list || []).filter(f => f && (f.name || f.webkitRelativePath));
     if (!arr.length) return;
     setBusy(true);
+    setProg({ done: 0, total: arr.length });
     try {
       const payload = [];
       for (const f of arr) {
         const name = (f.webkitRelativePath || f.name || '').replace(/^[^/]+\//, '');
+        if (!name || /(^|\/)\./.test(name)) { setProg({ done: payload.length, total: arr.length }); continue; }
         const textish = /\.(html?|css|js|mjs|json|txt|md|csv|svg|xml|webmanifest|map)$/i.test(name);
-        const content = textish ? await f.text() : await new Promise(res => {
+        const content = textish ? await f.text() : await new Promise((res, rej) => {
           const r = new FileReader();
           r.onload = () => res(String(r.result).split(',')[1] || '');
+          r.onerror = () => rej(new Error('تعذّر قراءة ' + name));
           r.readAsDataURL(f);
         });
         payload.push({ path: name, content, encoding: textish ? 'text' : 'base64' });
+        setProg({ done: payload.length, total: arr.length });
       }
-      const r = await ctx.call('sitePublish', { site, files: payload, mode: payload.some(p => p.path === 'index.html') ? (cfg && cfg.mode) || 'static' : undefined }, { timeout: 120000 });
+      if (!payload.length) throw new Error('مفيش ملفات صالحة في اللي اخترته');
+      const r = await ctx.call('sitePublish', { site, files: payload, mode: payload.some(p => p.path === 'index.html') ? (cfg && cfg.mode) || 'static' : undefined }, { timeout: 180000 });
       ctx.toast('نُشر ' + r.written + ' ملف (' + Math.round(r.bytes / 1024) + ' KB)');
       load();
-    } catch (e) {} finally { setBusy(false); }
+    } catch (e) { ctx.toast(e.message || 'فشل النشر', 'err'); }
+    finally { setBusy(false); setProg(null); }
   };
 
   const template = async () => {
@@ -3112,7 +3120,11 @@ function SitesPage({ ctx }) {
           className=${'whitespace-nowrap px-3 h-8 rounded-lg text-[12px] font-semibold transition ' +
             (tab === id ? 'bg-panel text-ink shadow-sm' : 'text-muted hover:text-ink')}>${label}</button>`)}
       </div>
-      <a href=${base} target='_blank' rel='noopener' className='ms-auto flex items-center gap-1.5 text-[12px] text-muted hover:text-ink'>
+      <button onClick=${() => copy(base)} title='نسخ رابط الموقع'
+        className='ms-auto flex items-center gap-1.5 text-[12px] text-muted hover:text-ink'>
+        <${Icon} n='copy' c='w-3.5 h-3.5'/> نسخ الرابط
+      </button>
+      <a href=${base} target='_blank' rel='noopener' className='flex items-center gap-1.5 text-[12px] text-muted hover:text-ink'>
         <${Icon} n='external' c='w-3.5 h-3.5'/> فتح الموقع
       </a>
       <span className='text-[11px] px-2 py-1 rounded-lg bg-panel2 text-muted font-mono'>${mode}</span>
@@ -3142,13 +3154,41 @@ function SitesPage({ ctx }) {
               ابنِ محليًا (<span dir='ltr' className='font-mono'>npm run build</span>) وارفع مجلد
               <span dir='ltr' className='font-mono'> dist</span> كامل — الصور والخطوط بتترفع كما هي.
             </p>
-            <label className='block'>
-              <input type='file' multiple className='hidden' id='mb-up'
-                onChange=${e => upload(e.target.files)}/>
-              <span className='inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-line bg-panel2 text-[12.5px] font-semibold cursor-pointer hover:border-brand/40'>
-                <${Icon} n='upload' c='w-4 h-4'/> اختيار ملفات
-              </span>
-            </label>
+            <div
+              onDragOver=${e => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave=${() => setDragOver(false)}
+              onDrop=${e => { e.preventDefault(); setDragOver(false); upload(e.dataTransfer.files); }}
+              className=${'rounded-xl border-2 border-dashed px-3 py-6 text-center transition ' +
+                (dragOver ? 'border-brand bg-brand/5' : 'border-line bg-panel2/40')}>
+              <${Icon} n='upload' c='w-5 h-5 mx-auto mb-1.5 text-muted'/>
+              <div className='text-[12.5px] font-semibold'>اسحب مجلد <span dir='ltr' className='font-mono'>dist</span> هنا</div>
+              <div className='text-[11px] text-muted mt-1'>أو اختار من تحت — الصور والخطوط بتترفع كما هي</div>
+            </div>
+            <div className='flex gap-2 mt-2'>
+              <label className='flex-1'>
+                <input type='file' webkitdirectory multiple className='hidden' id='mb-updir'
+                  onChange=${e => upload(e.target.files)}/>
+                <span className='flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-line bg-panel2 text-[12px] font-semibold cursor-pointer hover:border-brand/40'>
+                  <${Icon} n='folder' c='w-4 h-4'/> مجلد
+                </span>
+              </label>
+              <label className='flex-1'>
+                <input type='file' multiple className='hidden' id='mb-up'
+                  onChange=${e => upload(e.target.files)}/>
+                <span className='flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-line bg-panel2 text-[12px] font-semibold cursor-pointer hover:border-brand/40'>
+                  <${Icon} n='upload' c='w-4 h-4'/> ملفات
+                </span>
+              </label>
+            </div>
+            ${prog ? html`
+              <div className='mt-2.5'>
+                <div className='flex justify-between text-[11px] text-muted mb-1'>
+                  <span>جارٍ التحضير…</span><span dir='ltr'>${prog.done}/${prog.total}</span>
+                </div>
+                <div className='h-1.5 rounded-full bg-panel2 overflow-hidden'>
+                  <div className='h-full bg-brand transition-all' style=${{ width: Math.round(prog.done / Math.max(1, prog.total) * 100) + '%' }}/>
+                </div>
+              </div>` : null}
             <div className='mt-2'>
               <${Btn} v='ghost' icon='bolt' onClick=${template}>قالب SPA جاهز<//>
             </div>
