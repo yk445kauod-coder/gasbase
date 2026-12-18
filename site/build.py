@@ -17,6 +17,8 @@ html = (HERE / 'app_shell.html').read_text()
 (HERE / 'agents' / 'index.html').write_text((HERE / 'agents.html').read_text())
 (HERE / 'brand').mkdir(exist_ok=True)
 (HERE / 'brand' / 'index.html').write_text((HERE / 'brand_page.html').read_text())
+(HERE / 'start').mkdir(exist_ok=True)
+(HERE / 'start' / 'index.html').write_text((HERE / 'start_page.html').read_text())
 for slug, src in (('privacy', 'legal_privacy.html'), ('terms', 'legal_terms.html')):
     (HERE / slug).mkdir(exist_ok=True)
     (HERE / slug / 'index.html').write_text((HERE / src).read_text())

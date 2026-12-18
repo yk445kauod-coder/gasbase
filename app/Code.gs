@@ -59,7 +59,10 @@ function friendlyError_(msg) {
     return 'جوجل شايف إن إذن الـDrive القديم لسه هو المسجّل. افتح myaccount.google.com/permissions، شيل وصول gasBase، وبعدها أعد تحميل الصفحة ووافق على الإذن الجديد.';
   }
   if (/Gmail|Calendar|Document|Spreadsheet|spreadsheets|documents|calendar/i.test(m) && /permission|scope|authori|denied/i.test(m)) {
-    return 'الميزة دي محتاجة تفويض إضافي (Sheets/Docs/Gmail/Calendar) لسه مش مفعّل في التطبيق.';
+    var link = (m.match(/https:\/\/script\.google\.com[^\s"']+/) ||
+                m.match(/https:\/\/accounts\.google\.com[^\s"']+/) || [])[0];
+    return 'الميزة دي محتاجة تفويض إضافي (Sheets/Docs/Gmail/Calendar). ' +
+      (link ? 'افتح اللينك ده ووافق مرة واحدة: ' + link : 'روح للإعدادات ← "تفويض الصلاحيات".');
   }
   return m;
 }
