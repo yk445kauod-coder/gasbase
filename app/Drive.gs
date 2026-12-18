@@ -102,6 +102,10 @@ var DRV = (function () {
       getFoldersByName: function (name) {
         return iterator(list("name = '" + String(name).replace(/'/g, "\\'") + "' and mimeType = '" + FOLDER +
           "' and '" + m.id + "' in parents and trashed = false"), folderObj);
+      },
+      getFilesByName: function (name) {
+        return iterator(list("name = '" + String(name).replace(/'/g, "\\'") + "' and mimeType != '" + FOLDER +
+          "' and '" + m.id + "' in parents and trashed = false"), fileObj);
       }
     };
   }
