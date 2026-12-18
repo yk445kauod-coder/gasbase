@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Push gasBase sources to Apps Script and redeploy the web app."""
 import json
-import sys, os, time, urllib.request, urllib.parse, urllib.error
+import sys, os, time, subprocess, urllib.request, urllib.parse, urllib.error
 
 ENV = '/workspace/.secrets/gasbase.env'
 TOK = '/workspace/.secrets/gas_token.json'
@@ -77,6 +77,14 @@ def main():
         files.append({'name': name, 'type': 'SERVER_JS', 'source': open(os.path.join(D, path)).read()})
     for name, path in HTML:
         files.append({'name': name, 'type': 'HTML', 'source': open(os.path.join(D, path)).read()})
+    # fail fast: the same sources run in Node against an in-memory Drive
+    smoke = subprocess.run(['node', os.path.join(D, 'test', 'smoke.js')],
+                           capture_output=True, text=True)
+    print(smoke.stdout.strip())
+    if smoke.returncode != 0:
+        print('SMOKE FAILED — not deploying')
+        raise SystemExit(1)
+
     st, res = call('PUT', 'https://script.googleapis.com/v1/projects/%s/content' % sid, {'files': files}, tok)
     print('PUSH', st, len(res.get('files', [])) if st == 200 else str(res)[:300])
     if st != 200:
