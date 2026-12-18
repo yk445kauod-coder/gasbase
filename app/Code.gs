@@ -186,7 +186,10 @@ function requireProject_(pid) {
 
 var HANDLERS = {
   /* public health probe: exercises the whole data path, touches no user data */
-  health: function () {
+  health: function (p, ctx, pid) {
+    /* without a project this is a cheap liveness probe; with one it runs the
+       full write/read/publish round trip */
+    if (!pid) return { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_() };
     var props = props_();
     var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
     var n = Number(props.getProperty(bucket) || 0);

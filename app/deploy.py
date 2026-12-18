@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Push gasBase sources to Apps Script and redeploy the web app."""
-import json, os, time, urllib.request, urllib.parse, urllib.error
+import json
+import sys, os, time, urllib.request, urllib.parse, urllib.error
 
 ENV = '/workspace/.secrets/gasbase.env'
 TOK = '/workspace/.secrets/gas_token.json'
@@ -88,9 +89,10 @@ def main():
                                           'manifestFileName': 'appsscript', 'description': 'gasBase'}}, tok)
     print('DEPLOY', st3, out.get('deploymentConfig', {}).get('versionNumber'))
 
-    # the edge deployment keeps its own web app settings (execute as owner), so it
-    # only needs the new version; its config survives the update
-    edge = e.get('GAS_EDGE_DEPLOYMENT_ID')
+    # Updating a deployment through the API re-applies the manifest webapp block,
+    # which resets a UI-managed "execute as owner" deployment. Only touch the edge
+    # on purpose: python3 deploy.py --edge
+    edge = e.get('GAS_EDGE_DEPLOYMENT_ID') if '--edge' in sys.argv else None
     if edge:
         st4, out4 = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, edge),
                          {'deploymentConfig': {'scriptId': sid, 'versionNumber': ver['versionNumber'],
