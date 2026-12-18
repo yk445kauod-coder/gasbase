@@ -1,0 +1,102 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ابدأ في 3 خطوات — gasBase</title>
+<meta name="description" content="اعمل نسختك من gasBase في 3 خطوات: بياناتك في درايفك، كوتتك انت، ومفيش مراجعة جوجل.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Noto+Sans+Arabic:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F8F9FA;--surface:#fff;--ink:#202124;--ink2:#5F6368;--ink3:#80868B;--line:#DADCE0;--brand:#1A73E8;--deep:#1557B0;--tint:#E8F0FE;--ok:#34A853}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans Arabic",Roboto,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{display:flex;align-items:center;gap:22px;height:64px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;line-height:1;font-weight:700;font-size:16px;text-decoration:none}
+.brand em{font-style:normal;color:var(--brand)}
+.brand img{width:26px;height:26px}
+nav{margin-inline-start:auto;display:flex;gap:20px;font-size:14px;font-weight:500;color:var(--ink2)}
+nav a{text-decoration:none}nav a:hover{color:var(--brand)}
+main{max-width:880px;margin:0 auto;padding:clamp(32px,6vw,60px) 24px 90px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.2;margin:0 0 12px;font-weight:700}
+.lede{color:var(--ink2);margin:0 0 30px;font-size:16.5px;max-width:62ch}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:0 0 14px;display:grid;grid-template-columns:44px 1fr;gap:18px;align-items:start}
+.num{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 18px/1 Roboto;font-family:Roboto,sans-serif}
+.step h2{margin:0 0 6px;font-size:18px;font-weight:700}
+.step p{margin:0 0 12px;color:var(--ink2);font-size:15px}
+.step p:last-child{margin-bottom:0}
+pre{position:relative;background:#202124;color:#E8EAED;border-radius:8px;padding:14px 16px 14px;margin:10px 0 0;
+  font:500 13px/1.75 "Roboto Mono",ui-monospace,monospace;overflow-x:auto;direction:ltr;text-align:left}
+pre .c{color:#9AA0A6}
+.cp{position:absolute;top:8px;left:8px;background:#3C4043;color:#E8EAED;border:0;border-radius:5px;
+  padding:5px 10px;font:500 11px/1 Roboto,sans-serif;cursor:pointer}
+.cp:hover{background:var(--brand)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:12px 20px;font:500 15px/1 Roboto,"Noto Sans Arabic",sans-serif;
+  text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:var(--brand);color:#fff}.btn-primary:hover{background:var(--deep)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}.btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.note{background:var(--tint);border:1px solid #C6DAFC;border-radius:10px;padding:14px 16px;font-size:14.5px;color:#174EA6;margin:14px 0}
+.note b{color:#0B3D91}
+h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:38px 0 12px;font-weight:700}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 10px}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details p{margin:10px 0 0;color:var(--ink2);font-size:14.5px}
+code{font:500 13px/1 "Roboto Mono",monospace;background:var(--tint);color:var(--deep);padding:2px 6px;border-radius:4px;direction:ltr;display:inline-block}
+footer{border-top:1px solid var(--line);padding:26px 24px;color:var(--ink3);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;background:var(--surface)}
+footer a{text-decoration:none}footer a:hover{color:var(--brand)}
+@media(max-width:620px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head><body>
+<header><a class="brand" href="/"><img src="/brand/mark.svg" alt=""><span>gas<em>Base</em></span></a>
+<nav><a href="/docs/">المستندات</a><a href="/agents/">الوكلاء</a><a href="/brand/">البراند</a><a href="/">الرئيسية</a></nav></header>
+<main>
+<h1>ابدأ دلوقتي — كليك واحد</h1>
+<p class="lede">اضغط الزرار، سجّل دخول بحساب Google، ووافق على الصلاحيات. <b>بياناتك بتتحفظ في درايفك انت</b> — مش عندنا. مش محتاج نسخ كود، ولا نشر، ولا أي إعداد.</p>
+<div class="row" style="margin:0 0 26px">
+  <a class="btn btn-primary" style="font-size:17px;padding:15px 28px" href="https://script.google.com/macros/s/AKfycbxe_c3Vj8y1KyPqPSWiIeCbdCOiMjMvNc7tG1gaMJjtl2Syz7A4a9CgGc6dFZhSVm8r/exec" target="_blank" rel="noopener">افتح gasBase مجانًا</a>
+  <a class="btn btn-ghost" href="https://script.google.com/macros/s/AKfycbxe_c3Vj8y1KyPqPSWiIeCbdCOiMjMvNc7tG1gaMJjtl2Syz7A4a9CgGc6dFZhSVm8r/exec" target="_blank" rel="noopener">عندي حساب بالفعل</a>
+</div>
+
+<h3>إيه اللي هيحصل لما تدوس</h3>
+<div class="step"><div class="num">١</div><div>
+  <h2>تسجيل دخول بحسابك</h2>
+  <p>بتختار حساب Google اللي عايز بيانات المشاريع تبقى فيه.</p>
+</div></div>
+<div class="step"><div class="num">٢</div><div>
+  <h2>شاشة موافقة عادية</h2>
+  <p>جوجل بتسألك: «تسمح لـ gasBase يشوف ملفاته في درايفك؟» — <b>ملفاته هو بس</b> (صلاحية <code>drive.file</code>).</p>
+</div></div>
+<div class="step"><div class="num">٣</div><div>
+  <h2>لوحتك جاهزة</h2>
+  <p>جداول، مصادقة، تخزين، استضافة، SQL، وكلاء MCP — كلها شغالة على حسابك من أول ثانية.</p>
+</div></div>
+
+<div class="note"><b>ليه مفيش مراجعة من جوجل؟</b> لأن التطبيق بيطلب صلاحية <code>drive.file</code> بس — غير حساسة، فمفيش مراجعة ولا تقييم أمني. عشان كده تقدر تخليه Production وأي حد يستخدمه.</div>
+
+<h3>عايز نسختك الخاصة من الكود؟</h3>
+<p style="color:var(--ink2);font-size:15px;margin:0 0 8px">لو مطور وعايز تعدّل الكود أو تستضيفه عندك، انسخ المشروع في حسابك:</p>
+<div class="row">
+  <a class="btn btn-ghost" href="https://script.google.com/home/projects/1RU5kqQn8byqQuQ2H7qcVVx_s7zg9r-hcRO9R7E4sdgor3mD3HppmX4hf/copy" target="_blank" rel="noopener">اعمل نسخة في حسابي</a>
+  <a class="btn btn-ghost" href="https://github.com/yk445kauod-coder/gasbase" target="_blank" rel="noopener">الكود على GitHub</a>
+</div>
+<pre><button class="cp">copy</button><span class="c"># نسختك في 3 أوامر</span>
+npx @google/clasp login
+npx @google/clasp create --type webapp --title gasBase
+npx @google/clasp push -f</pre>
+
+<h3>أسئلة شائعة</h3>
+<details><summary>بياناتي فين بالظبط؟</summary><p>في مجلد <code>gasBase</code> جوه Google Drive بتاعك. مفيش سيرفر عندنا ولا نسخة تانية من بياناتك.</p></details>
+<details><summary>إيه الصلاحيات اللي باخدها؟</summary><p>صلاحية Drive (لأن التطبيق بيخزن جداولك وملفاتك في مجلد gasBase)، وإيميلك عشان تعرف تدخل.</p></details>
+<details><summary>عايز أستخدم Gmail أو Sheets أو Calendar؟</summary><p>الميزات دي بتطلب تفويض إضافي أول مرة تستخدمها — جوجل بتسألك وقتها بس، ولو وافقت بتشتغل. اختيارية ومش شرط للتشغيل.</p></details>
+<details><summary>الكوتة بتاعتي هتخلص؟</summary><p>الكوتة المجانية بتاعة حسابك انت (Drive 15GB + حدود Apps Script اليومية). مفيش حد من ناحية gasBase.</p></details>
+<details><summary>عايز أستضيف مواقعي على دوميني؟</summary><p>الاستضافة بتشتغل على مسار <code>/s/&lt;project&gt;/</code>. الدومين المخصص مش مدعوم في النسخة المجانية — استخدم مسار gasBase أو اعمل redirect من دومينك.</p></details>
+</main>
+<footer><span>© 2026 gasBase · MIT</span><a href="https://egytronic.pages.dev/" rel="noopener">Egytronic team</a><a href="mailto:egytronic.official@googlemail.com">Email</a><a href="/docs/">Docs</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+<script>
+document.querySelectorAll('.cp').forEach(function(b){
+  b.onclick=function(){
+    var t=b.parentNode.innerText.replace(/^copy\n?/,'');
+    navigator.clipboard.writeText(t).then(function(){ b.textContent='تم النسخ'; setTimeout(function(){ b.textContent='copy'; },1400); });
+  };
+});
+</script>
+</body></html>

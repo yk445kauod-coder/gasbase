@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Push gasBase sources to Apps Script and redeploy the web app."""
+import json
+import sys, os, time, urllib.request, urllib.parse, urllib.error
+
+ENV = '/workspace/.secrets/gasbase.env'
+TOK = '/workspace/.secrets/gas_token.json'
+D = os.path.dirname(os.path.abspath(__file__))
+
+# every .gs in the folder ships; a file left out here would be deleted from the
+# project by the full-content PUT below and break the deployed app.
+JS = [(p[:-3], p) for p in sorted(
+    f for f in os.listdir(D) if f.endswith('.gs')
+)]
+HTML = [('Ui', 'Ui.html'), ('App', 'App.html')]
+
+
+def env():
+    out = {}
+    for line in open(ENV):
+        if '=' in line and not line.startswith('#'):
+            k, v = line.strip().split('=', 1)
+            out[k] = v
+    return out
+
+
+def save(env_map):
+    lines = ['# gasBase credentials — private (chmod 600)']
+    lines += ['%s=%s' % (k, v) for k, v in env_map.items()]
+    open(ENV, 'w').write('\n'.join(lines) + '\n')
+    os.chmod(ENV, 0o600)
+
+
+def token():
+    e = env()
+    d = json.load(open(TOK))
+    t = d['tokens']
+    if t['expires_at'] / 1000 - time.time() < 300 and t.get('refresh_token'):
+        body = urllib.parse.urlencode({
+            'grant_type': 'refresh_token', 'refresh_token': t['refresh_token'],
+            'client_id': e['GOOGLE_CLIENT_ID'], 'client_secret': e['GOOGLE_CLIENT_SECRET'],
+        }).encode()
+        with urllib.request.urlopen('https://oauth2.googleapis.com/token', body, timeout=30) as r:
+            new = json.load(r)
+        t['access_token'] = new['access_token']
+        t['expires_at'] = int(time.time() * 1000) + int(new.get('expires_in', 3600)) * 1000
+        d['tokens'] = t
+        json.dump(d, open(TOK, 'w'), indent=2)
+        e['GOOGLE_ACCESS_TOKEN'] = t['access_token']
+        e['GOOGLE_TOKEN_EXPIRES_AT'] = str(t['expires_at'])
+        save(e)
+        print('token refreshed')
+    return t['access_token']
+
+
+def call(method, url, body, tok):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method,
+                                 headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as ex:
+        raw = ex.read().decode()
+        try:
+            return ex.code, json.loads(raw)
+        except Exception:
+            return ex.code, {'raw': raw[:300]}
+
+
+def main():
+    e = env()
+    tok = token()
+    sid, dep = e['GAS_SCRIPT_ID'], e['GAS_DEPLOYMENT_ID']
+    files = [{'name': 'appsscript', 'type': 'JSON', 'source': open(os.path.join(D, 'appsscript.json')).read()}]
+    for name, path in JS:
+        files.append({'name': name, 'type': 'SERVER_JS', 'source': open(os.path.join(D, path)).read()})
+    for name, path in HTML:
+        files.append({'name': name, 'type': 'HTML', 'source': open(os.path.join(D, path)).read()})
+    st, res = call('PUT', 'https://script.googleapis.com/v1/projects/%s/content' % sid, {'files': files}, tok)
+    print('PUSH', st, len(res.get('files', [])) if st == 200 else str(res)[:300])
+    if st != 200:
+        raise SystemExit(1)
+    st2, ver = call('POST', 'https://script.googleapis.com/v1/projects/%s/versions' % sid,
+                    {'description': 'gasBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
+    print('VERSION', st2, ver.get('versionNumber'))
+    st3, out = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, dep),
+                    {'deploymentConfig': {'scriptId': sid, 'versionNumber': ver['versionNumber'],
+                                          'manifestFileName': 'appsscript', 'description': 'gasBase'}}, tok)
+    print('DEPLOY', st3, out.get('deploymentConfig', {}).get('versionNumber'))
+
+    # Updating a deployment through the API re-applies the manifest webapp block,
+    # which resets a UI-managed "execute as owner" deployment. Only touch the edge
+    # on purpose: python3 deploy.py --edge
+    edge = e.get('GAS_EDGE_DEPLOYMENT_ID') if '--edge' in sys.argv else None
+    if edge:
+        st4, out4 = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, edge),
+                         {'deploymentConfig': {'scriptId': sid, 'versionNumber': ver['versionNumber'],
+                                               'manifestFileName': 'appsscript',
+                                               'description': 'gasBase edge (owner-run)'}}, tok)
+        print('EDGE', st4, out4.get('deploymentConfig', {}).get('versionNumber'))
+
+
+if __name__ == '__main__':
+    main()

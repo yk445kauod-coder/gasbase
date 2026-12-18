@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_top">
+<title>gasBase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js" crossorigin></script>
+<style>
+:root{
+  --paper:248 249 250; --panel:255 255 255; --panel2:241 243 244;
+  --line:218 220 224; --ink:32 33 36; --ink2:95 99 104; --muted:128 134 139; --faint:154 160 166;
+  --brand:26 115 232; --success:52 168 83;
+  --tint:232 240 254; --warn:249 171 0; --danger:217 48 37;
+}
+.dark{
+  --paper:32 33 36; --panel:41 42 45; --panel2:48 49 52;
+  --line:60 64 67; --ink:232 234 237; --ink2:154 160 166; --muted:128 134 139; --faint:95 99 104;
+  --brand:138 180 248; --success:129 201 149;
+  --tint:40 53 78; --warn:253 214 99; --danger:242 139 130;
+}
+html,body{height:100%}
+body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
+  font-family:'Roboto','Noto Sans Arabic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:rgb(var(--tint));color:rgb(var(--ink))}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgb(var(--line));border-radius:8px;border:3px solid rgb(var(--paper))}
+::-webkit-scrollbar-thumb:hover{background:rgb(var(--faint))}
+.shimmer{background:linear-gradient(90deg,rgb(var(--panel2)) 20%,rgba(26,115,232,.14) 42%,rgb(var(--panel2)) 64%);
+  background-size:220% 100%;animation:sh 1.25s infinite cubic-bezier(.4,0,.2,1)}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes drawerin{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.anim-rise{animation:rise .3s cubic-bezier(.2,.8,.2,1) backwards}
+.anim-pop{animation:pop .18s cubic-bezier(.2,.8,.2,1)}
+.anim-drawer{animation:drawerin .26s cubic-bezier(.2,.8,.2,1)}
+.anim-toast{animation:slidein .2s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- splash ----
+   Motion adapted from MIT-licensed work:
+   - animate.css (daneden/animate.css) easing curves
+   - svg-spinners (n3r4zzurr0/svg-spinners) ring + dot idiom
+   - Material Design indeterminate progress (Apache-2.0 pattern) */
+#splash{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;
+  background:rgb(var(--paper));transition:opacity .42s cubic-bezier(.2,.8,.2,1),visibility .42s}
+#splash.sp-out{opacity:0;visibility:hidden}
+.sp-grid{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(32,33,36,.055) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 42%,#000 22%,transparent 70%);mask-image:radial-gradient(circle at 50% 42%,#000 22%,transparent 70%)}
+.sp-foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font:500 11.5px/1.4 Roboto,'Noto Sans Arabic',sans-serif;color:rgb(var(--faint));letter-spacing:.04em;opacity:0;animation:letter .6s ease 1.3s forwards}
+.sp-tag{font:500 13px/1.5 'Roboto','Noto Sans Arabic',sans-serif;color:rgb(var(--muted));margin-top:-8px}
+.sp-aurora{position:absolute;inset:-25%;pointer-events:none;filter:blur(8px);
+  background:
+    radial-gradient(38% 42% at 22% 26%, rgba(26,115,232,.20), transparent 62%),
+    radial-gradient(34% 38% at 80% 24%, rgba(52,168,83,.14), transparent 64%),
+    radial-gradient(46% 50% at 50% 92%, rgba(66,133,244,.18), transparent 66%);
+  animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+.sp-inner{position:relative;display:grid;justify-items:center;gap:20px;padding:24px;text-align:center}
+.sp-mark{position:relative;width:104px;height:104px;display:grid;place-items:center;
+  animation:float 3.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sp-glyph{width:96px;height:96px;filter:drop-shadow(0 8px 20px rgba(26,115,232,.22))}
+.sp-glyph .draw{stroke-dasharray:240;stroke-dashoffset:240;animation:draw 1.15s cubic-bezier(.2,.8,.2,1) .1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sp-glyph .fade{opacity:0;animation:popin .5s cubic-bezier(.2,.8,.2,1) .7s forwards}
+@keyframes popin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.sp-ring{position:absolute;inset:0;border-radius:28px;border:1.5px solid rgba(26,115,232,.38);
+  animation:ring 2.6s cubic-bezier(.2,.8,.2,1) infinite}
+.sp-ring.d2{animation-delay:1.3s}
+@keyframes ring{0%{transform:scale(.86);opacity:.65}70%{opacity:0}100%{transform:scale(1.55);opacity:0}}
+.sp-word{display:flex;direction:ltr;font:800 26px/1 Roboto,'Noto Sans Arabic',system-ui;letter-spacing:-.025em}
+.sp-word span{opacity:0;transform:translateY(10px);animation:letter .55s cubic-bezier(.2,.8,.2,1) forwards}
+.sp-word span:nth-child(1){animation-delay:.28s}.sp-word span:nth-child(2){animation-delay:.34s}
+.sp-word span:nth-child(3){animation-delay:.40s}.sp-word span:nth-child(4){animation-delay:.46s}
+.sp-word span:nth-child(5){animation-delay:.52s}.sp-word span:nth-child(6){animation-delay:.58s}
+.sp-word span:nth-child(7){animation-delay:.64s}
+.sp-word .b{color:rgb(var(--brand))}
+@keyframes letter{to{opacity:1;transform:none}}
+.sp-bar{width:224px;height:4px;border-radius:99px;background:rgba(26,115,232,.12);overflow:hidden;position:relative}
+.sp-bar i{position:absolute;top:0;bottom:0;width:46%;border-radius:99px;box-shadow:0 0 12px rgba(26,115,232,.55);
+  background:linear-gradient(90deg,rgba(26,115,232,.15),#1A73E8 40%,#34A853);
+  animation:indet 1.55s cubic-bezier(.65,.05,.36,1) infinite}
+.sp-bar b{position:absolute;top:0;bottom:0;width:20%;border-radius:99px;background:linear-gradient(90deg,rgba(26,115,232,0),#8AB4F8);
+  animation:indet2 1.55s cubic-bezier(.65,.05,.36,1) infinite}
+@keyframes indet2{0%{transform:translateX(-200%)}100%{transform:translateX(700%)}}
+@keyframes indet{0%{transform:translateX(-130%)}100%{transform:translateX(330%)}}
+.sp-status{font:500 12.5px/1.5 'Roboto','Noto Sans Arabic',sans-serif;color:rgb(var(--muted));
+  min-height:19px;transition:color .2s}
+.sp-status.err{color:rgb(var(--danger));direction:ltr;text-align:center;max-width:70ch;font-family:'Roboto Mono',monospace;font-size:11.5px}
+.sp-skel{display:grid;grid-template-columns:repeat(3,150px);gap:10px;margin-top:8px;opacity:0;
+  animation:letter .6s cubic-bezier(.2,.8,.2,1) 1s forwards}
+.sp-card{border:1px solid rgb(var(--line));border-radius:10px;background:rgb(var(--panel));padding:12px;display:grid;gap:8px}
+.sp-line{height:7px;border-radius:99px;background:linear-gradient(90deg,rgb(var(--panel2)) 25%,rgba(26,115,232,.16) 50%,rgb(var(--panel2)) 75%);background-size:200% 100%;animation:sh 1.4s linear infinite}
+@media (max-width:560px){.sp-skel{grid-template-columns:1fr;width:240px}.sp-glyph{width:80px;height:80px}}
+@media (prefers-reduced-motion:reduce){
+  #splash *{animation:none!important}
+  .sp-word span,.sp-skel{opacity:1;transform:none}
+}
+
+.gb-card{border-radius:8px;border:1px solid rgb(var(--line));background:rgb(var(--panel));box-shadow:none}
+.gb-card:hover{box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.gb-nav-item{border-radius:0 16px 16px 0}
+.gb-nav-item[data-active="1"]{background:rgb(var(--tint));color:rgb(var(--brand));font-weight:500}
+.gb-topbar{background:rgb(var(--panel));border-bottom:1px solid rgb(var(--line))}
+/* material radius */
+#root .rounded-2xl{border-radius:12px}
+#root .rounded-xl{border-radius:8px}
+#root .rounded-lg{border-radius:8px}
+</style>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          paper:'rgb(var(--paper) / <alpha-value>)', panel:'rgb(var(--panel) / <alpha-value>)',
+          panel2:'rgb(var(--panel2) / <alpha-value>)', line:'rgb(var(--line) / <alpha-value>)',
+          ink:'rgb(var(--ink) / <alpha-value>)', ink2:'rgb(var(--ink2) / <alpha-value>)',
+          muted:'rgb(var(--muted) / <alpha-value>)', faint:'rgb(var(--faint) / <alpha-value>)',
+          brand:'rgb(var(--brand) / <alpha-value>)', success:'rgb(var(--success) / <alpha-value>)',
+          tint:'rgb(var(--tint) / <alpha-value>)', danger:'rgb(var(--danger) / <alpha-value>)', warn:'rgb(var(--warn) / <alpha-value>)'
+        },
+        fontFamily: {
+          sans:['Roboto','Noto Sans Arabic','system-ui','sans-serif'],
+          mono:['Roboto Mono','ui-monospace','monospace'],
+          display:['Roboto','Noto Sans Arabic','sans-serif']
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body>
+<div id="boot" style="font:600 15px system-ui;padding:24px;color:#7A7367">gasBase — جارٍ التحميل…</div>
+<script>
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot');
+  if (b) b.textContent = 'ERR: ' + (e.message || '?') + ' | ' + String(e.filename || '').slice(-45) + ':' + e.lineno;
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var b = document.getElementById('boot');
+  if (b) b.textContent = 'REJ: ' + ((e.reason && e.reason.message) || e.reason);
+});
+setTimeout(function () {
+  var b = document.getElementById('boot');
+  if (!b) return;
+  if (typeof React === 'undefined') b.textContent = 'ERR: React لم يُحمّل من CDN';
+  else if (typeof htm === 'undefined') b.textContent = 'ERR: htm لم يُحمّل';
+  else if (document.getElementById('root') && !document.getElementById('root').childNodes.length)
+    b.textContent = 'ERR: React موجود لكن لم يُركّب أي عنصر';
+}, 4000);
+</script>
+<div id="splash">
+  <div class="sp-aurora"></div>
+  <div class="sp-grid"></div>
+  <div class="sp-inner">
+    <div class="sp-mark">
+      <span class="sp-ring"></span><span class="sp-ring d2"></span>
+      <svg class="sp-glyph" viewBox="0 0 120 120" role="img" aria-label="gasBase">
+        <defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1A73E8"/><stop offset="1" stop-color="#1557B0"/>
+        </linearGradient></defs>
+        <rect width="120" height="120" rx="30" fill="url(#spg)"/>
+        <path class="draw" d="M60 14 C72 33 84 45 84 60 a24 24 0 0 1 -48 0 C36 45 48 33 60 14 Z"
+              fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+        <path class="fade" d="M60 14 C72 33 84 45 84 60 a24 24 0 0 1 -48 0 C36 45 48 33 60 14 Z" fill="#fff"/>
+        <rect class="fade" x="31" y="94" width="58" height="11" rx="5.5" fill="#fff" fill-opacity="0.92"/>
+      </svg>
+    </div>
+    <div class="sp-word"><span>g</span><span>a</span><span>s</span><span class="b">B</span><span class="b">a</span><span class="b">s</span><span class="b">e</span></div>
+    <div class="sp-tag">خلفية كاملة على درايفك — بدون سيرفر ولا فاتورة</div>
+    <div class="sp-bar"><i></i><b></b></div>
+    <div id="boot" class="sp-status">جارٍ تجهيز مساحة العمل…</div>
+    <div class="sp-skel">
+      <div class="sp-card"><div class="sp-line shimmer" style="width:60%"></div><div class="sp-line shimmer" style="width:92%"></div><div class="sp-line shimmer" style="width:40%"></div></div>
+      <div class="sp-card"><div class="sp-line shimmer" style="width:48%"></div><div class="sp-line shimmer" style="width:78%"></div><div class="sp-line shimmer" style="width:66%"></div></div>
+      <div class="sp-card"><div class="sp-line shimmer" style="width:72%"></div><div class="sp-line shimmer" style="width:38%"></div><div class="sp-line shimmer" style="width:86%"></div></div>
+    </div>
+  </div>
+  <div class="sp-foot">مجاني · مفتوح المصدر · MIT · بياناتك على درايفك</div>
+</div>
+<div id="root"></div>
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  var boot = document.getElementById('boot');
+  var root = document.getElementById('root');
+  if (!splash || !boot) return;
+  var msgs = ['جارٍ تجهيز مساحة العمل…', 'التحقق من الجلسة…', 'تحميل المشاريع…', 'تجهيز الجداول…'];
+  var i = 0, frozen = false;
+  var timer = setInterval(function () {
+    if (frozen) return;
+    i = (i + 1) % msgs.length;
+    boot.textContent = msgs[i];
+  }, 1600);
+  new MutationObserver(function () {
+    if (/^(ERR|REJ)/.test(boot.textContent || '')) { frozen = true; boot.classList.add('err'); }
+  }).observe(boot, { childList: true, characterData: true, subtree: true });
+  function hide() {
+    clearInterval(timer);
+    splash.classList.add('sp-out');
+    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 480);
+  }
+  if (root) {
+    new MutationObserver(function () { if (root.children.length) setTimeout(hide, 140); })
+      .observe(root, { childList: true });
+  }
+  setTimeout(hide, 15000);
+})();
+</script>
+<noscript>يتطلب gasBase تشغيل JavaScript.</noscript>
+<?!= include('App') ?>
+<script>
+window.__mbErr = function (msg) {
+  var d = document.getElementById('mb-err');
+  if (!d) { d = document.createElement('div'); d.id = 'mb-err'; document.body.appendChild(d); }
+  d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;background:#fff;' +
+    'border:1px solid #e4453a;border-radius:12px;padding:12px 14px;font:12.5px/1.5 ui-monospace,monospace;' +
+    'white-space:pre-wrap;max-height:40vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.18);direction:ltr;text-align:left';
+  d.textContent = 'UI error — please report: ' + msg;
+};
+window.addEventListener('error', function (e) {
+  window.__mbErr((e.error && (e.error.stack || e.error.message)) || e.message || 'unknown');
+});
+window.addEventListener('unhandledrejection', function (e) {
+  window.__mbErr(String((e.reason && (e.reason.stack || e.reason.message)) || e.reason || 'unknown'));
+});
+</script>
+</body>
+</html>
