@@ -384,6 +384,8 @@ var HANDLERS = {
     return authSignup_(requireProject_(pid), p.email, p.password, p.meta);
   },
   userDelete: function (p, ctx, pid) { need_(ctx, ['dev']); return authDeleteUser_(requireProject_(pid), p.id); },
+  userResetCode: function (p, ctx, pid) { need_(ctx, ['dev']); return authResetCode_(requireProject_(pid), p.email); },
+  userReset: function (p, ctx, pid) { return authReset_(requireProject_(pid), p.email, p.code, p.password); },
   userPassword: function (p, ctx, pid) { need_(ctx, ['dev']); return authSetPassword_(requireProject_(pid), p.id, p.password); },
 
   /* files */

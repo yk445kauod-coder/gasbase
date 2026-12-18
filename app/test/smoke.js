@@ -94,7 +94,7 @@ const sandbox = {
     newBlob: blob,
     base64Encode: s => Buffer.from(String(s)).toString('base64'),
     base64Decode: s => Buffer.from(String(s), 'base64').toString(),
-    computeHmacSha256Signature: () => ({ getBytes: () => [1, 2, 3] }),
+    computeHmacSha256Signature: () => [1, 2, 3, 4],
     computeDigest: () => [1, 2, 3, 4],
     base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'),
     DigestAlgorithm: { SHA_256: 'SHA_256' },
@@ -183,6 +183,12 @@ run('analytics summary', () => sandbox.analyticsSummary_(pid0()).total);
 run('log push', () => sandbox.logPush_(pid0(), 'error', 'boom', { a: 1 }).kept);
 run('log list', () => sandbox.logsList_(pid0()).length);
 run('log clear', () => sandbox.logsClear_(pid0()).cleared);
+run('signup for reset', () => !!sandbox.authSignup_(pid0(), 'a@b.c', 'pass12345'));
+let rcode = '';
+run('reset code', () => { rcode = sandbox.authResetCode_(pid0(), 'a@b.c').code; return rcode.length; });
+run('reset applies', () => sandbox.authReset_(pid0(), 'a@b.c', rcode, 'newpass123').ok);
+run('reset logs in', () => !!sandbox.authLogin_(pid0(), 'a@b.c', 'newpass123'));
+run('bad code rejected', () => { try { sandbox.authReset_(pid0(), 'a@b.c', '999999', 'x1234567'); return false; } catch (e) { return true; } });
 run('readJson_ twice', () => {
   const r = sandbox.root_();
   return [sandbox.readJson_(r, 'projects.json', { projects: [] }).projects.length,
