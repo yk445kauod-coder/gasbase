@@ -86,7 +86,9 @@ var DRV = (function () {
       },
       createFile: function (a, b, c) {
         var isBlob = a && typeof a === 'object' && typeof a.getBytes === 'function';
-        var blob = isBlob ? a : Utilities.newBlob(String(a === undefined ? '' : a), c || 'text/plain', b || 'file');
+        /* createFile(name, content, mimeType) — newBlob takes (data, type, name) */
+        var blob = isBlob ? a
+          : Utilities.newBlob(String(b === undefined ? '' : b), c || 'text/plain', String(a || 'file'));
         var made = upload({ name: blob.getName() || 'file', parents: [m.id] }, blob.getBytes(),
           blob.getContentType() || 'application/octet-stream');
         return fileObj(made);

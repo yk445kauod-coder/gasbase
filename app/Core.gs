@@ -131,6 +131,14 @@ function readJson_(folder, name, def) {
   var f = jsonFile_(folder, name, def);
   var txt = f.getBlob().getDataAsString();
   if (!txt) return def === undefined ? {} : def;
+  /* builds before v139 wrote the file name as the body and the body as the
+     file name; those files are re-initialised instead of blocking the console */
+  if (txt === name) {
+    var fresh = def === undefined ? {} : def;
+    try { f.setName(name); f.setContent(JSON.stringify(fresh)); } catch (e) { /* read-only */ }
+    cachePut_(key, fresh);
+    return fresh;
+  }
   var val;
   try { val = JSON.parse(txt); }
   catch (err) { throw new Error('Corrupted data file ' + name + ': ' + err.message); }
@@ -140,6 +148,7 @@ function readJson_(folder, name, def) {
 
 function writeJson_(folder, name, obj) {
   var f = jsonFile_(folder, name, obj);
+  try { if (f.getName() !== name) f.setName(name); } catch (e) { /* rename best effort */ }
   f.setContent(JSON.stringify(obj));
   cachePut_('j:' + folder.getId() + ':' + name, obj);
   return obj;
