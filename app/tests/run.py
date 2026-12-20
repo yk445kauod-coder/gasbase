@@ -75,6 +75,41 @@ def test_no_direct_localstorage():
     return 'store shim only'
 
 
+def test_no_duplicate_functions():
+    # Apps Script loads every file into one scope: a repeated top-level name
+    # silently wins, which is how devUsage_ ended up defined twice.
+    seen = {}
+    for f in gs_files():
+        for m in re.finditer(r'^function\s+(\w+)\s*\(', open(os.path.join(D, f)).read(), re.M):
+            seen.setdefault(m.group(1), []).append(f)
+    dups = {k: v for k, v in seen.items() if len(v) > 1}
+    assert not dups, 'duplicate top-level functions: ' + ', '.join('%s (%s)' % (k, '+'.join(v)) for k, v in dups.items())
+    return '%d unique' % len(seen)
+
+
+def test_components_defined():
+    # A page rendering <${Page}> with no Page function crashes the whole route.
+    js = app_js()
+    used = set(re.findall(r'<\$\{(\w+)\s*[\s/>}]', js))
+    decl = r'(?:function|class)\s+(\w+)|(?:const|let|var)\s+(\w+)\s*='
+    def names(src):
+        return set(a or b for a, b in re.findall(decl, src))
+    defined = names(js)
+    ui = os.path.join(D, 'Ui.html')
+    if os.path.exists(ui):
+        defined |= names(open(ui).read())
+    missing = sorted(n for n in used if n not in defined and n not in ('true', 'false', 'null'))
+    assert not missing, 'components used but never defined: ' + ', '.join(missing)
+    return '%d components' % len(used)
+
+
+def test_site_fn_fence():
+    s = open(os.path.join(D, 'Hosting.gs')).read()
+    assert "'use strict'" in s, 'user function bodies must run in strict mode, otherwise this reaches the global object'
+    assert 'FN_DENY' in s, 'the shadowed-name list is missing'
+    return 'strict + shadowed'
+
+
 def test_pages_have_boundary():
     js = app_js()
     assert 'class Boundary' in js, 'ErrorBoundary missing'
@@ -83,6 +118,8 @@ def test_pages_have_boundary():
 
 
 def test_mcp_contract():
+    if not os.path.isdir(MCP):
+        return 'skipped (gasbase-mcp not cloned next to this repo)'
     mock = subprocess.Popen(['node', os.path.join(MCP, 'test', 'mock-server.js')],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -118,6 +155,9 @@ check('no html shadowing', test_no_html_shadow)
 check('no raw </script>', test_no_raw_script_close)
 check('localStorage guarded', test_no_direct_localstorage)
 check('error boundary', test_pages_have_boundary)
+check('no duplicate functions', test_no_duplicate_functions)
+check('components defined', test_components_defined)
+check('site fn fence', test_site_fn_fence)
 check('mcp contract', test_mcp_contract)
 check('harness build', test_harness_builds)
 
