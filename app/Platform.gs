@@ -306,10 +306,13 @@ function devDeleteAccount_(dev, input) {
   return { ok: true, deletedProjects: owned.length };
 }
 
-function healthProbe_(pid) {
-  /* without a project this is a cheap liveness probe; with one it runs the
-     full write/read/publish round trip */
-  if (!pid) return { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_() };
+function healthProbe_(pid, p) {
+  /* Cheap by default: no Drive, no UrlFetch, so probing costs the owner
+     nothing. The deep path creates and deletes a real project plus a table,
+     a row, a query and a site file — a dozen Drive calls. Callers that want
+     that proof must ask for it with `deep: true`. */
+  var base = { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_() };
+  if (!pid || !(p && p.deep)) return base;
   var props = props_();
   var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
   var n = Number(props.getProperty(bucket) || 0);
