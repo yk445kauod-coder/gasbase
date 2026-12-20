@@ -115,6 +115,81 @@ const NOT_PROJECT_SCOPED = [
   'devLogin', 'devSignup', 'devGoogle', 'devMe', 'projects', 'projectCreate', 'health'
 ];
 
+/* Console transport: call() adds the project, a timeout and the reload when a
+   saved project no longer exists; run() is the fire-and-toast wrapper. */
+function useApi(projectId, token) {
+  const [pending, setPending] = useState(0);
+  const [toasts, setToasts] = useState([]);
+
+const toast = useCallback((msg, kind) => {
+  const id = Math.random().toString(36).slice(2);
+  setToasts(t => t.concat([{ id, msg, kind: kind || 'ok' }]));
+  setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4000);
+}, []);
+
+
+const call = useCallback((action, payload, opts) => {
+  setPending(p => p + 1);
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = (fn, arg) => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      setPending(p => Math.max(0, p - 1));
+      fn(arg);
+    };
+    const ms = (opts && opts.timeout) || 45000;
+    const timer = setTimeout(() => finish(reject, new Error('Request timed out (' + Math.round(ms / 1000) + 's) — try again')), ms);
+    const p = Object.assign({}, payload || {});
+    if (projectId && !p.project) p.project = projectId;
+    if (!projectId && NOT_PROJECT_SCOPED.indexOf(action) < 0) {
+      return finish(reject, new Error('Pick a project first'));
+    }
+    const onRes = r => {
+      if (!r) return finish(reject, new Error('Empty response from the server'));
+      if (r.ok) return finish(resolve, r.data);
+      const msg = r.error || 'Unknown error';
+      /* the saved project can outlive its data (deleted, or a stray root) */
+      if (/Project not found/i.test(msg)) {
+        try { store.del('mb_project'); } catch (e) {}
+        setTimeout(() => location.reload(), 600);
+      }
+      finish(reject, new Error(msg));
+    };
+    try {
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onRes)
+          .withFailureHandler(e => finish(reject, e))
+          .api(action, p, token);
+      } else {
+        fetch('/api', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: action, payload: p, token: token })
+        })
+          .then(r => r.json())
+          .then(onRes)
+          .catch(e => finish(reject, new Error('Could not reach the server: ' + (e.message || e))));
+      }
+    } catch (e) { finish(reject, e); }
+  });
+}, [token, projectId]);
+
+const run = useCallback(async (action, payload, okMsg) => {
+  try {
+    const d = await call(action, payload);
+    if (okMsg) toast(okMsg);
+    return d;
+  } catch (e) {
+    toast(e.message || 'Connection error', 'err');
+    throw e;
+  }
+}, [call, toast]);
+
+  return { call, run, toast, toasts, pending };
+}
+
 function App() {
   const [token, setToken] = useState(() => store.get('mb_token') || '');
   const [role, setRole] = useState(() => store.get('mb_role') || 'dev');
@@ -141,82 +216,16 @@ function App() {
   const [drawer, setDrawer] = useState(null);
   const [modal, setModal] = useState(null);
   const [pal, setPal] = useState(false);
-  const [toasts, setToasts] = useState([]);
   const [theme, setTheme] = useState(() => store.get('mb_theme') || 'light');
   const [live, setLive] = useState(false);
-  const [pending, setPending] = useState(0);
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [files, setFiles] = useState({ files: [], folders: [] });
   const [folder, setFolder] = useState('');
   const [sel, setSel] = useState(null);
 
-  const toast = useCallback((msg, kind) => {
-    const id = Math.random().toString(36).slice(2);
-    setToasts(t => t.concat([{ id, msg, kind: kind || 'ok' }]));
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4000);
-  }, []);
-
   const projectId = project ? project.id : null;
-
-  const call = useCallback((action, payload, opts) => {
-    setPending(p => p + 1);
-    return new Promise((resolve, reject) => {
-      let done = false;
-      const finish = (fn, arg) => {
-        if (done) return;
-        done = true; clearTimeout(timer);
-        setPending(p => Math.max(0, p - 1));
-        fn(arg);
-      };
-      const ms = (opts && opts.timeout) || 45000;
-      const timer = setTimeout(() => finish(reject, new Error('Request timed out (' + Math.round(ms / 1000) + 's) — try again')), ms);
-      const p = Object.assign({}, payload || {});
-      if (projectId && !p.project) p.project = projectId;
-      if (!projectId && NOT_PROJECT_SCOPED.indexOf(action) < 0) {
-        return finish(reject, new Error('Pick a project first'));
-      }
-      const onRes = r => {
-        if (!r) return finish(reject, new Error('Empty response from the server'));
-        if (r.ok) return finish(resolve, r.data);
-        const msg = r.error || 'Unknown error';
-        /* the saved project can outlive its data (deleted, or a stray root) */
-        if (/Project not found/i.test(msg)) {
-          try { store.del('mb_project'); } catch (e) {}
-          setTimeout(() => location.reload(), 600);
-        }
-        finish(reject, new Error(msg));
-      };
-      try {
-        if (window.google && google.script && google.script.run) {
-          google.script.run
-            .withSuccessHandler(onRes)
-            .withFailureHandler(e => finish(reject, e))
-            .api(action, p, token);
-        } else {
-          fetch('/api', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: action, payload: p, token: token })
-          })
-            .then(r => r.json())
-            .then(onRes)
-            .catch(e => finish(reject, new Error('Could not reach the server: ' + (e.message || e))));
-        }
-      } catch (e) { finish(reject, e); }
-    });
-  }, [token, projectId]);
-
-  const run = useCallback(async (action, payload, okMsg) => {
-    try {
-      const d = await call(action, payload);
-      if (okMsg) toast(okMsg);
-      return d;
-    } catch (e) {
-      toast(e.message || 'Connection error', 'err');
-      throw e;
-    }
-  }, [call, toast]);
+  const { call, run, toast, toasts, pending } = useApi(projectId, token);
 
   const loadMe = useCallback(async () => {
     try { setMe(await call('devMe')); } catch (e) { /* profile is optional chrome */ }
