@@ -312,51 +312,41 @@ function App() {
   const rowsRef = useRef(loadRows);
   rowsRef.current = loadRows;
 
-  // live updates: long-poll the project change feed for the open table
+  /* Live updates: one long poll, off by default, paused while the tab is
+     hidden, and backing off to two minutes when nothing changes. Every poll
+     costs the owner a Drive round trip, so an idle console must not hold one
+     open at full rate. */
   const rtCursor = useRef(0);
   const rtTable = useRef(null);
   useEffect(() => {
-    if (!table) return;
+    if (!live || !table) return;
     if (rtTable.current !== table) { rtTable.current = table; rtCursor.current = 0; }
-    let alive = true, misses = 0;
+    let alive = true, misses = 0, wait = 15;
+    const sleep = ms => new Promise(s => setTimeout(s, ms));
     (async () => {
       while (alive) {
+        if (document.hidden) { await sleep(2000); continue; }
         try {
-          const r = await call('rtPoll', { tables: table, wait: 15, cursor: rtCursor.current });
+          const r = await call('rtPoll', { tables: table, wait, cursor: rtCursor.current });
           misses = 0;
           if (r && typeof r.cursor === 'number') rtCursor.current = r.cursor;
-          if (r && r.events && r.events.length && alive) rowsRef.current();
+          const got = !!(r && r.events && r.events.length);
+          if (got) { wait = 15; if (alive) rowsRef.current(); }
+          else wait = Math.min(wait * 2, 120);
         } catch (e) {
           if (++misses > 3) return;
-          await new Promise(s => setTimeout(s, 4000));
+          await sleep(4000);
         }
       }
     })();
     return () => { alive = false; };
-  }, [table, call]);
+  }, [live, table, call]);
 
   useEffect(() => { if (phase === 'app' && table) rowsRef.current(); }, [table, page, pageSize, sort, phase]);
   useEffect(() => {
     const t = setTimeout(() => { if (phase === 'app' && table) rowsRef.current(); }, 320);
     return () => clearTimeout(t);
   }, [q]);
-
-  useEffect(() => {
-    if (!live || !table) return;
-    let since = 0, stopped = false;
-    call('changes', { since: 0 }).then(r => { since = r.seq; }).catch(() => {});
-    const id = setInterval(async () => {
-      if (stopped) return;
-      try {
-        const r = await call('changes', { since });
-        if (r.seq > since) {
-          since = r.seq;
-          if ((r.events || []).some(e => e.table === table)) rowsRef.current();
-        }
-      } catch (e) {}
-    }, 2500);
-    return () => { stopped = true; clearInterval(id); };
-  }, [live, table]);
 
   const openAddRow = useCallback(() => {
     if (!table) return toast('Pick a table first', 'err');

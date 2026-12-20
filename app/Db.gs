@@ -302,6 +302,7 @@ function eventsAppend_(pid, table, op, ids) {
   box.log.push({ seq: box.seq, ts: now_(), table: table, op: op, ids: ids });
   if (box.log.length > EVENT_LOG_SIZE) box.log = box.log.slice(-EVENT_LOG_SIZE);
   writeJson_(projectFolder_(pid), 'events.json', box);
+  rtPublish_(pid, box.seq);
   return box.seq;
 }
 
