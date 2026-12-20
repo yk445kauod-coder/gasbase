@@ -900,73 +900,33 @@ function siteEnvValue_(pid, site, key) {
  * Runs one function synchronously. The code receives (req, env, mb) and may
  * return a string, or {status, body, headers, type}.
  */
-function siteFnInvoke_(pid, input) {
-  var cfg = siteCfg_(pid, input.site);
-  var name = String(input.name || 'fetch');
-  var rec = cfg.site.functions[name];
-  if (!rec) throw new Error('Function not found: ' + name);
-
-  var req = input.req || {};
-  var logs = [];
-  var started = Date.now();
-  var method = String(req.method || 'GET').toUpperCase();
-  var allow = (rec.methods && rec.methods.length) ? rec.methods : ['GET', 'POST'];
-  var cors = rec.cors === false ? {} : {
+/* Shared CORS headers for site functions. */
+function fnCors_(rec) {
+  return rec.cors === false ? {} : {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'content-type, authorization, x-mb-key',
     'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS'
   };
-  if (method === 'OPTIONS') {
-    return { status: 204, type: 'text/plain; charset=utf-8', body: '', headers: cors, ms: 0, function: name };
-  }
-  var ip = String((req.headers && (req.headers['x-mb-ip'] || req.headers['cf-connecting-ip'])) || '');
-  /* site-wide ceiling across every route of this site */
-  if (!input.test && Number(cfg.site.rateAll) > 0) {
-    var cacheSite = CacheService.getScriptCache();
-    var slotSite = 'rls:' + pid + ':' + cfg.site.name + ':' + Math.floor(Date.now() / 60000);
-    var usedSite = Number(cacheSite.get(slotSite) || 0) + 1;
-    cacheSite.put(slotSite, String(usedSite), 120);
-    if (usedSite > Number(cfg.site.rateAll)) {
-      return {
-        status: 429, type: 'application/json; charset=utf-8', ms: 0, function: name,
-        headers: Object.assign({}, cors, { 'retry-after': '60' }),
-        body: JSON.stringify({ error: 'Rate limit exceeded for this site', limit: Number(cfg.site.rateAll), function: name })
-      };
-    }
-  }
-  if (!input.test && ip && Number(rec.rateIp) > 0) {
-    var cacheIp = CacheService.getScriptCache();
-    var slotIp = 'rlip:' + pid + ':' + name + ':' + ip + ':' + Math.floor(Date.now() / 60000);
-    var usedIp = Number(cacheIp.get(slotIp) || 0) + 1;
-    cacheIp.put(slotIp, String(usedIp), 120);
-    if (usedIp > Number(rec.rateIp)) {
-      return {
-        status: 429, type: 'application/json; charset=utf-8', ms: 0, function: name,
-        headers: Object.assign({}, cors, { 'retry-after': '60' }),
-        body: JSON.stringify({ error: 'Rate limit exceeded for this IP', limit: Number(rec.rateIp), function: name })
-      };
-    }
-  }
-  if (!input.test && Number(rec.rate) > 0) {
-    var cache = CacheService.getScriptCache();
-    var slot = 'rl:' + pid + ':' + name + ':' + Math.floor(Date.now() / 60000);
-    var used = Number(cache.get(slot) || 0) + 1;
-    cache.put(slot, String(used), 120);
-    if (used > Number(rec.rate)) {
-      return {
-        status: 429, type: 'application/json; charset=utf-8', ms: 0, function: name,
-        headers: Object.assign({}, cors, { 'retry-after': '60' }),
-        body: JSON.stringify({ error: 'Rate limit exceeded', limit: Number(rec.rate), function: name })
-      };
-    }
-  }
-  if (allow.indexOf(method) < 0) {
-    return {
-      status: 405, type: 'application/json; charset=utf-8', headers: cors, ms: 0, function: name,
-      body: JSON.stringify({ error: 'Method not allowed', allow: allow, function: name })
-    };
-  }
-  var mb = {
+}
+
+/* The site-wide, per-IP and per-function limits were the same block three
+   times with a different cache slot and number. Returns a 429 or null. */
+function fnRateHit_(slot, limit, message, cors, name) {
+  if (!(limit > 0)) return null;
+  var cache = CacheService.getScriptCache();
+  var used = Number(cache.get(slot) || 0) + 1;
+  cache.put(slot, String(used), 120);
+  if (used <= limit) return null;
+  return {
+    status: 429, type: 'application/json; charset=utf-8', ms: 0, function: name,
+    headers: Object.assign({}, cors, { 'retry-after': '60' }),
+    body: JSON.stringify({ error: message, limit: limit, function: name })
+  };
+}
+
+/* The mb object handed to user code. */
+function fnApi_(pid, cfg, logs) {
+  return {
     json: function (obj, status) {
       return { status: status || 200, type: 'application/json; charset=utf-8', body: JSON.stringify(obj) };
     },
@@ -1000,10 +960,11 @@ function siteFnInvoke_(pid, input) {
     site: cfg.site.name,
     now: now_()
   };
+}
 
-  var out;
-  /* agents usually write `function fetch(req, env, mb) {…}`; run it when the
-     body only declares it, and keep the expression style working too */
+/* Agents usually write `function fetch(req, env, mb) {…}`; run it when the body
+   only declares it, and keep the expression style working too. */
+function fnInvokeSuffix_(name) {
   var cands = [name, name.replace(/[^A-Za-z0-9_$]/g, '_'), 'fetch', 'handler', 'main', 'run'];
   var seen = {};
   var invoke = '';
@@ -1012,6 +973,48 @@ function siteFnInvoke_(pid, input) {
     seen[c] = 1;
     invoke += '\n;if (typeof ' + c + " === 'function') return " + c + '(req, env, mb);';
   });
+  return invoke;
+}
+
+function siteFnInvoke_(pid, input) {
+  var cfg = siteCfg_(pid, input.site);
+  var name = String(input.name || 'fetch');
+  var rec = cfg.site.functions[name];
+  if (!rec) throw new Error('Function not found: ' + name);
+
+  var req = input.req || {};
+  var logs = [];
+  var started = Date.now();
+  var method = String(req.method || 'GET').toUpperCase();
+  var allow = (rec.methods && rec.methods.length) ? rec.methods : ['GET', 'POST'];
+  var cors = fnCors_(rec);
+  if (method === 'OPTIONS') {
+    return { status: 204, type: 'text/plain; charset=utf-8', body: '', headers: cors, ms: 0, function: name };
+  }
+
+  var ip = String((req.headers && (req.headers['x-mb-ip'] || req.headers['cf-connecting-ip'])) || '');
+  if (!input.test) {
+    var minute = Math.floor(Date.now() / 60000);
+    var hit = fnRateHit_('rls:' + pid + ':' + cfg.site.name + ':' + minute,
+                        Number(cfg.site.rateAll), 'Rate limit exceeded for this site', cors, name)
+           || fnRateHit_('rlip:' + pid + ':' + name + ':' + ip + ':' + minute,
+                        ip ? Number(rec.rateIp) : 0, 'Rate limit exceeded for this IP', cors, name)
+           || fnRateHit_('rl:' + pid + ':' + name + ':' + minute,
+                        Number(rec.rate), 'Rate limit exceeded', cors, name);
+    if (hit) return hit;
+  }
+
+  if (allow.indexOf(method) < 0) {
+    return {
+      status: 405, type: 'application/json; charset=utf-8', headers: cors, ms: 0, function: name,
+      body: JSON.stringify({ error: 'Method not allowed', allow: allow, function: name })
+    };
+  }
+
+  var mb = fnApi_(pid, cfg, logs);
+  var invoke = fnInvokeSuffix_(name);
+
+  var out;
   try {
     var fn = new Function('req', 'env', 'mb', rec.code + invoke);
     var fenv = env_(pid, cfg.site);
