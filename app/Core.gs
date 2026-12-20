@@ -9,7 +9,7 @@ var ROOT = 'gasBase';
 /* Drive lookups cost 1-3 s each. Folder/file ids and small JSON bodies are
    cached so repeated calls in a session skip the round trip. */
 
-var CACHE_TTL = 60;      /* data files */
+var CACHE_TTL = 300;     /* data files: every write refreshes the entry, so a longer TTL only spares Drive reads */
 var CACHE_TTL_ID = 900;  /* folder / file ids */
 
 function cache_() { try { return CacheService.getScriptCache(); } catch (e) { return null; } }

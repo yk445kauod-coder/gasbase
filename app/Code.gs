@@ -188,7 +188,7 @@ function requireProject_(pid) {
 
 var HANDLERS = {
   /* public health probe: exercises the whole data path, touches no user data */
-  health: function (p, ctx, pid) { return healthProbe_(pid); },
+  health: function (p, ctx, pid) { return healthProbe_(pid, p); },
   /* instance info (public, no secrets) */
   instance: function () {
     return {
