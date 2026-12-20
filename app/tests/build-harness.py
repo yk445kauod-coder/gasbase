@@ -88,10 +88,12 @@ class HBoundary extends React.Component {
 const emptyCtx = Object.assign({}, ctx, {
   project: null, projects: [], tables: [], table: null, rows: [], columns: [],
   total: 0, stats: null, users: [], files: { files: [], folders: [] }, drawer: null,
-  call: () => Promise.resolve({}), run: () => Promise.resolve({})
+  call: () => Promise.resolve({}), run: () => Promise.resolve({}),
+  modal: { kind: 'newTable' }, pal: true, drawer: { id: 'r1', title: 'hello' },
+  columns: [{ name: 'title', type: 'text' }]
 });
 
-const pages = { TablesPage, SqlPage, QueryPage, StoragePage, BucketsPanel, UsersPage, ApiPage, SettingsPage, SitesPage, AgentsPage, PlatformPage, Tour, MobileNav };
+const pages = { TablesPage, SqlPage, QueryPage, StoragePage, BucketsPanel, UsersPage, ApiPage, SettingsPage, SitesPage, AgentsPage, Tour, MobileNav, ModalHost, Palette, RowDrawer };
 const mount = document.createElement('div');
 document.body.appendChild(mount);
 const root = ReactDOM.createRoot(mount);
@@ -132,5 +134,4 @@ function attempt(name, c) {
 
 out = os.path.join(D, 'tests', 'harness.html')
 open(out, 'w').write(harness)
-open('/workspace/tools/gasbase-logo/harness.html', 'w').write(harness)
 print('harness built:', len(harness), 'chars')

@@ -1165,6 +1165,223 @@ function MobileDrawer({ ctx, open, onClose }) {
   </div>`;
 }
 
+/* The console renders <${ModalHost}>, <${Palette}> and <${RowDrawer}> from Shell;
+   without them every modal, the palette and the row drawer crashed the route. */
+
+function Modal({ title, sub, onClose, children }) {
+  return html`<div className='fixed inset-0 z-[80] grid place-items-center p-4 bg-black/40'
+      onClick=${e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className='w-full max-w-[520px] bg-panel border border-line rounded-2xl shadow-xl anim-pop'>
+      <div className='flex items-start justify-between gap-4 px-5 py-4 border-b border-line'>
+        <div>
+          <div className='font-display font-extrabold text-[15px]'>${title}</div>
+          ${sub ? html`<div className='text-[12px] text-muted mt-0.5'>${sub}</div>` : null}
+        </div>
+        <button type='button' onClick=${onClose} aria-label='Close' className='text-muted hover:text-ink'>
+          <${Icon} n='x'/>
+        </button>
+      </div>
+      <div className='p-5'>${children}</div>
+    </div>
+  </div>`;
+}
+
+function ModalHost({ ctx }) {
+  const m = ctx.modal || {};
+  const close = () => ctx.setModal(null);
+  if (m.kind === 'newProject') {
+    return html`<${Modal} title='New project' sub='A Drive folder that holds your tables and keys.' onClose=${close}>
+      <${NewProjectForm} ctx=${ctx}/>
+    <//>`;
+  }
+  if (m.kind === 'newTable') {
+    return html`<${Modal} title='New table' sub='Columns can be changed later from the table editor.' onClose=${close}>
+      <${NewTableForm} ctx=${ctx}/>
+    <//>`;
+  }
+  if (m.kind === 'addRow') {
+    return html`<${Modal} title='Add a row' sub=${ctx.table ? 'Table: ' + ctx.table : ''} onClose=${close}>
+      <${AddRowForm} ctx=${ctx}/>
+    <//>`;
+  }
+  return null;
+}
+
+function NewProjectForm({ ctx }) {
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const create = async () => {
+    if (!name.trim()) return ctx.toast('Enter a project name', 'err');
+    setBusy(true);
+    try { await ctx.createProject(name.trim()); }
+    catch (e) { ctx.toast(e.message || 'Could not create the project', 'err'); }
+    finally { setBusy(false); }
+  };
+  return html`<div>
+    <${Field} label='Project name'>
+      <input dir='auto' className=${inputCls} value=${name} placeholder='متجر, مدونة, لوحة تحكم…'
+        onInput=${e => setName(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter') create(); }}/>
+    <//>
+    <div className='flex justify-end gap-2 mt-5'>
+      <${Btn} onClick=${() => ctx.setModal(null)}>Cancel<//>
+      <${Btn} v='primary' busy=${busy} onClick=${create}>Create<//>
+    </div>
+  </div>`;
+}
+
+function NewTableForm({ ctx }) {
+  const [name, setName] = useState('');
+  const [cols, setCols] = useState([{ name: 'title', type: 'text' }]);
+  const [busy, setBusy] = useState(false);
+  const patch = (i, key, v) => setCols(c => c.map((x, j) => j === i ? Object.assign({}, x, { [key]: v }) : x));
+  const create = async () => {
+    const clean = cols.filter(c => c.name.trim());
+    if (!name.trim()) return ctx.toast('Enter a table name', 'err');
+    if (!clean.length) return ctx.toast('Add at least one column', 'err');
+    setBusy(true);
+    try { await ctx.createTable(name.trim(), clean); }
+    catch (e) { ctx.toast(e.message || 'Could not create the table', 'err'); }
+    finally { setBusy(false); }
+  };
+  return html`<div>
+    <${Field} label='Table name'>
+      <input dir='ltr' className=${inputCls} value=${name} placeholder='posts'
+        onInput=${e => setName(e.target.value)}/>
+    <//>
+    <div className='mt-4 flex items-center justify-between'>
+      <div className='text-[12px] font-semibold text-muted'>Columns</div>
+      <${Btn} s='sm' icon='plus' onClick=${() => setCols(c => c.concat([{ name: '', type: 'text' }]))}>Add<//>
+    </div>
+    <div className='mt-2 space-y-2'>
+      ${cols.map((c, i) => html`<div key=${i} className='flex items-center gap-2'>
+        <input dir='ltr' className=${inputCls} value=${c.name} placeholder='column_name'
+          onInput=${e => patch(i, 'name', e.target.value)}/>
+        <select className=${inputCls + ' w-[120px] shrink-0'} value=${c.type}
+          onChange=${e => patch(i, 'type', e.target.value)}>
+          ${['text', 'number', 'bool', 'date', 'json'].map(t => html`<option key=${t} value=${t}>${t}</option>`)}
+        </select>
+        <button type='button' aria-label='Remove column' onClick=${() => setCols(c => c.filter((_, j) => j !== i))}
+          className='text-muted hover:text-danger shrink-0'><${Icon} n='trash'/></button>
+      </div>`)}
+    </div>
+    <div className='flex justify-end gap-2 mt-5'>
+      <${Btn} onClick=${() => ctx.setModal(null)}>Cancel<//>
+      <${Btn} v='primary' busy=${busy} onClick=${create}>Create table<//>
+    </div>
+  </div>`;
+}
+
+const COERCE = {
+  number: v => { const n = Number(v); return isFinite(n) ? n : v; },
+  bool: v => v === true || v === 'true' || v === 'on',
+  json: v => { try { return JSON.parse(v); } catch (e) { return v; } }
+};
+
+function AddRowForm({ ctx }) {
+  const cols = (ctx.columns || []).filter(c => c.name !== 'id');
+  const [doc, setDoc] = useState({});
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    const out = {};
+    cols.forEach(c => {
+      const raw = doc[c.name];
+      if (raw === undefined || String(raw).trim() === '') return;
+      out[c.name] = (COERCE[c.type] || (v => v))(raw);
+    });
+    setBusy(true);
+    try { await ctx.insertRow(out); }
+    catch (e) { ctx.toast(e.message || 'Could not add the row', 'err'); }
+    finally { setBusy(false); }
+  };
+  if (!cols.length) return html`<div className='text-[13px] text-muted'>This table has no columns yet.</div>`;
+  return html`<div>
+    <div className='space-y-3 max-h-[46vh] overflow-y-auto'>
+      ${cols.map(c => html`<${Field} key=${c.name} label=${c.name + '  ·  ' + c.type}>
+        ${c.type === 'json'
+          ? html`<textarea dir='ltr' rows='3' className=${inputCls} value=${doc[c.name] || ''}
+              placeholder='{"a": 1}' onInput=${e => setDoc(d => Object.assign({}, d, { [c.name]: e.target.value }))}></textarea>`
+          : html`<input dir='auto' type=${c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text'}
+              className=${inputCls} value=${doc[c.name] === undefined ? '' : doc[c.name]}
+              onInput=${e => setDoc(d => Object.assign({}, d, { [c.name]: e.target.value }))}/>`}
+      <//>`)}
+    </div>
+    <div className='flex justify-end gap-2 mt-5'>
+      <${Btn} onClick=${() => ctx.setModal(null)}>Cancel<//>
+      <${Btn} v='primary' busy=${busy} onClick=${save}>Add row<//>
+    </div>
+  </div>`;
+}
+
+function Palette({ ctx }) {
+  const [q, setQ] = useState('');
+  const [at, setAt] = useState(0);
+  const items = NAV.map(n => ({ label: n.label, hint: 'Page', icon: n.icon, run: () => ctx.setView(n.id) }))
+    .concat((ctx.projects || []).map(p => ({ label: p.name, hint: 'Project', icon: 'layers', run: () => ctx.switchProject(p.id) })))
+    .concat((ctx.tables || []).map(t => ({ label: t.name, hint: 'Table', icon: 'grid', run: () => { ctx.setView('tables'); ctx.setTable(t); } })));
+  const needle = q.trim().toLowerCase();
+  const hits = (needle ? items.filter(i => i.label.toLowerCase().indexOf(needle) >= 0) : items).slice(0, 8);
+  const go = i => { const it = hits[i]; if (!it) return; ctx.setPal(false); it.run(); };
+  return html`<div className='fixed inset-0 z-[85] bg-black/40 p-4 pt-[12vh]'
+      onClick=${e => { if (e.target === e.currentTarget) ctx.setPal(false); }}>
+    <div className='mx-auto w-full max-w-[560px] bg-panel border border-line rounded-2xl shadow-xl anim-pop overflow-hidden'>
+      <div className='flex items-center gap-2 px-4 border-b border-line'>
+        <${Icon} n='search' c='w-4 h-4 text-faint'/>
+        <input autoFocus dir='auto' className='flex-1 bg-transparent outline-none py-3 text-[13.5px]'
+          placeholder='Jump to a page, project or table…' value=${q}
+          onInput=${e => { setQ(e.target.value); setAt(0); }}
+          onKeyDown=${e => {
+            if (e.key === 'ArrowDown') { e.preventDefault(); setAt(a => Math.min(a + 1, hits.length - 1)); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setAt(a => Math.max(a - 1, 0)); }
+            else if (e.key === 'Enter') { e.preventDefault(); go(at); }
+            else if (e.key === 'Escape') { e.preventDefault(); ctx.setPal(false); }
+          }}/>
+        <span className='text-[11px] text-faint shrink-0'>Esc</span>
+      </div>
+      <div className='max-h-[52vh] overflow-y-auto py-1'>
+        ${hits.length ? hits.map((it, i) => html`<button key=${i} type='button'
+            onMouseEnter=${() => setAt(i)} onClick=${() => go(i)}
+            className=${'w-full flex items-center gap-2.5 px-4 py-2 text-start text-[13px] ' +
+              (i === at ? 'bg-brand/10 text-ink' : 'text-muted hover:bg-panel2')}>
+          <${Icon} n=${it.icon} c='w-4 h-4'/>
+          <span className='flex-1 truncate'>${it.label}</span>
+          <span className='text-[11px] text-faint'>${it.hint}</span>
+        </button>`)
+          : html`<div className='px-4 py-6 text-[13px] text-muted text-center'>No match</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function RowDrawer({ ctx }) {
+  const row = ctx.drawer || {};
+  const cols = (ctx.columns || []).filter(c => c.name !== 'id');
+  const keys = cols.length ? cols.map(c => c.name) : Object.keys(row).filter(k => k.charAt(0) !== '_' && k !== 'id');
+  const show = v => v === null || v === undefined ? '' : typeof v === 'object' ? J(v) : String(v);
+  return html`<div className='fixed inset-0 z-[75] bg-black/30'
+      onClick=${e => { if (e.target === e.currentTarget) ctx.setDrawer(null); }}>
+    <aside className='absolute top-0 bottom-0 left-0 w-full max-w-[440px] bg-panel border-r border-line shadow-xl overflow-y-auto anim-pop'>
+      <div className='flex items-center justify-between px-5 py-4 border-b border-line'>
+        <div>
+          <div className='font-display font-extrabold text-[14px]'>Row</div>
+          <div className='text-[11.5px] text-faint font-mono' dir='ltr'>${row.id || ''}</div>
+        </div>
+        <button type='button' onClick=${() => ctx.setDrawer(null)} aria-label='Close' className='text-muted hover:text-ink'>
+          <${Icon} n='x'/>
+        </button>
+      </div>
+      <div className='p-5 space-y-3'>
+        ${keys.map(k => html`<div key=${k}>
+          <div className='text-[11px] font-semibold text-muted mb-1' dir='ltr'>${k}</div>
+          <div dir='auto' className='text-[13px] break-words rounded-lg bg-panel2 px-3 py-2 min-h-[34px]'>${show(row[k])}</div>
+        </div>`)}
+      </div>
+      <div className='px-5 pb-5 flex justify-end'>
+        <${Btn} v='danger' icon='trash' onClick=${() => ctx.deleteRow(row.id)}>Delete row<//>
+      </div>
+    </aside>
+  </div>`;
+}
+
 function Shell({ ctx }) {
   const [tour, setTour] = useState(() => {
     return !store.get('mb_tour_v1');
