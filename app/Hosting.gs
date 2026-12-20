@@ -901,6 +901,18 @@ function siteEnvValue_(pid, site, key) {
  * return a string, or {status, body, headers, type}.
  */
 /* Shared CORS headers for site functions. */
+/* Shadowed inside user functions so the body cannot reach Drive, the script
+   properties that index every project, or the storage helpers. */
+var FN_DENY = [
+  'DriveApp', 'Drive', 'PropertiesService', 'CacheService', 'LockService',
+  'UrlFetchApp', 'ScriptApp', 'Session', 'MailApp', 'GmailApp', 'SpreadsheetApp',
+  'DocumentApp', 'CalendarApp', 'ContactsApp', 'FormApp', 'SlidesApp',
+  'Utilities', 'XmlService',
+  'readJson_', 'writeJson_', 'root_', 'dbFolder_', 'projectFolder_', 'projectsAll_',
+  'props_', 'secretGet_', 'requireProject_', 'schemaGet_', 'platform_',
+  'tableRows_', 'usersAll_', 'siteCfg_', 'hostingGet_'
+];
+
 function fnCors_(rec) {
   return rec.cors === false ? {} : {
     'access-control-allow-origin': '*',
@@ -1016,7 +1028,14 @@ function siteFnInvoke_(pid, input) {
 
   var out;
   try {
-    var fn = new Function('req', 'env', 'mb', rec.code + invoke);
+    /* Apps Script has no sandbox, so user code runs in strict mode (which
+       stops `this` from reaching the global object) with the dangerous
+       globals and internal helpers shadowed by parameters, leaving them
+       undefined inside the body. It is a fence, not a container: treat
+       anyone who can publish a function as someone you would hand the
+       Drive folder to. */
+    var args = ['req', 'env', 'mb'].concat(FN_DENY);
+    var fn = Function.apply(null, args.concat(["'use strict';" + rec.code + invoke]));
     var fenv = env_(pid, cfg.site);
     if (rec.env) {
       var scopeEnv = 'fn:' + name;
