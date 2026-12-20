@@ -188,28 +188,7 @@ function requireProject_(pid) {
 
 var HANDLERS = {
   /* public health probe: exercises the whole data path, touches no user data */
-  health: function (p, ctx, pid) {
-    /* without a project this is a cheap liveness probe; with one it runs the
-       full write/read/publish round trip */
-    if (!pid) return { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_() };
-    var props = props_();
-    var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
-    var n = Number(props.getProperty(bucket) || 0);
-    if (n >= 30) throw new Error('Too many health checks this hour');
-    props.setProperty(bucket, String(n + 1));
-    var t0 = Date.now(), steps = [];
-    var mark = function (l) { steps.push(l + ':' + (Date.now() - t0)); };
-    var proj = projectCreate_('health-' + Date.now()); mark('project');
-    try {
-      tableCreate_(proj.id, 'probe', [{ name: 'v', type: 'number' }], { read: 'public', write: 'service' }); mark('table');
-      rowsInsert_(proj.id, 'probe', [{ v: 1 }], 'health'); mark('insert');
-      var q = rowsQuery_(proj.id, 'probe', { limit: 1 }); mark('query');
-      var site = sitePut_(proj, 'default', 'index.html', '<h1>ok</h1>'); mark('publish');
-      return { rows: q.total, site: site.path, ms: Date.now() - t0, steps: steps };
-    } finally {
-      projectDelete_(proj.id);
-    }
-  },
+  health: function (p, ctx, pid) { return healthProbe_(pid); },
   /* instance info (public, no secrets) */
   instance: function () {
     return {
@@ -293,18 +272,7 @@ var HANDLERS = {
   logError: function (p, ctx, pid) { return logPush_(requireProject_(pid), p.level, p.message, p.meta); },
   logs: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return logsList_(requireProject_(pid)); },
   logsClear: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return logsClear_(requireProject_(pid)); },
-  diag: function (p, ctx, pid) {
-    need_(ctx, ROLES_DEV);
-    var root = root_();
-    var list = projectsAll_();
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      var ok = true;
-      try { projectFolder_(list[i].id); } catch (e) { ok = false; }
-      out.push({ id: list[i].id, name: list[i].name, folder: ok });
-    }
-    return { root: { id: root.getId(), name: root.getName() }, projects: out, pid: pid || null };
-  },
+  diag: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return diagInfo_(pid); },
 
   /* schema */
   tables: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return tablesAll_(requireProject_(pid)); },
@@ -315,36 +283,10 @@ var HANDLERS = {
   tableAlter: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return tableAlter_(requireProject_(pid), p.table, p); },
   tableCompact: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return tableCompact_(requireProject_(pid), p.table); },
   tableDrop: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return tableDrop_(requireProject_(pid), p.table); },
-  rlsEnable: function (p, ctx, pid) {
-    need_(ctx, ROLES_DEV);
-    var id = requireProject_(pid);
-    var schema = schemaGet_(id);
-    var changed = 0;
-    Object.keys(schema.tables).forEach(function (n) {
-      var t = schema.tables[n];
-      t.rls = true;
-      t.ownerField = t.ownerField || OWNER_FIELD;
-      if (t.write === 'auth' || !t.write) t.write = 'own';
-      if (!t.read) t.read = 'auth';
-      changed++;
-    });
-    schemaSave_(id, schema);
-    audit_('rls', 'project.enable', id, { tables: changed });
-    return { project: id, tables: changed, rls: true };
-  },
+  rlsEnable: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return rlsEnable_(pid); },
 
   /* rows */
-  rows: function (p, ctx, pid) {
-    requireProject_(pid);
-    if (!canRead_(pid, p.table, ctx)) {
-      var _m = tableMeta_(pid, p.table);
-      throw new Error('Forbidden: cannot read "' + p.table + '" (role=' + ctx.role + ' read=' + _m.read + ' rls=' + _m.rls + ')');
-    }
-    var q = merge_({}, p);
-    var scope = rlsScope_(pid, p.table, ctx, false);
-    if (scope) q.where = scopeWhere_(scope, p.where);
-    return rowsQuery_(pid, p.table, q);
-  },
+  rows: function (p, ctx, pid) { return rowsList_(pid, p, ctx); },
   rowInsert: function (p, ctx, pid) {
     requireProject_(pid);
     if (!canWrite_(pid, p.table, ctx)) throw new Error('Forbidden: cannot write "' + p.table + '"');
@@ -405,32 +347,8 @@ var HANDLERS = {
   siteDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDelete_(requireProject_(pid), p.site, p.path); },
 
   /* ---- hosting v2 ---- */
-  siteConfig: function (p, ctx, pid) {
-    need_(ctx, ROLES_DEV_SERVICE);
-    var cfg = siteCfg_(requireProject_(pid), p.site);
-    var s = cfg.site;
-    return {
-      site: s.name, mode: s.mode, entry: s.entry, fallback: s.fallback,
-      framework: s.framework, source: s.source,
-      env: siteEnvList_(requireProject_(pid), s.name),
-      bindings: s.bindings, functions: siteFns_(requireProject_(pid), s.name),
-      url: 'https://gasbase.pages.dev/s/' + requireProject_(pid) + '/'
-    };
-  },
-  siteSettings: function (p, ctx, pid) {
-    need_(ctx, ROLES_DEV_SERVICE);
-    var cfg = siteCfg_(requireProject_(pid), p.site);
-    if (p.mode) {
-      if (!SITE_MODES[p.mode]) throw new Error('Unsupported mode');
-      cfg.site.mode = p.mode;
-    }
-    if (p.entry) cfg.site.entry = sitePath_(p.entry);
-    if (p.fallback) cfg.site.fallback = sitePath_(p.fallback);
-    if (p.framework) cfg.site.framework = String(p.framework).slice(0, 24);
-    cfg.site.updated = now_();
-    hostingSave_(requireProject_(pid), cfg.hosting);
-    return { mode: cfg.site.mode, entry: cfg.site.entry, fallback: cfg.site.fallback, framework: cfg.site.framework };
-  },
+  siteConfig: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteConfigView_(pid, p); },
+  siteSettings: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteSettingsUpdate_(pid, p); },
   siteFiles: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFiles_(requireProject_(pid), p.site); },
   siteFilePut: function (p, ctx, pid) {
     need_(ctx, ROLES_DEV_SERVICE);

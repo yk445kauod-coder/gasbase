@@ -305,3 +305,39 @@ function devDeleteAccount_(dev, input) {
   platformSave_(p);
   return { ok: true, deletedProjects: owned.length };
 }
+
+function healthProbe_(pid) {
+  /* without a project this is a cheap liveness probe; with one it runs the
+     full write/read/publish round trip */
+  if (!pid) return { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_() };
+  var props = props_();
+  var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
+  var n = Number(props.getProperty(bucket) || 0);
+  if (n >= 30) throw new Error('Too many health checks this hour');
+  props.setProperty(bucket, String(n + 1));
+  var t0 = Date.now(), steps = [];
+  var mark = function (l) { steps.push(l + ':' + (Date.now() - t0)); };
+  var proj = projectCreate_('health-' + Date.now()); mark('project');
+  try {
+    tableCreate_(proj.id, 'probe', [{ name: 'v', type: 'number' }], { read: 'public', write: 'service' }); mark('table');
+    rowsInsert_(proj.id, 'probe', [{ v: 1 }], 'health'); mark('insert');
+    var q = rowsQuery_(proj.id, 'probe', { limit: 1 }); mark('query');
+    var site = sitePut_(proj, 'default', 'index.html', '<h1>ok</h1>'); mark('publish');
+    return { rows: q.total, site: site.path, ms: Date.now() - t0, steps: steps };
+  } finally {
+    projectDelete_(proj.id);
+  }
+}
+
+function diagInfo_(pid) {
+  need_(ctx, ROLES_DEV);
+  var root = root_();
+  var list = projectsAll_();
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var ok = true;
+    try { projectFolder_(list[i].id); } catch (e) { ok = false; }
+    out.push({ id: list[i].id, name: list[i].name, folder: ok });
+  }
+  return { root: { id: root.getId(), name: root.getName() }, projects: out, pid: pid || null };
+}

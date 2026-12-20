@@ -385,3 +385,33 @@ function dig_(obj, path) {
     return o === null || o === undefined ? undefined : o[k];
   }, obj);
 }
+
+function rlsEnable_(pid) {
+  need_(ctx, ROLES_DEV);
+  var id = requireProject_(pid);
+  var schema = schemaGet_(id);
+  var changed = 0;
+  Object.keys(schema.tables).forEach(function (n) {
+    var t = schema.tables[n];
+    t.rls = true;
+    t.ownerField = t.ownerField || OWNER_FIELD;
+    if (t.write === 'auth' || !t.write) t.write = 'own';
+    if (!t.read) t.read = 'auth';
+    changed++;
+  });
+  schemaSave_(id, schema);
+  audit_('rls', 'project.enable', id, { tables: changed });
+  return { project: id, tables: changed, rls: true };
+}
+
+function rowsList_(pid, p, ctx) {
+  requireProject_(pid);
+  if (!canRead_(pid, p.table, ctx)) {
+    var _m = tableMeta_(pid, p.table);
+    throw new Error('Forbidden: cannot read "' + p.table + '" (role=' + ctx.role + ' read=' + _m.read + ' rls=' + _m.rls + ')');
+  }
+  var q = merge_({}, p);
+  var scope = rlsScope_(pid, p.table, ctx, false);
+  if (scope) q.where = scopeWhere_(scope, p.where);
+  return rowsQuery_(pid, p.table, q);
+}
