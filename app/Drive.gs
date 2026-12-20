@@ -102,6 +102,10 @@ var DRV = (function () {
       getFoldersByName: function (name) {
         return iterator(list("name = '" + String(name).replace(/'/g, "\\'") + "' and mimeType = '" + FOLDER +
           "' and '" + m.id + "' in parents and trashed = false"), folderObj);
+      },
+      getFilesByName: function (name) {
+        return iterator(list("name = '" + String(name).replace(/'/g, "\\'") + "' and mimeType != '" + FOLDER +
+          "' and '" + m.id + "' in parents and trashed = false"), fileObj);
       }
     };
   }
@@ -110,6 +114,7 @@ var DRV = (function () {
     return {
       getId: function () { return m.id; },
       getName: function () { return m.name; },
+      isTrashed: function () { return !!m.trashed; },
       getMimeType: function () { return m.mimeType; },
       getSize: function () { return Number(m.size || 0); },
       getLastUpdated: function () { return new Date(m.modifiedTime || Date.now()); },

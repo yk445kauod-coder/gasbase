@@ -37,6 +37,7 @@ function api(action, payload, token) {
   var p = merge_(payload || {}, { token: token });
   try { return { ok: true, data: dispatch_(action, p) }; }
   catch (err) { return { ok: false, error: friendlyError_(String(err && err.message ? err.message : err)) }; }
+  finally { try { flushWrites_(); } catch (e) { /* keep the response */ } }
 }
 
 /** Run once from the editor. */
@@ -51,18 +52,18 @@ function setup() {
 function friendlyError_(msg) {
   var m = String(msg || '');
   if (/script\.external_request|UrlFetchApp\.fetch/i.test(m)) {
-    return 'المنصّة محتاجة تفويض صلاحية "الاتصال بخدمات خارجية" مرة واحدة من صاحب الحساب. ' +
-      'افتح لوحة المنصّة ← الإعدادات ← "تفويض الصلاحيات"، ووافق على الشاشة اللي هتفتح، وبعدها كل حاجة تشتغل.';
+    return 'The platform needs the external services permission once, from the account owner. ' +
+      'Open the console → Settings → Grant permissions, approve the screen that opens, and everything works.';
   }
-  if (/Service invoked too many times|quota/i.test(m)) return 'تجاوزنا حد جوجل المؤقت — جرّب بعد شوية.';
+  if (/Service invoked too many times|quota/i.test(m)) return 'We hit a temporary Google limit — try again shortly.';
   if (/permission|authorization|إذن|صلاحي/i.test(m) && /DriveApp|Drive/i.test(m)) {
-    return 'جوجل شايف إن إذن الـDrive القديم لسه هو المسجّل. افتح myaccount.google.com/permissions، شيل وصول gasBase، وبعدها أعد تحميل الصفحة ووافق على الإذن الجديد.';
+    return 'Google still treats the old Drive grant as the active one. Open myaccount.google.com/permissions, remove gasBase access, then reload the page and approve the new grant.';
   }
   if (/Gmail|Calendar|Document|Spreadsheet|spreadsheets|documents|calendar/i.test(m) && /permission|scope|authori|denied/i.test(m)) {
     var link = (m.match(/https:\/\/script\.google\.com[^\s"']+/) ||
                 m.match(/https:\/\/accounts\.google\.com[^\s"']+/) || [])[0];
-    return 'الميزة دي محتاجة تفويض إضافي (Sheets/Docs/Gmail/Calendar). ' +
-      (link ? 'افتح اللينك ده ووافق مرة واحدة: ' + link : 'روح للإعدادات ← "تفويض الصلاحيات".');
+    return 'This feature needs an extra permission (Sheets/Docs/Gmail/Calendar). ' +
+      (link ? 'Open this link and approve once: ' + link : 'Go to Settings → Grant permissions.');
   }
   return m;
 }
@@ -71,6 +72,7 @@ function reply_(fn) {
   var out;
   try { out = { ok: true, data: fn() }; }
   catch (err) { out = { ok: false, error: friendlyError_(String(err && err.message ? err.message : err)) }; }
+  finally { try { flushWrites_(); } catch (e) { out = { ok: false, error: friendlyError_('Write failed: ' + e.message) }; } }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -114,7 +116,7 @@ function dispatch_(action, payload) {
 
 /* actions that are public by design: published sites and liveness */
 var PUBLIC_ACTIONS = {
-  health: 1, siteServe: 1, siteEnv: 1, siteFn: 1,
+  health: 1, siteServe: 1, siteEnv: 1, siteFn: 1, siteByDomain: 1, siteCronTick: 1,
   /* the login surface: these validate credentials themselves and must stay
      reachable by a caller that has no session yet */
   instance: 1, plans: 1, authInfo: 1, authz: 1, oauthProviders: 1, oauthConfig: 1,
@@ -156,7 +158,7 @@ function rlsScope_(pid, table, ctx, forWrite) {
   var mode = forWrite ? (meta.write || 'own') : (meta.read || 'auth');
   if (mode !== 'own') return null;
   if (TRUSTED_ROLES[ctx.role]) return null;
-  if (ctx.role !== 'user') throw new Error('Forbidden: هذا الجدول يسمح فقط بصفوف المستخدم نفسه');
+  if (ctx.role !== 'user') throw new Error('Forbidden: this table only allows the user own rows');
   var scope = {};
   scope[meta.ownerField || OWNER_FIELD] = actorOf_(ctx);
   return scope;
@@ -177,7 +179,7 @@ function requireProject_(pid) {
   if (!pid) throw new Error('Missing "project"');
   var p = projectGet_(pid);
   if (CURRENT_CTX && CURRENT_CTX.role === 'dev' && p.owner !== CURRENT_CTX.devId) {
-    throw new Error('Forbidden: هذا المشروع لا يخصّك');
+    throw new Error('Forbidden: this project is not yours');
   }
   return pid;
 }
@@ -186,28 +188,7 @@ function requireProject_(pid) {
 
 var HANDLERS = {
   /* public health probe: exercises the whole data path, touches no user data */
-  health: function (p, ctx, pid) {
-    /* without a project this is a cheap liveness probe; with one it runs the
-       full write/read/publish round trip */
-    if (!pid) return { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_() };
-    var props = props_();
-    var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
-    var n = Number(props.getProperty(bucket) || 0);
-    if (n >= 30) throw new Error('Too many health checks this hour');
-    props.setProperty(bucket, String(n + 1));
-    var t0 = Date.now(), steps = [];
-    var mark = function (l) { steps.push(l + ':' + (Date.now() - t0)); };
-    var proj = projectCreate_('health-' + Date.now()); mark('project');
-    try {
-      tableCreate_(proj.id, 'probe', [{ name: 'v', type: 'number' }], { read: 'public', write: 'service' }); mark('table');
-      rowsInsert_(proj.id, 'probe', [{ v: 1 }], 'health'); mark('insert');
-      var q = rowsQuery_(proj.id, 'probe', { limit: 1 }); mark('query');
-      var site = sitePut_(proj, 'default', 'index.html', '<h1>ok</h1>'); mark('publish');
-      return { rows: q.total, site: site.path, ms: Date.now() - t0, steps: steps };
-    } finally {
-      projectDelete_(proj.id);
-    }
-  },
+  health: function (p, ctx, pid) { return healthProbe_(pid); },
   /* instance info (public, no secrets) */
   instance: function () {
     return {
@@ -235,7 +216,7 @@ var HANDLERS = {
   whoami: function (p, ctx) { return { role: ctx.role, uid: ctx.uid || null, email: ctx.email || null, devId: ctx.devId || null }; },
   plans: function () { return { currency: 'USD', list: { free: FREE_PLAN }, note: PLANS_NOTE }; },
   oauthProviders: function () { return oauthProviders_(); },
-  oauthConfig: function (p, ctx) { need_(ctx, ['service']); return oauthSet_(p); },
+  oauthConfig: function (p, ctx) { need_(ctx, ROLES_SERVICE); return oauthSet_(p); },
   googleSignIn: function (p) { return googleSignIn_(p.idToken); },
   authGoogleEdge: function (p) { return authGoogleEdge_(p); },
   edgeKeyInit: function (p) { return edgeKeyInit_(p); },
@@ -266,12 +247,12 @@ var HANDLERS = {
   },
 
   projects: function (p, ctx) {
-    need_(ctx, ['dev']);
+    need_(ctx, ROLES_DEV);
     var all = projectsAll_();
     return ctx.role === 'dev' ? all.filter(function (x) { return x.owner === ctx.devId; }) : all;
   },
   projectCreate: function (p, ctx) {
-    need_(ctx, ['dev']);
+    need_(ctx, ROLES_DEV);
     var owner = null;
     if (ctx.role === 'dev') {
       var dev = devFromToken_(p.token);
@@ -280,61 +261,32 @@ var HANDLERS = {
     }
     return projectCreate_(p.name, owner);
   },
-  projectRename: function (p, ctx, pid) { need_(ctx, ['dev']); return projectRename_(requireProject_(pid), p.name); },
-  projectRotate: function (p, ctx, pid) { need_(ctx, ['dev']); return projectRotateKeys_(requireProject_(pid)); },
-  projectDelete: function (p, ctx, pid) { need_(ctx, ['dev']); return projectDelete_(requireProject_(pid)); },
-  projectStats: function (p, ctx, pid) { need_(ctx, ['dev']); return projectStats_(requireProject_(pid)); },
-  diag: function (p, ctx, pid) {
-    need_(ctx, ['dev']);
-    var root = root_();
-    var list = projectsAll_();
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      var ok = true;
-      try { projectFolder_(list[i].id); } catch (e) { ok = false; }
-      out.push({ id: list[i].id, name: list[i].name, folder: ok });
-    }
-    return { root: { id: root.getId(), name: root.getName() }, projects: out, pid: pid || null };
-  },
+  projectRename: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return projectRename_(requireProject_(pid), p.name); },
+  projectRotate: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return projectRotateKeys_(requireProject_(pid)); },
+  projectDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return projectDelete_(requireProject_(pid)); },
+  projectStats: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return projectStats_(requireProject_(pid)); },
+  projectUsage: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return projectUsage_(requireProject_(pid)); },
+  devUsage: function (p, ctx) { need_(ctx, ROLES_DEV); return devUsageStats_(ctx.devId); },
+  analyticsEvent: function (p, ctx, pid) { return analyticsPush_(requireProject_(pid), p.name, p.n); },
+  analytics: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return analyticsSummary_(requireProject_(pid)); },
+  logError: function (p, ctx, pid) { return logPush_(requireProject_(pid), p.level, p.message, p.meta); },
+  logs: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return logsList_(requireProject_(pid)); },
+  logsClear: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return logsClear_(requireProject_(pid)); },
+  diag: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return diagInfo_(pid); },
 
   /* schema */
-  tables: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return tablesAll_(requireProject_(pid)); },
+  tables: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return tablesAll_(requireProject_(pid)); },
   tableCreate: function (p, ctx, pid) {
-    need_(ctx, ['dev']);
+    need_(ctx, ROLES_DEV);
     return tableCreate_(requireProject_(pid), p.table || p.name, p.columns, p);
   },
-  tableAlter: function (p, ctx, pid) { need_(ctx, ['dev']); return tableAlter_(requireProject_(pid), p.table, p); },
-  tableDrop: function (p, ctx, pid) { need_(ctx, ['dev']); return tableDrop_(requireProject_(pid), p.table); },
-  rlsEnable: function (p, ctx, pid) {
-    need_(ctx, ['dev']);
-    var id = requireProject_(pid);
-    var schema = schemaGet_(id);
-    var changed = 0;
-    Object.keys(schema.tables).forEach(function (n) {
-      var t = schema.tables[n];
-      t.rls = true;
-      t.ownerField = t.ownerField || OWNER_FIELD;
-      if (t.write === 'auth' || !t.write) t.write = 'own';
-      if (!t.read) t.read = 'auth';
-      changed++;
-    });
-    schemaSave_(id, schema);
-    audit_('rls', 'project.enable', id, { tables: changed });
-    return { project: id, tables: changed, rls: true };
-  },
+  tableAlter: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return tableAlter_(requireProject_(pid), p.table, p); },
+  tableCompact: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return tableCompact_(requireProject_(pid), p.table); },
+  tableDrop: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return tableDrop_(requireProject_(pid), p.table); },
+  rlsEnable: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return rlsEnable_(pid); },
 
   /* rows */
-  rows: function (p, ctx, pid) {
-    requireProject_(pid);
-    if (!canRead_(pid, p.table, ctx)) {
-      var _m = tableMeta_(pid, p.table);
-      throw new Error('Forbidden: cannot read "' + p.table + '" (role=' + ctx.role + ' read=' + _m.read + ' rls=' + _m.rls + ')');
-    }
-    var q = merge_({}, p);
-    var scope = rlsScope_(pid, p.table, ctx, false);
-    if (scope) q.where = scopeWhere_(scope, p.where);
-    return rowsQuery_(pid, p.table, q);
-  },
+  rows: function (p, ctx, pid) { return rowsList_(pid, p, ctx); },
   rowInsert: function (p, ctx, pid) {
     requireProject_(pid);
     if (!canWrite_(pid, p.table, ctx)) throw new Error('Forbidden: cannot write "' + p.table + '"');
@@ -371,95 +323,91 @@ var HANDLERS = {
     if (ctx.role !== 'user') throw new Error('Not authenticated');
     return { uid: ctx.uid, email: ctx.email };
   },
-  users: function (p, ctx, pid) { need_(ctx, ['dev']); return authUsers_(requireProject_(pid)); },
+  users: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return authUsers_(requireProject_(pid)); },
   userCreate: function (p, ctx, pid) {
-    need_(ctx, ['dev']);
+    need_(ctx, ROLES_DEV);
     return authSignup_(requireProject_(pid), p.email, p.password, p.meta);
   },
-  userDelete: function (p, ctx, pid) { need_(ctx, ['dev']); return authDeleteUser_(requireProject_(pid), p.id); },
-  userPassword: function (p, ctx, pid) { need_(ctx, ['dev']); return authSetPassword_(requireProject_(pid), p.id, p.password); },
+  userDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return authDeleteUser_(requireProject_(pid), p.id); },
+  userResetCode: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return authResetCode_(requireProject_(pid), p.email); },
+  userReset: function (p, ctx, pid) { return authReset_(requireProject_(pid), p.email, p.code, p.password); },
+  userPassword: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return authSetPassword_(requireProject_(pid), p.id, p.password); },
 
   /* files */
-  files: function (p, ctx, pid) { need_(ctx, ['service', 'user', 'dev']); return fileList_(requireProject_(pid), p.folder); },
+  files: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE_USER); return fileList_(requireProject_(pid), p.folder); },
   upload: function (p, ctx, pid) { need_(ctx, ['service', 'user']); return fileUpload_(requireProject_(pid), p); },
   download: function (p, ctx, pid) { need_(ctx, ['service', 'user']); return fileGet_(requireProject_(pid), p.id); },
-  fileDelete: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return fileDelete_(requireProject_(pid), p.id); },
-  projectExport: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return projectExport_(requireProject_(pid)); },
-  projectImport: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return projectImport_(requireProject_(pid), p.dump); },
-  sitePut: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return sitePut_(requireProject_(pid), p.site, p.path, p.html); },
-  siteList: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteList_(requireProject_(pid), p.site); },
+  fileDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return fileDelete_(requireProject_(pid), p.id); },
+  projectExport: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return projectExport_(projectGet_(requireProject_(pid))); },
+  projectImport: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return projectImport_(requireProject_(pid), p.dump); },
+  sitePut: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return sitePut_(requireProject_(pid), p.site, p.path, p.html); },
+  siteList: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteList_(requireProject_(pid), p.site); },
   /* published pages are public by design: the edge serves them without a key */
   siteGet: function (p, ctx, pid) { return siteGet_(requireProject_(pid), p.site, p.path); },
-  siteDelete: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteDelete_(requireProject_(pid), p.site, p.path); },
+  siteDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDelete_(requireProject_(pid), p.site, p.path); },
 
   /* ---- hosting v2 ---- */
-  siteConfig: function (p, ctx, pid) {
-    need_(ctx, ['service', 'dev']);
-    var cfg = siteCfg_(requireProject_(pid), p.site);
-    var s = cfg.site;
-    return {
-      site: s.name, mode: s.mode, entry: s.entry, fallback: s.fallback,
-      framework: s.framework, source: s.source,
-      env: siteEnvList_(requireProject_(pid), s.name),
-      bindings: s.bindings, functions: siteFns_(requireProject_(pid), s.name),
-      url: 'https://gasbase.pages.dev/s/' + requireProject_(pid) + '/'
-    };
-  },
-  siteSettings: function (p, ctx, pid) {
-    need_(ctx, ['service', 'dev']);
-    var cfg = siteCfg_(requireProject_(pid), p.site);
-    if (p.mode) {
-      if (!SITE_MODES[p.mode]) throw new Error('وضع غير مدعوم');
-      cfg.site.mode = p.mode;
-    }
-    if (p.entry) cfg.site.entry = sitePath_(p.entry);
-    if (p.fallback) cfg.site.fallback = sitePath_(p.fallback);
-    if (p.framework) cfg.site.framework = String(p.framework).slice(0, 24);
-    cfg.site.updated = now_();
-    hostingSave_(requireProject_(pid), cfg.hosting);
-    return { mode: cfg.site.mode, entry: cfg.site.entry, fallback: cfg.site.fallback, framework: cfg.site.framework };
-  },
-  siteFiles: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFiles_(requireProject_(pid), p.site); },
+  siteConfig: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteConfigView_(pid, p); },
+  siteSettings: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteSettingsUpdate_(pid, p); },
+  siteFiles: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFiles_(requireProject_(pid), p.site); },
   siteFilePut: function (p, ctx, pid) {
-    need_(ctx, ['service', 'dev']);
+    need_(ctx, ROLES_DEV_SERVICE);
     return siteFilePut_(requireProject_(pid), p.site, p.path, p.content, p.encoding);
   },
-  siteFileDel: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFileDelete_(requireProject_(pid), p.site, p.path); },
-  sitePublish: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return sitePublish_(requireProject_(pid), p); },
-  siteEnvSet: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteEnvSet_(requireProject_(pid), p); },
-  siteEnvDel: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteEnvDelete_(requireProject_(pid), p); },
-  siteBindingSet: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteBindingSet_(requireProject_(pid), p); },
-  siteBindingDel: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteBindingDelete_(requireProject_(pid), p); },
-  siteFnPut: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFnPut_(requireProject_(pid), p); },
-  siteFnGet: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFnGet_(requireProject_(pid), p); },
-  siteFnDel: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFnDelete_(requireProject_(pid), p); },
-  siteFnRun: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteFnInvoke_(requireProject_(pid), p); },
-  siteSourceSet: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteSourceSet_(requireProject_(pid), p); },
+  siteFileDel: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFileDelete_(requireProject_(pid), p.site, p.path); },
+  siteDeploys: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDeploys_(requireProject_(pid), p.site); },
+  siteRollback: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return siteRollback_(requireProject_(pid), p.site, p.n); },
+  siteFolderDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return siteFolderDelete_(requireProject_(pid), p.site, p.path); },
+  sitePublish: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return sitePublish_(requireProject_(pid), p); },
+  siteEnvSet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteEnvSet_(requireProject_(pid), p); },
+  siteEnvDel: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteEnvDelete_(requireProject_(pid), p); },
+  siteBindingSet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteBindingSet_(requireProject_(pid), p); },
+  siteBindingDel: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteBindingDelete_(requireProject_(pid), p); },
+  siteFnPut: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFnPut_(requireProject_(pid), p); },
+  siteFnGet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFnGet_(requireProject_(pid), p); },
+  siteFnDel: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFnDelete_(requireProject_(pid), p); },
+  siteFnRun: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFnInvoke_(requireProject_(pid), p); },
+  siteSourceSet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteSourceSet_(requireProject_(pid), p); },
   /* GitHub push webhook: secret lives server-side, the signature is the auth */
-  siteHookGet: function (p, ctx, pid) { need_(ctx, ['dev']); return siteHookGet_(requireProject_(pid), p); },
-  siteHookSet: function (p, ctx, pid) { need_(ctx, ['dev']); return siteHookSet_(requireProject_(pid), p); },
+  siteHookGet: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return siteHookGet_(requireProject_(pid), p); },
+  siteHookSet: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return siteHookSet_(requireProject_(pid), p); },
   siteHookVerify: function (p, ctx, pid) { return siteHookVerify_(requireProject_(pid), p); },
   siteHookPublish: function (p, ctx, pid) { return siteHookPublish_(requireProject_(pid), p); },
-  siteGithubPreview: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); requireProject_(pid); return siteGithubPreview_(p); },
-  siteGithubDeploy: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteGithubDeploy_(requireProject_(pid), p); },
-  siteGithubSync: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return siteGithubSync_(requireProject_(pid), p); },
-  siteGithubToken: function (p, ctx) { need_(ctx, ['service']); return siteGithubTokenSet_(p.token || p.value); },
+  siteGithubPreview: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubPreview_(requireProject_(pid), p); },
+  siteGithubConnect: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubConnect_(requireProject_(pid), p); },
+  siteGithubStatus: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubStatus_(requireProject_(pid)); },
+  siteGithubDisconnect: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubDisconnect_(requireProject_(pid)); },
+  siteGithubRepos: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubRepos_(requireProject_(pid), p); },
+  siteGithubBranches: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubBranches_(requireProject_(pid), p); },
+  siteDomainGet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDomainGet_(requireProject_(pid), p); },
+  siteDomainSet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDomainSet_(requireProject_(pid), p); },
+  siteDomainAttach: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDomainAttach_(requireProject_(pid), p); },
+  siteDomainDetach: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDomainDetach_(requireProject_(pid), p); },
+  siteRateSet: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteRateSet_(requireProject_(pid), p); },
+  siteDomainVerify: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteDomainVerify_(requireProject_(pid), p); },
+  siteGithubDeploy: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubDeploy_(requireProject_(pid), p); },
+  siteFnCron: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteFnCronSet_(requireProject_(pid), p); },
+  siteCronTick: function (p) { return { ran: gasbaseCronTick() }; },
+  sitePreview: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return sitePreview_(requireProject_(pid), p); },
+  siteGithubSync: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return siteGithubSync_(requireProject_(pid), p); },
+  siteGithubToken: function (p, ctx) { need_(ctx, ROLES_SERVICE); return siteGithubTokenSet_(p.pat || p.value); },
   /* the edge asks for one URL and gets bytes, mime, cache hints or a function */
   siteServe: function (p, ctx, pid) { return siteServe_(requireProject_(pid), p.site, p.path); },
   /* public site API: the stored code runs, never caller-supplied code */
   siteEnv: function (p, ctx, pid) { return sitePublicEnv_(requireProject_(pid), p.site); },
+  siteByDomain: function (p) { return siteByDomain_(p); },
   siteFn: function (p, ctx, pid) {
     return siteFnInvoke_(requireProject_(pid), { site: p.site, name: p.name || 'fetch', req: p.req || {} });
   },
-  agentManifest: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return agentManifest_(projectGet_(requireProject_(pid))); },
-  fileShare: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return fileShare_(requireProject_(pid), p.id, p); },
+  agentManifest: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return agentManifest_(projectGet_(requireProject_(pid))); },
+  fileShare: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return fileShare_(requireProject_(pid), p.id, p); },
 
   /* google services */
-  sendEmail: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return svcSendEmail_(requireProject_(pid), p); },
-  createEvent: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return svcCreateEvent_(requireProject_(pid), p); },
-  createDoc: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return svcCreateDoc_(requireProject_(pid), p); },
-  sheetAppend: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return svcSheetAppend_(requireProject_(pid), p); },
-  sheetRead: function (p, ctx, pid) { need_(ctx, ['service', 'dev']); return svcSheetRead_(requireProject_(pid), p); },
+  sendEmail: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return svcSendEmail_(requireProject_(pid), p); },
+  createEvent: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return svcCreateEvent_(requireProject_(pid), p); },
+  createDoc: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return svcCreateDoc_(requireProject_(pid), p); },
+  sheetAppend: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return svcSheetAppend_(requireProject_(pid), p); },
+  sheetRead: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return svcSheetRead_(requireProject_(pid), p); },
 
   /* ---- SQL ---- */
   sql: function (p, ctx, pid) {
@@ -474,23 +422,23 @@ var HANDLERS = {
   },
 
   /* ---- S3-like object storage ---- */
-  s3BucketCreate: function (p, ctx, pid) { need_(ctx, ['dev', 'service']); return s3BucketCreate_(requireProject_(pid), p.bucket || p.name, p); },
-  s3Buckets: function (p, ctx, pid) { need_(ctx, ['dev', 'service', 'user', 'anon']); return s3Buckets_(requireProject_(pid)); },
-  s3BucketDelete: function (p, ctx, pid) { need_(ctx, ['dev']); return s3BucketDelete_(requireProject_(pid), p.bucket || p.name); },
-  s3Put: function (p, ctx, pid) { need_(ctx, ['dev', 'service', 'user']); return s3Put_(requireProject_(pid), p); },
+  s3BucketCreate: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return s3BucketCreate_(requireProject_(pid), p.bucket || p.name, p); },
+  s3Buckets: function (p, ctx, pid) { need_(ctx, ROLES_PUBLIC); return s3Buckets_(requireProject_(pid)); },
+  s3BucketDelete: function (p, ctx, pid) { need_(ctx, ROLES_DEV); return s3BucketDelete_(requireProject_(pid), p.bucket || p.name); },
+  s3Put: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE_USER); return s3Put_(requireProject_(pid), p); },
   s3Get: function (p, ctx, pid) {
     var id = requireProject_(pid);
     if (p.sig) { s3Verify_(id, p); return s3Get_(id, p); }
-    need_(ctx, ['dev', 'service', 'user', 'anon']);
+    need_(ctx, ROLES_PUBLIC);
     return s3Get_(id, p);
   },
-  s3Head: function (p, ctx, pid) { need_(ctx, ['dev', 'service', 'user', 'anon']); return s3Head_(requireProject_(pid), p); },
-  s3List: function (p, ctx, pid) { need_(ctx, ['dev', 'service', 'user', 'anon']); return s3List_(requireProject_(pid), p); },
-  s3Delete: function (p, ctx, pid) { need_(ctx, ['dev', 'service']); return s3Delete_(requireProject_(pid), p); },
-  s3Copy: function (p, ctx, pid) { need_(ctx, ['dev', 'service']); return s3Copy_(requireProject_(pid), p); },
-  s3Presign: function (p, ctx, pid) { need_(ctx, ['dev', 'service']); return s3Presign_(requireProject_(pid), p); },
+  s3Head: function (p, ctx, pid) { need_(ctx, ROLES_PUBLIC); return s3Head_(requireProject_(pid), p); },
+  s3List: function (p, ctx, pid) { need_(ctx, ROLES_PUBLIC); return s3List_(requireProject_(pid), p); },
+  s3Delete: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return s3Delete_(requireProject_(pid), p); },
+  s3Copy: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return s3Copy_(requireProject_(pid), p); },
+  s3Presign: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return s3Presign_(requireProject_(pid), p); },
   s3Verify: function (p, ctx, pid) { return s3Verify_(requireProject_(pid), p); },
-  s3Stat: function (p, ctx, pid) { need_(ctx, ['dev', 'service']); return s3Stat_(requireProject_(pid)); },
+  s3Stat: function (p, ctx, pid) { need_(ctx, ROLES_DEV_SERVICE); return s3Stat_(requireProject_(pid)); },
 
   /* ---- real-time ---- */
   rtChanges: function (p, ctx, pid) { requireProject_(pid); return rtChanges_(pid, p, ctx); },

@@ -14,16 +14,17 @@
 <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js" crossorigin></script>
 <style>
 :root{
-  --paper:248 249 250; --panel:255 255 255; --panel2:241 243 244;
-  --line:218 220 224; --ink:32 33 36; --ink2:95 99 104; --muted:128 134 139; --faint:154 160 166;
-  --brand:26 115 232; --success:52 168 83;
-  --tint:232 240 254; --warn:249 171 0; --danger:217 48 37;
+  /* tokens lifted from supabase/supabase apps/studio (background/foreground/border/brand) */
+  --paper:18 18 18; --panel:26 26 26; --panel2:32 32 32;
+  --line:46 46 46; --ink:250 250 250; --ink2:180 180 180; --muted:137 137 137; --faint:107 107 107;
+  --brand:62 207 142; --success:62 207 142;
+  --tint:20 45 35; --warn:250 178 50; --danger:244 63 94;
 }
 .dark{
-  --paper:32 33 36; --panel:41 42 45; --panel2:48 49 52;
-  --line:60 64 67; --ink:232 234 237; --ink2:154 160 166; --muted:128 134 139; --faint:95 99 104;
-  --brand:138 180 248; --success:129 201 149;
-  --tint:40 53 78; --warn:253 214 99; --danger:242 139 130;
+  --paper:18 18 18; --panel:26 26 26; --panel2:32 32 32;
+  --line:46 46 46; --ink:250 250 250; --ink2:180 180 180; --muted:137 137 137; --faint:107 107 107;
+  --brand:62 207 142; --success:62 207 142;
+  --tint:20 45 35; --warn:250 178 50; --danger:244 63 94;
 }
 html,body{height:100%}
 body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
@@ -113,6 +114,35 @@ body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
 #root .rounded-2xl{border-radius:12px}
 #root .rounded-xl{border-radius:8px}
 #root .rounded-lg{border-radius:8px}
+
+/* ---- studio shell (translated from apps/studio/styles/grid.css + globals.css) ---- */
+body{font-family:Inter,'IBM Plex Sans','Noto Sans Arabic',ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:-.005em;font-size:13px;background:rgb(var(--paper));color:rgb(var(--ink))}
+.gb-topbar{background:rgb(var(--paper));border-bottom:1px solid rgb(var(--line));height:44px}
+.gb-nav-item{border-radius:6px;font-size:12.5px;font-weight:450;color:rgb(var(--ink2));
+  padding:6px 9px;transition:background .12s,color .12s}
+.gb-nav-item:hover{background:rgb(var(--panel2));color:rgb(var(--ink))}
+.gb-nav-item[data-active="1"]{background:rgb(var(--panel2));color:rgb(var(--ink));font-weight:550}
+.gb-nav-item[data-active="1"] svg{color:rgb(var(--brand))}
+.gb-card{border-radius:6px;border:1px solid rgb(var(--line));background:rgb(var(--panel));box-shadow:none}
+/* data grid: .rdg-cell rules from grid.css */
+.gb-grid{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:100%}
+.gb-grid th{background:rgb(var(--panel));color:rgb(var(--ink2));font-size:12px;font-weight:500;
+  border-right:1px solid rgb(var(--line));border-bottom:1px solid rgb(var(--line));
+  padding:0 .5rem;height:34px;text-align:start;position:sticky;top:0;z-index:2;white-space:nowrap}
+.gb-grid td{border-right:1px solid rgb(var(--line));border-bottom:1px solid rgb(var(--line));
+  padding:0 .5rem;height:32px;font-size:13px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;line-height:inherit;color:rgb(var(--ink));
+  font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.gb-grid tbody tr:hover td{background:rgb(var(--panel2))}
+.gb-grid td:focus,.gb-grid td[data-sel="1"]{box-shadow:inset 0 0 0 1px #24b47e;outline:none}
+.gb-grid tbody tr[data-sel="1"] td{background:rgb(var(--panel2))}
+.mono,code,pre{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+button{font-family:inherit}
+input,select,textarea{background:rgb(var(--panel2));border:1px solid rgb(var(--line));
+  border-radius:6px;color:rgb(var(--ink));font-size:13px;padding:6px 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgb(var(--brand));
+  box-shadow:0 0 0 3px rgb(var(--brand) / .18)}
 </style>
 <script>
   tailwind.config = {

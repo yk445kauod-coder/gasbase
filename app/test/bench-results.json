@@ -1,0 +1,69 @@
+{
+  "at": "2026-12-20T11:33:48Z",
+  "project": "p8d189d8262",
+  "results": [
+    {
+      "step": "read cold",
+      "action": "rows",
+      "runs": 1,
+      "median_ms": 5411,
+      "min_ms": 5411,
+      "max_ms": 5411,
+      "ok": true
+    },
+    {
+      "step": "read warm",
+      "action": "rows",
+      "runs": 3,
+      "median_ms": 3807,
+      "min_ms": 3540,
+      "max_ms": 8474,
+      "ok": true
+    },
+    {
+      "step": "read page 50",
+      "action": "rows",
+      "runs": 1,
+      "median_ms": 4724,
+      "min_ms": 4724,
+      "max_ms": 4724,
+      "ok": true
+    },
+    {
+      "step": "insert 10",
+      "action": "rowInsert",
+      "runs": 1,
+      "median_ms": 17685,
+      "min_ms": 17685,
+      "max_ms": 17685,
+      "ok": true
+    },
+    {
+      "step": "list tables",
+      "action": "tables",
+      "runs": 1,
+      "median_ms": 4064,
+      "min_ms": 4064,
+      "max_ms": 4064,
+      "ok": true
+    },
+    {
+      "step": "list users",
+      "action": "users",
+      "runs": 1,
+      "median_ms": 3734,
+      "min_ms": 3734,
+      "max_ms": 3734,
+      "ok": true
+    },
+    {
+      "step": "compact",
+      "action": "tableCompact",
+      "runs": 1,
+      "median_ms": 8649,
+      "min_ms": 8649,
+      "max_ms": 8649,
+      "ok": true
+    }
+  ]
+}

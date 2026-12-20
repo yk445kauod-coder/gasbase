@@ -3,56 +3,56 @@
  */
 
 var MCP_TOOLS = [
-  { name: 'mb_list_projects', desc: 'كل المشاريع' },
-  { name: 'mb_create_project', desc: 'إنشاء مشروع ومفاتيحه' },
-  { name: 'mb_list_tables', desc: 'جداول المشروع' },
-  { name: 'mb_create_table', desc: 'إنشاء جدول بأعمدة وسياسات' },
-  { name: 'mb_describe_table', desc: 'أعمدة الجدول وأنواعها' },
-  { name: 'mb_alter_table', desc: 'إضافة أو حذف عمود' },
-  { name: 'mb_drop_table', desc: 'حذف جدول وصفوفه' },
-  { name: 'mb_sql', desc: 'تنفيذ SQL: ربط وتجميع وDDL' },
-  { name: 'mb_sql_preview', desc: 'فحص أثر جملة قبل تنفيذها' },
-  { name: 'mb_generate_types', desc: 'توليد واجهات TypeScript' },
-  { name: 'mb_query_rows', desc: 'قراءة صفوف بفلتر وترتيب وحد' },
-  { name: 'mb_insert_rows', desc: 'إدخال صف أو عدة صفوف' },
-  { name: 'mb_upsert_rows', desc: 'إدراج أو دمج على مفتاح' },
-  { name: 'mb_update_row', desc: 'تعديل صف' },
-  { name: 'mb_update_where', desc: 'تعديل كل الصفوف المطابقة' },
-  { name: 'mb_delete_row', desc: 'حذف صف' },
-  { name: 'mb_delete_where', desc: 'حذف بفلتر وإرجاع المحذوف' },
-  { name: 'mb_count_rows', desc: 'عدّ الصفوف أو تجميعها' },
+  { name: 'mb_list_projects', desc: 'All projects' },
+  { name: 'mb_create_project', desc: 'Create a project and its keys' },
+  { name: 'mb_list_tables', desc: 'Project tables' },
+  { name: 'mb_create_table', desc: 'Create a table with columns and policies' },
+  { name: 'mb_describe_table', desc: 'Table columns and types' },
+  { name: 'mb_alter_table', desc: 'Add or remove a column' },
+  { name: 'mb_drop_table', desc: 'Drop a table and its rows' },
+  { name: 'mb_sql', desc: 'Run SQL: joins, aggregation, DDL' },
+  { name: 'mb_sql_preview', desc: 'Check the impact of a statement before running it' },
+  { name: 'mb_generate_types', desc: 'Generate TypeScript types' },
+  { name: 'mb_query_rows', desc: 'Read rows with filter, order and limit' },
+  { name: 'mb_insert_rows', desc: 'Insert one or many rows' },
+  { name: 'mb_upsert_rows', desc: 'Insert or merge on a key' },
+  { name: 'mb_update_row', desc: 'Update a row' },
+  { name: 'mb_update_where', desc: 'Update every matching row' },
+  { name: 'mb_delete_row', desc: 'Delete a row' },
+  { name: 'mb_delete_where', desc: 'Delete by filter and return what was deleted' },
+  { name: 'mb_count_rows', desc: 'Count or aggregate rows' },
   { name: 'mb_aggregate', desc: 'sum/avg/min/max/count' },
-  { name: 'mb_search', desc: 'بحث نصي في أعمدة' },
-  { name: 'mb_create_bucket', desc: 'إنشاء حاوية تخزين' },
-  { name: 'mb_list_buckets', desc: 'الحاويات وأحجامها' },
-  { name: 'mb_delete_bucket', desc: 'حذف حاوية وكائناتها' },
-  { name: 'mb_put_object', desc: 'رفع كائن (نص أو base64)' },
-  { name: 'mb_get_object', desc: 'قراءة كائن' },
-  { name: 'mb_head_object', desc: 'بيانات كائن دون محتواه' },
-  { name: 'mb_list_objects', desc: 'سرد بمفتاح بادئة' },
-  { name: 'mb_copy_object', desc: 'نسخ كائن' },
-  { name: 'mb_delete_object', desc: 'حذف كائنات' },
-  { name: 'mb_presign', desc: 'رابط موقّع ينتهي بعد مدة' },
-  { name: 'mb_storage_stat', desc: 'إجمالي التخزين' },
-  { name: 'mb_snapshot', desc: 'لقطة الصفوف مع مؤشر' },
-  { name: 'mb_watch', desc: 'انتظار تغيير في الوقت الحقيقي' },
-  { name: 'mb_changes', desc: 'تدفق التغييرات فورًا' },
-  { name: 'mb_upload_file', desc: 'رفع ملف (base64)' },
-  { name: 'mb_list_files', desc: 'ملفات التخزين' },
-  { name: 'mb_create_user', desc: 'مستخدم نهائي (بريد/كلمة مرور)' },
-  { name: 'mb_list_users', desc: 'مستخدمو المشروع' },
-  { name: 'mb_publish_site', desc: 'نشر صفحة HTML كموقع' },
-  { name: 'mb_list_sites', desc: 'الصفحات المنشورة' },
-  { name: 'mb_bootstrap', desc: 'بناء تطبيق كامل بنداء واحد' },
-  { name: 'mb_send_email', desc: 'إرسال بريد من حساب المالك' },
-  { name: 'mb_create_event', desc: 'موعد في التقويم مع دعوات' },
-  { name: 'mb_create_doc', desc: 'مستند Google جديد' },
-  { name: 'mb_sheet_append', desc: 'إضافة صفوف لجدول Google' },
-  { name: 'mb_sheet_read', desc: 'قراءة جدول Google' },
-  { name: 'mb_export_project', desc: 'نسخة احتياطية JSON' },
-  { name: 'mb_import_project', desc: 'استعادة نسخة' },
-  { name: 'mb_api_reference', desc: 'مرجع الـ API كاملًا' },
-  { name: 'mb_guide', desc: 'أدلة مختصرة: sql/storage/realtime/rls' }
+  { name: 'mb_search', desc: 'Text search across columns' },
+  { name: 'mb_create_bucket', desc: 'Create a storage bucket' },
+  { name: 'mb_list_buckets', desc: 'Buckets and their sizes' },
+  { name: 'mb_delete_bucket', desc: 'Delete a bucket and its objects' },
+  { name: 'mb_put_object', desc: 'Upload an object (text or base64)' },
+  { name: 'mb_get_object', desc: 'Read an object' },
+  { name: 'mb_head_object', desc: 'Object metadata without its content' },
+  { name: 'mb_list_objects', desc: 'List by key prefix' },
+  { name: 'mb_copy_object', desc: 'Copy an object' },
+  { name: 'mb_delete_object', desc: 'Delete objects' },
+  { name: 'mb_presign', desc: 'Signed URL that expires after a delay' },
+  { name: 'mb_storage_stat', desc: 'Total storage' },
+  { name: 'mb_snapshot', desc: 'Row snapshot with a cursor' },
+  { name: 'mb_watch', desc: 'Wait for a realtime change' },
+  { name: 'mb_changes', desc: 'Stream changes immediately' },
+  { name: 'mb_upload_file', desc: 'Upload a file (base64)' },
+  { name: 'mb_list_files', desc: 'Stored files' },
+  { name: 'mb_create_user', desc: 'End user (email/password)' },
+  { name: 'mb_list_users', desc: 'Project users' },
+  { name: 'mb_publish_site', desc: 'Publish an HTML page as a site' },
+  { name: 'mb_list_sites', desc: 'Published pages' },
+  { name: 'mb_bootstrap', desc: 'Build a whole app in one call' },
+  { name: 'mb_send_email', desc: 'Send email from the owner account' },
+  { name: 'mb_create_event', desc: 'Calendar event with invites' },
+  { name: 'mb_create_doc', desc: 'New Google Doc' },
+  { name: 'mb_sheet_append', desc: 'Append rows to a Google Sheet' },
+  { name: 'mb_sheet_read', desc: 'Read a Google Sheet' },
+  { name: 'mb_export_project', desc: 'JSON backup' },
+  { name: 'mb_import_project', desc: 'Restore a backup' },
+  { name: 'mb_api_reference', desc: 'Full API reference' },
+  { name: 'mb_guide', desc: 'Short guides: sql/storage/realtime/rls' }
 ];
 
 function agentManifest_(proj) {
@@ -78,11 +78,11 @@ function agentManifest_(proj) {
       gasbase: { command: 'npx', args: ['-y', 'gasbase-mcp'], env: env }
     },
     prompt:
-      'أنت تبني تطبيقًا كاملًا على gasBase (قاعدة بيانات + تخزين + مصادقة + استضافة على Google Drive).\n' +
-      'المشروع: ' + proj.id + '\nالـ endpoint: ' + base + '\n\n' +
-      'خطتك: (1) صمّم الجداول والأعمدة، (2) أنشئها عبر mb_create_table، (3) أدخل بيانات البداية، ' +
-      '(4) ابنِ الواجهة وارفعها بـ mb_publish_site، (5) اربط الواجهة بالـ API بالمفتاح anon. ' +
-      'استخدم service key فقط في أدوات الوكيل، ولا تكتبه في كود العميل أبدًا.'
+      'You are building a complete app on gasBase (database + storage + auth + hosting on Google Drive).\n' +
+      'Project: ' + proj.id + '\nEndpoint: ' + base + '\n\n' +
+      'Plan: (1) design tables and columns, (2) create them with mb_create_table, (3) insert seed data, ' +
+      '(4) build the UI and upload it with mb_publish_site, (5) wire the UI to the API with the anon key. ' +
+      'Use the service key only in agent tools, and never ship it in client code.'
   };
 }
 

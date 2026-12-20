@@ -9,7 +9,7 @@ function usersSave_(pid, box) { return writeJson_(sub_(projectFolder_(pid), 'aut
 
 function authSignup_(pid, email, password, meta) {
   var mail = String(email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) throw new Error('Invalid email');
+  if (!isEmail_(mail)) throw new Error('Invalid email');
   if (!password || String(password).length < 6) throw new Error('Password must be at least 6 characters');
   var box = usersBox_(pid);
   if (box.users.some(function (u) { return u.email === mail; })) throw new Error('Email already registered');
@@ -66,4 +66,38 @@ function authSetPassword_(pid, id, password) {
 
 function publicUser_(u) {
   return { id: u.id, email: u.email, createdAt: u.createdAt, lastLogin: u.lastLogin, meta: u.meta || {} };
+}
+
+/**
+ * Password reset without email: the project owner generates a 6-digit code and
+ * hands it to the user out of band, so no extra Google scope is needed.
+ */
+function authResetCode_(pid, email) {
+  var mail = String(email || '').trim().toLowerCase();
+  if (!mail) throw new Error('Email is required');
+  var dir = sub_(projectFolder_(pid), 'auth');
+  var box = readJson_(dir, '_resets.json', { codes: {} });
+  var code = String(Math.floor(100000 + Math.random() * 900000));
+  box.codes[mail] = { code: code, exp: Date.now() + 15 * 60000 };
+  var keys = Object.keys(box.codes);
+  if (keys.length > 200) keys.slice(0, keys.length - 200).forEach(function (k) { delete box.codes[k]; });
+  writeJson_(dir, '_resets.json', box);
+  return { email: mail, code: code, expiresIn: 900 };
+}
+
+function authReset_(pid, email, code, password) {
+  var mail = String(email || '').trim().toLowerCase();
+  var dir = sub_(projectFolder_(pid), 'auth');
+  var box = readJson_(dir, '_resets.json', { codes: {} });
+  var rec = box.codes[mail];
+  if (!rec || String(rec.code) !== String(code || '').trim()) throw new Error('Incorrect code');
+  if (Date.now() > Number(rec.exp || 0)) { delete box.codes[mail]; writeJson_(dir, '_resets.json', box); throw new Error('The code has expired'); }
+  var users = authUsers_(pid);
+  var user = null;
+  for (var i = 0; i < users.length; i++) if (String(users[i].email).toLowerCase() === mail) user = users[i];
+  if (!user) throw new Error('User not found');
+  authSetPassword_(pid, user.id, password);
+  delete box.codes[mail];
+  writeJson_(dir, '_resets.json', box);
+  return { ok: true, email: mail };
 }

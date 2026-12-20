@@ -30,7 +30,7 @@ function siteFolder_(proj, site, create) {
 }
 
 function sitePut_(proj, site, path, html) {
-  if (!html) throw new Error('html مطلوب');
+  if (!html) throw new Error('html is required');
   var folder = siteFolder_(proj, site, true);
   var name = siteName_(path);
   var file = fileIn_(folder, name, null);
@@ -97,6 +97,34 @@ function notFoundPage_(detail) {
     'font-family:system-ui,sans-serif;background:#FBFAF6;color:#202124;text-align:center}' +
     'code{font-family:ui-monospace,monospace;background:#F6F3EC;padding:2px 6px;border-radius:5px}</style></head>' +
     '<body><div><div style="font-size:42px;font-weight:800">404</div>' +
-    '<p style="color:#7A7367">الصفحة غير موجودة — <code>' + String(detail || '') + '</code></p>' +
+    '<p style="color:#7A7367">Page not found — <code>' + String(detail || '') + '</code></p>' +
     '<p style="color:#A8A197;font-size:12px">gasBase static hosting</p></div></body></html>';
+}
+
+function siteConfigView_(pid, p) {
+  need_(ctx, ROLES_DEV_SERVICE);
+  var cfg = siteCfg_(requireProject_(pid), p.site);
+  var s = cfg.site;
+  return {
+    site: s.name, mode: s.mode, entry: s.entry, fallback: s.fallback,
+    framework: s.framework, source: s.source,
+    env: siteEnvList_(requireProject_(pid), s.name),
+    bindings: s.bindings, functions: siteFns_(requireProject_(pid), s.name),
+    url: 'https://gasbase.pages.dev/s/' + requireProject_(pid) + '/'
+  };
+}
+
+function siteSettingsUpdate_(pid, p) {
+  need_(ctx, ROLES_DEV_SERVICE);
+  var cfg = siteCfg_(requireProject_(pid), p.site);
+  if (p.mode) {
+    if (!SITE_MODES[p.mode]) throw new Error('Unsupported mode');
+    cfg.site.mode = p.mode;
+  }
+  if (p.entry) cfg.site.entry = sitePath_(p.entry);
+  if (p.fallback) cfg.site.fallback = sitePath_(p.fallback);
+  if (p.framework) cfg.site.framework = String(p.framework).slice(0, 24);
+  cfg.site.updated = now_();
+  hostingSave_(requireProject_(pid), cfg.hosting);
+  return { mode: cfg.site.mode, entry: cfg.site.entry, fallback: cfg.site.fallback, framework: cfg.site.framework };
 }
