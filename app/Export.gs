@@ -26,7 +26,7 @@ function projectExport_(proj) {
 }
 
 function projectImport_(proj, dump) {
-  if (!dump || !dump.tables) throw new Error('ملف نسخة احتياطية غير صالح');
+  if (!dump || !dump.tables) throw new Error('Invalid backup file');
   var report = [];
   var schema = schemaGet_(proj.id);
   Object.keys(dump.tables).forEach(function (name) {

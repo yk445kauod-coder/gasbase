@@ -112,8 +112,7 @@ function s3Put_(pid, p) {
   var index = s3IndexRead_(pid, b);
   var prev = index.keys[key];
 
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lockAcquire_(30000);
   try {
     if (prev) { try { DRV.getFileById(prev.id).setTrashed(true); } catch (e) { /* replaced */ } }
     var blob = Utilities.newBlob(bytes, contentType, s3FileName_(key));
@@ -125,7 +124,7 @@ function s3Put_(pid, p) {
     };
     s3IndexWrite_(pid, b, index);
     return { bucket: b, key: key, etag: etag, size: bytes.length, contentType: contentType, updated: index.keys[key].updated };
-  } finally { lock.releaseLock(); }
+  } finally { lockRelease_(lock); }
 }
 
 function s3FileName_(key) {

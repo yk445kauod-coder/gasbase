@@ -46,13 +46,13 @@ function oauthSet_(input) {
 /* find a developer by email, or create one without a password */
 function devUpsert_(email, name, provider) {
   email = String(email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('البريد غير متاح من المزوّد');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email unavailable from the provider');
 
   var p = platform_();
   var dev = devFind_(p, email);
 
   if (!dev) {
-    if (!signupEnabled_()) throw new Error('التسجيل مغلق حاليًا — تواصل معنا لفتح حساب');
+    if (!signupEnabled_()) throw new Error('Signups are closed — contact us to open an account');
     dev = {
       id: 'd' + uuid_().replace(/-/g, '').slice(0, 10),
       name: String(name || email.split('@')[0]).trim() || email.split('@')[0],
@@ -72,7 +72,7 @@ function devUpsert_(email, name, provider) {
     audit_('oauth', 'developer.create', dev.id, { email: email, provider: provider });
   }
 
-  if (dev.status !== 'active') throw new Error('الحساب موقوف — تواصل مع الدعم');
+  if (dev.status !== 'active') throw new Error('Account suspended — contact support');
   var token = sign_({ role: 'dev', devId: dev.id, exp: Date.now() + 7 * 86400000 }, secret_());
   return { token: token, developer: devPublic_(dev), role: 'dev', provider: provider };
 }
@@ -81,7 +81,7 @@ function devUpsert_(email, name, provider) {
    Token verification happens at the edge (/__mb/oauth/google -> authGoogleEdge),
    so this path only explains where to go instead of calling Google itself. */
 function googleSignIn_() {
-  throw new Error('سجّل بجوجل من زر Google في شاشة الدخول — التحقق بيتم على الحافة');
+  throw new Error('Sign in with the Google button on the sign-in screen — verification happens at the edge');
 }
 
 function githubState_() {
@@ -90,7 +90,7 @@ function githubState_() {
 
 function githubStart_() {
   var cfg = oauthCfg_();
-  if (!cfg.githubClientId) throw new Error('GitHub OAuth غير مهيّأ');
+  if (!cfg.githubClientId) throw new Error('GitHub OAuth is not configured');
   var redirect = cfg.baseUrl + cfg.callback;
   var url = 'https://github.com/login/oauth/authorize'
     + '?client_id=' + encodeURIComponent(cfg.githubClientId)
@@ -102,12 +102,12 @@ function githubStart_() {
 
 function githubCallback_(code, state) {
   var cfg = oauthCfg_();
-  if (!cfg.githubClientId || !cfg.githubSecret) throw new Error('GitHub OAuth غير مهيّأ');
-  if (!code) throw new Error('لم يصل رمز GitHub');
+  if (!cfg.githubClientId || !cfg.githubSecret) throw new Error('GitHub OAuth is not configured');
+  if (!code) throw new Error('GitHub code did not arrive');
 
   var st = verify_(state, secret_());
   if (!st || st.k !== 'gh' || !st.exp || st.exp < Date.now()) {
-    throw new Error('جلسة GitHub منتهية — أعد المحاولة');
+    throw new Error('GitHub session expired — try again');
   }
 
   var ex = UrlFetchApp.fetch('https://github.com/login/oauth/access_token', {
@@ -123,11 +123,11 @@ function githubCallback_(code, state) {
     muteHttpExceptions: true
   });
   var tok = JSON.parse(ex.getContentText() || '{}');
-  if (!tok.access_token) throw new Error(tok.error_description || 'فشل تبادل رمز GitHub');
+  if (!tok.access_token) throw new Error(tok.error_description || 'GitHub code exchange failed');
 
   var hdr = { Authorization: 'Bearer ' + tok.access_token, Accept: 'application/vnd.github+json' };
   var me = JSON.parse(UrlFetchApp.fetch('https://api.github.com/user', { headers: hdr, muteHttpExceptions: true }).getContentText() || '{}');
-  if (!me.login) throw new Error('تعذّر قراءة حساب GitHub');
+  if (!me.login) throw new Error('Could not read the GitHub account');
 
   var email = me.email || '';
   if (!email) {
@@ -138,7 +138,7 @@ function githubCallback_(code, state) {
       if (pick) email = pick.email;
     }
   }
-  if (!email) throw new Error('حساب GitHub بلا بريد موثّق');
+  if (!email) throw new Error('GitHub account has no verified email');
 
   var out = devUpsert_(email, me.name || me.login, 'github');
   out.login = me.login;
@@ -152,7 +152,7 @@ function githubCallback_(code, state) {
    not been granted script.external_request. */
 function edgeKey_() {
   var p = platform_();
-  if (!p.edgeKey) throw new Error('مفتاح الحافة غير مهيّأ');
+  if (!p.edgeKey) throw new Error('Edge key is not configured');
   return p.edgeKey;
 }
 
@@ -160,7 +160,7 @@ function edgeKeyInit_(input) {
   var p = platform_();
   if (p.edgeKey) return { set: false, reason: 'already-initialised' };
   var k = String(input.key || '').trim();
-  if (k.length < 32) throw new Error('المفتاح قصير');
+  if (k.length < 32) throw new Error('Key is too short');
   p.edgeKey = k;
   platformSave_(p);
   return { set: true };
@@ -168,19 +168,19 @@ function edgeKeyInit_(input) {
 
 function authGoogleEdge_(input) {
   var cfg = oauthCfg_();
-  if (!cfg.googleClientId) throw new Error('Google OAuth غير مهيّأ');
+  if (!cfg.googleClientId) throw new Error('Google OAuth is not configured');
   var email = String(input.email || '').trim().toLowerCase();
   var name = String(input.name || '').trim();
   var sub = String(input.sub || '').trim();
   var aud = String(input.aud || '').trim();
   var iat = Number(input.iat || 0);
   var sig = String(input.sig || '');
-  if (!email || !sub || !sig) throw new Error('بيانات Google ناقصة');
-  if (aud !== cfg.googleClientId) throw new Error('رمز Google لمشروع آخر');
-  if (!iat || Math.abs(Date.now() - iat) > 5 * 60000) throw new Error('انتهت صلاحية رمز Google');
+  if (!email || !sub || !sig) throw new Error('Google data is missing');
+  if (aud !== cfg.googleClientId) throw new Error('Google token belongs to another project');
+  if (!iat || Math.abs(Date.now() - iat) > 5 * 60000) throw new Error('Google token expired');
   var want = Utilities.base64EncodeWebSafe(
     Utilities.computeHmacSha256Signature(email + '|' + name + '|' + sub + '|' + aud + '|' + iat, edgeKey_())
   ).replace(/=+$/, '');
-  if (want !== sig) throw new Error('توقيع الحافة غير صحيح');
+  if (want !== sig) throw new Error('Invalid edge signature');
   return devUpsert_(email, name, 'google');
 }

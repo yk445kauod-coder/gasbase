@@ -36,15 +36,66 @@ function tableMeta_(pid, name) {
   return schema.tables[name];
 }
 
+/* Tables are sharded so a write touches one small file instead of the whole
+   table. A table without a .meta file is still read from the legacy single
+   file, and is migrated the first time it is written. */
+var SHARD_SIZE = 500;
+
 function tableRows_(pid, name) {
-  return readJson_(dbFolder_(pid), 't_' + name + '.json', []);
+  var db = dbFolder_(pid);
+  var meta = readJson_(db, 't_' + name + '.meta', null);
+  if (meta && meta.shards) {
+    var out = [];
+    for (var i = 0; i < meta.shards; i++) {
+      var part = readJson_(db, 't_' + name + '.__' + i + '.json', []);
+      if (part && part.length) out = out.concat(part);
+    }
+    return out;
+  }
+  return readJson_(db, 't_' + name + '.json', []);
 }
 
 function tableRowsSave_(pid, name, rows) {
   var json = JSON.stringify(rows);
   if (json.length > MAX_TABLE_BYTES) throw new Error('Table too large (' + json.length + ' bytes); use Sheets for big datasets');
-  writeJson_(dbFolder_(pid), 't_' + name + '.json', rows);
+  var db = dbFolder_(pid);
+  var meta = readJson_(db, 't_' + name + '.meta', null);
+  var shards = Math.max(1, Math.ceil(rows.length / SHARD_SIZE));
+  for (var i = 0; i < shards; i++) {
+    writeJson_(db, 't_' + name + '.__' + i + '.json', rows.slice(i * SHARD_SIZE, (i + 1) * SHARD_SIZE));
+  }
+  if (meta && meta.shards > shards) {
+    for (var j = shards; j < meta.shards; j++) writeJson_(db, 't_' + name + '.__' + j + '.json', []);
+  }
+  writeJson_(db, 't_' + name + '.meta', { shards: shards, total: rows.length });
   return rows.length;
+}
+
+/* Rewrites every shard so deleted/emptied ones collapse back to the minimum.
+   Cheap when the table is small, and the only way shard counts shrink. */
+function tableCompact_(pid, name) {
+  tableMeta_(pid, name);
+  var db = dbFolder_(pid);
+  var meta = readJson_(db, 't_' + name + '.meta', null);
+  var rows = tableRows_(pid, name);
+  var before = (meta && meta.shards) || 0;
+  tableRowsSave_(pid, name, rows);
+  return { table: name, rows: rows.length, shardsBefore: before,
+           shardsAfter: Math.max(1, Math.ceil(rows.length / SHARD_SIZE)) };
+}
+
+/* Appends to the last shard only. Returns the new total, or null when the
+   table is not sharded yet so the caller can fall back to a full save. */
+function tableRowsAppend_(pid, name, created) {
+  var db = dbFolder_(pid);
+  var meta = readJson_(db, 't_' + name + '.meta', null);
+  if (!meta || !meta.shards) return null;
+  var idx = meta.shards - 1;
+  var last = readJson_(db, 't_' + name + '.__' + idx + '.json', []);
+  if (last.length + created.length > SHARD_SIZE) { idx++; last = []; }
+  writeJson_(db, 't_' + name + '.__' + idx + '.json', last.concat(created));
+  writeJson_(db, 't_' + name + '.meta', { shards: idx + 1, total: (meta.total || 0) + created.length });
+  return (meta.total || 0) + created.length;
 }
 
 function tableCreate_(pid, name, columns, opts) {
@@ -162,8 +213,7 @@ function rowsQuery_(pid, name, opts) {
 function rowsInsert_(pid, name, input, actor) {
   tableMeta_(pid, name);
   var list = Array.isArray(input) ? input : [input];
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lockAcquire_(30000);
   try {
     var rows = tableRows_(pid, name);
     var created = list.map(function (raw) {
@@ -175,18 +225,20 @@ function rowsInsert_(pid, name, input, actor) {
       row._owner = actor || 'anon';
       return row;
     });
-    rows = rows.concat(created);
-    tableRowsSave_(pid, name, rows);
+    var total = tableRowsAppend_(pid, name, created);
+    if (total === null) {
+      rows = rows.concat(created);
+      total = tableRowsSave_(pid, name, rows);
+    }
     eventsAppend_(pid, name, 'insert', created.map(function (r) { return r.id; }));
-    return { inserted: created.length, ids: created.map(function (r) { return r.id; }), total: rows.length };
-  } finally { lock.releaseLock(); }
+    return { inserted: created.length, ids: created.map(function (r) { return r.id; }), total: total };
+  } finally { lockRelease_(lock); }
 }
 
 function rowsUpdate_(pid, name, opts, patch) {
   tableMeta_(pid, name);
   if (!patch || typeof patch !== 'object') throw new Error('patch must be an object');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lockAcquire_(30000);
   try {
     var rows = tableRows_(pid, name);
     var where = opts.id ? { id: opts.id } : (opts.where || null);
@@ -204,13 +256,12 @@ function rowsUpdate_(pid, name, opts, patch) {
     tableRowsSave_(pid, name, rows);
     eventsAppend_(pid, name, 'update', changed);
     return { updated: changed.length, ids: changed };
-  } finally { lock.releaseLock(); }
+  } finally { lockRelease_(lock); }
 }
 
 function rowsDelete_(pid, name, opts) {
   tableMeta_(pid, name);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lockAcquire_(30000);
   try {
     var rows = tableRows_(pid, name);
     var where = opts.id ? { id: opts.id } : (opts.where || null);
@@ -225,7 +276,7 @@ function rowsDelete_(pid, name, opts) {
     tableRowsSave_(pid, name, kept);
     eventsAppend_(pid, name, 'delete', removed);
     return { deleted: removed.length, ids: removed, total: kept.length };
-  } finally { lock.releaseLock(); }
+  } finally { lockRelease_(lock); }
 }
 
 /* ---------------- change log (realtime polling) ---------------- */

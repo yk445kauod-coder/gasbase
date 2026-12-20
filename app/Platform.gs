@@ -9,15 +9,16 @@
    quota — they are not a paywall. */
 var FREE_PLAN = {
   label: 'Community', price: 0, yearly: 0,
-  projects: 20, rows: 200000, storageMb: 2048, domains: 5,
-  features: ['20 مشروعًا', '200,000 صف لكل مشروع', '2GB على درايفك', 'أدوات MCP للوكيل',
-             'RLS مفعّل افتراضيًا', 'نطاقات مخصصة', 'مجاني للأبد — بدون خطط أو فواتير']
+  projects: 20, rows: 200000, storageMb: 500, domains: 1, driveGb: 15,
+  features: ['20 projects', '200,000 rows per project', '500 MB per project (shared with your Drive)',
+             'MCP tools for agents', 'RLS on by default', 'Custom domains',
+             'Free forever — no plans, no invoices']
 };
 
 /* legacy plan names keep resolving so existing developers are never locked out */
 var PLANS = { free: FREE_PLAN, community: FREE_PLAN, starter: FREE_PLAN, pro: FREE_PLAN, scale: FREE_PLAN };
 
-var PLANS_NOTE = 'gasBase مجاني بالكامل ومفتوح المصدر. الحدود حماية لحصة Google المشتركة، مش بوابة دفع.';
+var PLANS_NOTE = 'gasBase is completely free and open source. The limits protect the shared Google quota, not a paywall.';
 
 function platformDefault_() {
   return { version: 1, developers: [], audit: [] };
@@ -43,7 +44,9 @@ function audit_(actor, action, target, meta) {
 }
 
 function planOf_(dev) {
-  return PLANS[dev && dev.plan] || PLANS.free;
+  var p = PLANS && PLANS[dev && dev.plan];
+  if (p && p.projects !== undefined) return p;
+  return FREE_PLAN;
 }
 
 function devPublic_(dev) {
@@ -67,18 +70,19 @@ function devCreate_(input) {
   var name = String(input.name || '').trim();
   var email = String(input.email || '').trim().toLowerCase();
   var plan = PLANS[input.plan] ? input.plan : 'free';
-  if (!name) throw new Error('اسم المطوّر مطلوب');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('بريد غير صالح');
-  if (String(input.password || '').length < 8) throw new Error('كلمة المرور 8 أحرف على الأقل');
+  if (!name) throw new Error('Developer name is required');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Invalid email');
+  if (String(input.password || '').length < 8) throw new Error('Password must be at least 8 characters');
 
   var p = platform_();
-  if (devFind_(p, email)) throw new Error('هذا البريد مسجّل بالفعل');
+  if (devFind_(p, email)) throw new Error('This email is already registered');
 
   var salt = uuid_();
   var dev = {
     id: 'd' + uuid_().replace(/-/g, '').slice(0, 10),
     name: name, email: email, plan: plan, status: 'active', createdAt: now_(),
     pw: { salt: salt, hash: hashPw_(input.password, salt) },
+    via: input.via || 'password',
     slug: slug_(input.slug || name) || ('dev' + Date.now().toString(36)),
     domain: '', projects: []
   };
@@ -91,9 +95,10 @@ function devCreate_(input) {
 function devCheck_(email, password) {
   var p = platform_();
   var dev = devFind_(p, email);
-  if (!dev) throw new Error('بيانات الدخول غير صحيحة');
-  if (dev.status !== 'active') throw new Error('الحساب موقوف — تواصل مع الدعم');
-  if (hashPw_(password, dev.pw.salt) !== dev.pw.hash) throw new Error('بيانات الدخول غير صحيحة');
+  if (!dev) throw new Error('Invalid credentials');
+  if (dev.status !== 'active') throw new Error('Account suspended — contact support');
+  if (dev.via === 'google') throw new Error('This account was created with Google — sign in with Continue with Google');
+  if (hashPw_(password, dev.pw.salt) !== dev.pw.hash) throw new Error('Invalid credentials');
   return dev;
 }
 
@@ -141,9 +146,9 @@ function devUsage_(dev) {
 
 function devQuota_(dev) {
   var used = devUsage_(dev);
-  var lim = used.limits;
+  var lim = planOf_(dev);
   if (used.projects >= lim.projects) {
-    throw new Error('وصلت للحد الأقصى للمشاريع في خطة ' + lim.label + ' (' + lim.projects + ')');
+    throw new Error('You reached the project limit of your plan ' + lim.label + ' (' + lim.projects + ')');
   }
   return used;
 }
@@ -165,7 +170,7 @@ function cfConfigured_() {
 
 function cfKvPut_(key, value) {
   var c = cfCfg_();
-  if (!cfConfigured_()) throw new Error('الحافة غير مهيّأة: أضف مفاتيح Cloudflare في إعدادات المنصّة');
+  if (!cfConfigured_()) throw new Error('The edge is not configured: add the Cloudflare keys in the platform settings');
   var res = UrlFetchApp.fetch(
     'https://api.cloudflare.com/client/v4/accounts/' + c.account + '/storage/kv/namespaces/' + c.namespace + '/values/' + encodeURIComponent(key),
     {
@@ -190,7 +195,7 @@ function signupEnabled_() {
 }
 
 function devSignup_(input) {
-  if (!signupEnabled_()) throw new Error('التسجيل مغلق حاليًا — تواصل معنا لفتح حساب');
+  if (!signupEnabled_()) throw new Error('Signups are closed — contact us to open an account');
   var dev = devCreate_(input);
   return { token: devToken_(devFind_(platform_(), dev.id)), developer: dev, role: 'dev' };
 }
@@ -205,16 +210,16 @@ function googleEmail_() {
 
 function devGoogle_(name) {
   var email = googleEmail_();
-  if (!email) throw new Error('لم نتمكن من قراءة حساب Google — استخدم البريد وكلمة المرور');
+  if (!email) throw new Error('We could not read the Google account — use email and password');
   var p = platform_();
   var dev = devFind_(p, email);
   if (!dev) {
-    if (!signupEnabled_()) throw new Error('لا يوجد حساب بهذا البريد — سجّل أولًا');
-    devCreate_({ name: name || email.split('@')[0], email: email, password: uuid_(), plan: 'free' });
+    if (!signupEnabled_()) throw new Error('No account with this email — sign up first');
+    devCreate_({ name: name || email.split('@')[0], email: email, password: uuid_(), plan: 'free', via: 'google' });
     dev = devFind_(platform_(), email);
   }
-  if (!dev) throw new Error('تعذّر إنشاء الحساب');
-  if (dev.status !== 'active') throw new Error('الحساب موقوف — تواصل مع الدعم');
+  if (!dev) throw new Error('Could not create the account');
+  if (dev.status !== 'active') throw new Error('Account suspended — contact support');
   return { token: devToken_(dev), developer: devPublic_(dev), role: 'dev' };
 }
 
@@ -224,7 +229,7 @@ function devGoogle_(name) {
 function devById_(id) {
   var p = platform_();
   for (var i = 0; i < p.developers.length; i++) if (p.developers[i].id === id) return p.developers[i];
-  throw new Error('الحساب غير موجود');
+  throw new Error('Account not found');
 }
 
 function devProfile_(dev) {
@@ -236,7 +241,7 @@ function devProfile_(dev) {
   });
   return {
     developer: devPublic_(dev),
-    usage: { projects: usage.projects, rows: usage.rows, tables: tables },
+    usage: { projects: usage.projects, rows: usage.rows, tables: tables, files: usage.files, bytes: usage.bytes },
     limits: planOf_(dev)
   };
 }
@@ -244,12 +249,12 @@ function devProfile_(dev) {
 function devUpdate_(dev, input) {
   var name = String(input.name || '').trim();
   var email = String(input.email || '').trim().toLowerCase();
-  if (name.length < 2) throw new Error('الاسم قصير جدًا');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('بريد غير صالح');
+  if (name.length < 2) throw new Error('Name is too short');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Invalid email');
 
   var p = platform_();
   var clash = devFind_(p, email);
-  if (clash && clash.id !== dev.id) throw new Error('هذا البريد مسجّل بالفعل');
+  if (clash && clash.id !== dev.id) throw new Error('This email is already registered');
   for (var i = 0; i < p.developers.length; i++) {
     if (p.developers[i].id === dev.id) {
       p.developers[i].name = name;
@@ -259,30 +264,30 @@ function devUpdate_(dev, input) {
       return devProfile_(p.developers[i]);
     }
   }
-  throw new Error('الحساب غير موجود');
+  throw new Error('Account not found');
 }
 
 function devSetPassword_(dev, input) {
   var next = String(input.next || '');
-  if (next.length < 8) throw new Error('كلمة المرور الجديدة 8 أحرف على الأقل');
-  if (next !== String(input.confirm || next)) throw new Error('تأكيد كلمة المرور غير مطابق');
+  if (next.length < 8) throw new Error('The new password must be at least 8 characters');
+  if (next !== String(input.confirm || next)) throw new Error('Password confirmation does not match');
 
   var p = platform_();
   var rec = null;
   for (var i = 0; i < p.developers.length; i++) if (p.developers[i].id === dev.id) rec = p.developers[i];
-  if (!rec) throw new Error('الحساب غير موجود');
+  if (!rec) throw new Error('Account not found');
 
   if (rec.pw) {
-    if (hashPw_(String(input.current || ''), rec.pw.salt) !== rec.pw.hash) {
-      throw new Error('كلمة المرور الحالية غير صحيحة');
+    if (rec.via !== 'google' && hashPw_(String(input.current || ''), rec.pw.salt) !== rec.pw.hash) {
+      throw new Error('Current password is incorrect');
     }
   }
   var salt = uuid_();
-  rec.pw = { salt: salt, hash: hashPw_(next, salt) };
+  rec.pw = { salt: salt, hash: hashPw_(next, salt) }; rec.via = 'password';
   rec.sessAt = Date.now();
   rec.updatedAt = now_();
   platformSave_(p);
-  return { token: devToken_(rec), profile: devProfile_(rec), note: 'تم تحديث كلمة المرور' };
+  return { token: devToken_(rec), profile: devProfile_(rec), note: 'Password updated' };
 }
 
 function devLogoutEverywhere_(dev) {
@@ -291,26 +296,26 @@ function devLogoutEverywhere_(dev) {
     if (p.developers[i].id === dev.id) {
       p.developers[i].sessAt = Date.now();
       platformSave_(p);
-      return { ok: true, note: 'تم إنهاء كل الجلسات' };
+      return { ok: true, note: 'All sessions ended' };
     }
   }
-  throw new Error('الحساب غير موجود');
+  throw new Error('Account not found');
 }
 
 function devDeleteAccount_(dev, input) {
   var p = platform_();
   var idx = -1;
   for (var i = 0; i < p.developers.length; i++) if (p.developers[i].id === dev.id) idx = i;
-  if (idx < 0) throw new Error('الحساب غير موجود');
+  if (idx < 0) throw new Error('Account not found');
   var rec = p.developers[idx];
 
   if (rec.pw) {
     if (hashPw_(String(input.password || ''), rec.pw.salt) !== rec.pw.hash) {
-      throw new Error('كلمة المرور غير صحيحة');
+      throw new Error('Incorrect password');
     }
   }
   if (String(input.confirm || '').trim().toLowerCase() !== String(rec.email).toLowerCase()) {
-    throw new Error('اكتب بريد الحساب للتأكيد');
+    throw new Error('Type the account email to confirm');
   }
 
   var owned = projectsAll_().filter(function (x) { return x.owner === dev.id; });

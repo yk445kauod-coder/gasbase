@@ -14,16 +14,43 @@ var CACHE_TTL_ID = 900;  /* folder / file ids */
 
 function cache_() { try { return CacheService.getScriptCache(); } catch (e) { return null; } }
 
+/* CacheService caps a value at ~100 KB, so large payloads used to be silently
+   skipped and re-read from Drive on every request. Split them across numbered
+   keys; the '#n' marker says how many chunks to reassemble. */
+var CACHE_CHUNK = 90000;
+
 function cacheGet_(key) {
   var c = cache_(); if (!c) return null;
-  try { var v = c.get(key); return v === null ? null : JSON.parse(v); } catch (e) { return null; }
+  try {
+    var n = c.get(key + '#n');
+    if (n) {
+      var parts = [];
+      for (var i = 0; i < Number(n); i++) {
+        var part = c.get(key + '#' + i);
+        if (part === null) return null;
+        parts.push(part);
+      }
+      return JSON.parse(parts.join(''));
+    }
+    var v = c.get(key);
+    return v === null ? null : JSON.parse(v);
+  } catch (e) { return null; }
 }
 
 function cachePut_(key, val, ttl) {
   var c = cache_(); if (!c) return;
   try {
     var s = JSON.stringify(val);
-    if (s.length < 95000) c.put(key, s, ttl || CACHE_TTL);
+    var t = ttl || CACHE_TTL;
+    if (s.length < CACHE_CHUNK) {
+      c.put(key, s, t);
+      try { c.remove(key + '#n'); } catch (e) { /* no chunks to clear */ }
+      return;
+    }
+    var n = Math.ceil(s.length / CACHE_CHUNK);
+    for (var i = 0; i < n; i++) c.put(key + '#' + i, s.substr(i * CACHE_CHUNK, CACHE_CHUNK), t);
+    c.put(key + '#n', String(n), t);
+    try { c.remove(key); } catch (e) { /* nothing single-keyed */ }
   } catch (e) {}
 }
 
@@ -43,32 +70,40 @@ function idxDel_(key) {
   try { PropertiesService.getUserProperties().deleteProperty('mb_id_' + key); } catch (e) {}
 }
 
+/* Drive lookups are the expensive part of every action and one request resolves
+   the same folder/file several times. Memoise per execution: the script
+   instance is fresh for each request. */
+var FOLDER_MEMO_ = {};
+var FILE_MEMO_ = {};
+
 function dirIn_(parent, name) {
   var key = 'd:' + parent.getId() + ':' + name;
+  if (FOLDER_MEMO_[key]) return FOLDER_MEMO_[key];
   var id = cacheGet_(key) || idxGet_(key);
   if (id) {
     try {
       var found = DRV.getFolderById(id);
-      if (!found.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return found; }
+      if (!found.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return (FOLDER_MEMO_[key] = found); }
     } catch (e) { /* stale id */ }
     idxDel_(key); cacheDrop_(key);
   }
   /* a lost cache/index entry must not create a second folder with the same
      name: look first, create only when nothing is there */
   var hit = findDir_(parent, name);
-  if (hit) { idxSet_(key, hit.getId()); cachePut_(key, hit.getId(), CACHE_TTL_ID); return hit; }
+  if (hit) { idxSet_(key, hit.getId()); cachePut_(key, hit.getId(), CACHE_TTL_ID); return (FOLDER_MEMO_[key] = hit); }
   var made = parent.createFolder(name);
   idxSet_(key, made.getId()); cachePut_(key, made.getId(), CACHE_TTL_ID);
-  return made;
+  return (FOLDER_MEMO_[key] = made);
 }
 
 function fileIn_(folder, name, create) {
   var key = 'fid:' + folder.getId() + ':' + name;
+  if (FILE_MEMO_[key]) return FILE_MEMO_[key];
   var id = cacheGet_(key) || idxGet_(key);
   if (id) {
     try {
       var found = DRV.getFileById(id);
-      if (!found.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return found; }
+      if (!found.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return (FILE_MEMO_[key] = found); }
     } catch (e) { /* stale id */ }
     idxDel_(key); cacheDrop_(key); cacheDrop_('j:' + folder.getId() + ':' + name);
   }
@@ -83,10 +118,10 @@ function fileIn_(folder, name, create) {
     try { size = f.getSize(); } catch (e) {}
     if (size > bestSize) { best = f; bestSize = size; }
   }
-  if (best) { idxSet_(key, best.getId()); cachePut_(key, best.getId(), CACHE_TTL_ID); return best; }
+  if (best) { idxSet_(key, best.getId()); cachePut_(key, best.getId(), CACHE_TTL_ID); return (FILE_MEMO_[key] = best); }
   var made = create();
   idxSet_(key, made.getId()); cachePut_(key, made.getId(), CACHE_TTL_ID);
-  return made;
+  return (FILE_MEMO_[key] = made);
 }
 
 function root_() {
@@ -203,6 +238,8 @@ function jsonFile_(folder, name, def) {
 
 function readJson_(folder, name, def) {
   var key = 'j:' + folder.getId() + ':' + name;
+  var pend = PENDING_[key];
+  if (pend) return pend.obj;
   var hit = cacheGet_(key);
   if (hit !== null) return hit;
   var f = jsonFile_(folder, name, def);
@@ -223,12 +260,58 @@ function readJson_(folder, name, def) {
   return val;
 }
 
+/* LockService locks are not reentrant: a write nested inside an already locked
+   action used to wait the full timeout and then run unlocked. These helpers
+   keep one acquisition per execution. */
+var LOCK_HELD_ = false;
+
+function lockAcquire_(ms) {
+  if (LOCK_HELD_) return null;
+  try {
+    var l = LockService.getScriptLock();
+    l.waitLock(ms || 15000);
+    LOCK_HELD_ = true;
+    return l;
+  } catch (e) {
+    return null;
+  }
+}
+
+function lockRelease_(l) {
+  if (!l) return;
+  LOCK_HELD_ = false;
+  try { l.releaseLock(); } catch (e) { /* already released */ }
+}
+
+/* Writes are buffered for the duration of one execution and flushed once, so
+   several writes to the same file cost a single Drive round trip. Readers see
+   the buffered value, and flushWrites_ runs from reply_/api even on error. */
+var PENDING_ = {};
+
 function writeJson_(folder, name, obj) {
-  var f = jsonFile_(folder, name, obj);
-  try { if (f.getName() !== name) f.setName(name); } catch (e) { /* rename best effort */ }
-  f.setContent(JSON.stringify(obj));
-  cachePut_('j:' + folder.getId() + ':' + name, obj);
+  var key = 'j:' + folder.getId() + ':' + name;
+  PENDING_[key] = { folder: folder, name: name, obj: obj };
+  cachePut_(key, obj);
   return obj;
+}
+
+function flushWrites_() {
+  var keys = Object.keys(PENDING_);
+  if (!keys.length) return 0;
+  var batch = PENDING_;
+  PENDING_ = {};
+  var lock = lockAcquire_(15000);
+  try {
+    for (var i = 0; i < keys.length; i++) {
+      var w = batch[keys[i]];
+      var f = jsonFile_(w.folder, w.name, w.obj);
+      try { if (f.getName() !== w.name) f.setName(w.name); } catch (e) { /* rename best effort */ }
+      f.setContent(JSON.stringify(w.obj));
+    }
+  } finally {
+    lockRelease_(lock);
+  }
+  return keys.length;
 }
 
 /** Drops a JSON file and every cached handle to it, so it cannot resurrect. */

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Push gasBase sources to Apps Script and redeploy the web app."""
 import json
-import sys, os, time, urllib.request, urllib.parse, urllib.error
+import sys, os, time, subprocess, urllib.request, urllib.parse, urllib.error
 
 ENV = '/workspace/.secrets/gasbase.env'
 TOK = '/workspace/.secrets/gas_token.json'
@@ -68,37 +68,115 @@ def call(method, url, body, tok):
             return ex.code, {'raw': raw[:300]}
 
 
+def content_hash(files):
+    """Fingerprint of what we are about to push. Apps Script caps a project at
+    200 versions, so an unchanged push must not burn one."""
+    import hashlib
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f['name'].encode())
+        h.update(b'\0')
+        h.update(f['source'].encode())
+    return h.hexdigest()[:32]
+
+
 def main():
     e = env()
     tok = token()
     sid, dep = e['GAS_SCRIPT_ID'], e['GAS_DEPLOYMENT_ID']
-    files = [{'name': 'appsscript', 'type': 'JSON', 'source': open(os.path.join(D, 'appsscript.json')).read()}]
-    for name, path in JS:
-        files.append({'name': name, 'type': 'SERVER_JS', 'source': open(os.path.join(D, path)).read()})
-    for name, path in HTML:
-        files.append({'name': name, 'type': 'HTML', 'source': open(os.path.join(D, path)).read()})
-    st, res = call('PUT', 'https://script.googleapis.com/v1/projects/%s/content' % sid, {'files': files}, tok)
-    print('PUSH', st, len(res.get('files', [])) if st == 200 else str(res)[:300])
-    if st != 200:
+    def build_files(execute_as=None):
+        manifest = open(os.path.join(D, 'appsscript.json')).read()
+        if execute_as:
+            m = json.loads(manifest)
+            m['webapp'] = {'executeAs': execute_as, 'access': 'ANYONE_ANONYMOUS'}
+            manifest = json.dumps(m, indent=2)
+        out = [{'name': 'appsscript', 'type': 'JSON', 'source': manifest}]
+        for name, path in JS:
+            out.append({'name': name, 'type': 'SERVER_JS', 'source': open(os.path.join(D, path)).read()})
+        for name, path in HTML:
+            out.append({'name': name, 'type': 'HTML', 'source': open(os.path.join(D, path)).read()})
+        return out
+
+    def push(execute_as=None):
+        files = build_files(execute_as)
+        st, res = call('PUT', 'https://script.googleapis.com/v1/projects/%s/content' % sid,
+                       {'files': files}, tok)
+        print('PUSH', st, len(res.get('files', [])) if st == 200 else str(res)[:300])
+        return st == 200, files
+
+    def deployed_version(dep_id):
+        st, d = call('GET', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, dep_id), None, tok)
+        return d.get('deploymentConfig', {}).get('versionNumber') if st == 200 else None
+
+    def version():
+        st, ver = call('POST', 'https://script.googleapis.com/v1/projects/%s/versions' % sid,
+                       {'description': 'gasBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
+        print('VERSION', st, ver.get('versionNumber'))
+        return ver.get('versionNumber')
+    # fail fast: the same sources run in Node against an in-memory Drive
+    smoke = subprocess.run(['node', os.path.join(D, 'test', 'smoke.js')],
+                           capture_output=True, text=True)
+    print(smoke.stdout.strip())
+    if smoke.returncode != 0:
+        print('SMOKE FAILED — not deploying')
         raise SystemExit(1)
-    st2, ver = call('POST', 'https://script.googleapis.com/v1/projects/%s/versions' % sid,
-                    {'description': 'gasBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
-    print('VERSION', st2, ver.get('versionNumber'))
+
+    # the console is one inline script: a syntax error blanks the whole UI
+    import re as _re, tempfile as _tf
+    html = open(os.path.join(D, 'App.html'), encoding='utf-8').read()
+    for block in _re.findall(r'<script[^>]*>(.*?)</script>', html, _re.S):
+        if not block.strip():
+            continue
+        tmp = _tf.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8')
+        tmp.write(block); tmp.close()
+        chk = subprocess.run(['node', '--check', tmp.name], capture_output=True, text=True)
+        os.unlink(tmp.name)
+        if chk.returncode:
+            print('APP.HTML SYNTAX ERROR:', chk.stderr[:400])
+            raise SystemExit(1)
+
+    edge_id = e.get('GAS_EDGE_DEPLOYMENT_ID')
+    if '--edge-only' in sys.argv:
+        # The public worker calls a deployment that must run as the owner. Pushing
+        # the manifest that says so, cutting a version, updating only that
+        # deployment, then restoring the console manifest keeps the two apart.
+        h = content_hash(build_files('USER_DEPLOYING'))
+        if e.get('LAST_EDGE_HASH') == h and str(deployed_version(edge_id)) == str(e.get('LAST_EDGE_VERSION')):
+            print('EDGE skipped — unchanged since v%s' % e.get('LAST_EDGE_VERSION'))
+            return
+        ok, _ = push('USER_DEPLOYING')
+        if not ok:
+            raise SystemExit(1)
+        vnum = version()
+        st4, out4 = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, edge_id),
+                         {'deploymentConfig': {'scriptId': sid, 'versionNumber': vnum,
+                                               'manifestFileName': 'appsscript',
+                                               'description': 'gasBase edge (owner-run)'}}, tok)
+        print('EDGE', st4, out4.get('deploymentConfig', {}).get('versionNumber'))
+        e['LAST_EDGE_HASH'], e['LAST_EDGE_VERSION'] = h, str(vnum)
+        save(e)
+        push()
+        return
+
+    h = content_hash(build_files())
+    if e.get('LAST_HASH') == h and str(deployed_version(dep)) == str(e.get('LAST_VERSION')):
+        print('VERSION skipped — unchanged since v%s (no new version burned)' % e.get('LAST_VERSION'))
+        return
+    ok, _ = push()
+    if not ok:
+        raise SystemExit(1)
+    vnum = version()
     st3, out = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, dep),
-                    {'deploymentConfig': {'scriptId': sid, 'versionNumber': ver['versionNumber'],
+                    {'deploymentConfig': {'scriptId': sid, 'versionNumber': vnum,
                                           'manifestFileName': 'appsscript', 'description': 'gasBase'}}, tok)
     print('DEPLOY', st3, out.get('deploymentConfig', {}).get('versionNumber'))
+    e['LAST_HASH'], e['LAST_VERSION'] = h, str(vnum)
+    save(e)
 
     # Updating a deployment through the API re-applies the manifest webapp block,
     # which resets a UI-managed "execute as owner" deployment. Only touch the edge
     # on purpose: python3 deploy.py --edge
-    edge = e.get('GAS_EDGE_DEPLOYMENT_ID') if '--edge' in sys.argv else None
-    if edge:
-        st4, out4 = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, edge),
-                         {'deploymentConfig': {'scriptId': sid, 'versionNumber': ver['versionNumber'],
-                                               'manifestFileName': 'appsscript',
-                                               'description': 'gasBase edge (owner-run)'}}, tok)
-        print('EDGE', st4, out4.get('deploymentConfig', {}).get('versionNumber'))
+
 
 
 if __name__ == '__main__':

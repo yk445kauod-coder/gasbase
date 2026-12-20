@@ -854,8 +854,7 @@ function sqlRun_(pid, sql, ctx) {
       return created;
     },
     update: function (name, match, patchFn) {
-      var lock = LockService.getScriptLock();
-      lock.waitLock(30000);
+      var lock = lockAcquire_(30000);
       try {
         var rows = tableRows_(pid, name), changed = [];
         rows = rows.map(function (r) {
@@ -875,11 +874,10 @@ function sqlRun_(pid, sql, ctx) {
         }
         cache[name] = rows;
         return changed;
-      } finally { lock.releaseLock(); }
+      } finally { lockRelease_(lock); }
     },
     delete: function (name, match) {
-      var lock = LockService.getScriptLock();
-      lock.waitLock(30000);
+      var lock = lockAcquire_(30000);
       try {
         var rows = tableRows_(pid, name), removed = [];
         var kept = rows.filter(function (r) {
@@ -893,7 +891,7 @@ function sqlRun_(pid, sql, ctx) {
         }
         cache[name] = kept;
         return removed;
-      } finally { lock.releaseLock(); }
+      } finally { lockRelease_(lock); }
     },
     actor: function () { return actorOf_(ctx); }
   };
