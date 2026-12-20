@@ -1517,6 +1517,19 @@ function TablesPage({ ctx }) {
   </div>`;
 }
 
+/* Page shell: a title, a one-line subtitle and the body. Nine pages rendered
+   <${Page} …> but no such component existed, so each of them failed with
+   "Page is not defined" and showed the error card instead. */
+function Page({ title, sub, children }) {
+  return html`<div className='p-4 md:p-6 max-w-[1180px] mx-auto'>
+    <div className='mb-4'>
+      <h2 className='font-display font-extrabold text-[18px] md:text-[20px] tracking-tight leading-tight'>${title}</h2>
+      ${sub ? html`<p className='text-[12.5px] text-muted mt-1 leading-relaxed'>${sub}</p>` : null}
+    </div>
+    ${children}
+  </div>`;
+}
+
 function SqlPage({ ctx }) {
   const first = (ctx.tables[0] && ctx.tables[0].name) || '';
   const [q, setQ] = useState(first ? 'select * from ' + first + ' limit 20;' : '');
@@ -2725,6 +2738,110 @@ fetch(URL_, { method:'POST', headers:{'Content-Type':'application/json'},
     (j.data ? j.data.rows : []).map(r => '<li>' + (r.title || r.id) + '</li>').join('') || '<li>No data</li>'; });
 \x3C/script></body></html>`;
 
+/* GitHub deploy state and handlers for the sites page: eight pieces of
+   state and eleven callbacks that nothing else on the page touches. */
+function useGithubDeploy(ctx, site, load, setBusy) {
+  const [gh, setGh] = useState({ repo: '', branch: 'main', root: '', site: 'default' });
+  const [ghOut, setGhOut] = useState('');
+  const [ghAuth, setGhAuth] = useState({ connected: false, login: '' });
+  const [ghTok, setGhTok] = useState('');
+  const [ghRepos, setGhRepos] = useState([]);
+  const [ghBranches, setGhBranches] = useState([]);
+  const [ghQ, setGhQ] = useState('');
+  const [ghBusy, setGhBusy] = useState(false);
+
+  const ghCall = async (preview) => {
+  const payload = { site, repo: (gh.repo || '').trim(), branch: gh.branch || 'main', root: gh.root || '' };
+  return ctx.call(preview ? 'siteGithubPreview' : 'siteGithubDeploy', payload);
+  };
+  const ghStatus = async () => {
+  try {
+  const r = await ctx.call('siteGithubStatus', {});
+  setGhAuth(r || { connected: false });
+  if (r && r.connected) ghReposLoad();
+  } catch (e) { setGhAuth({ connected: false }); }
+  };
+  const ghReposLoad = async (page) => {
+  try {
+  const r = await ctx.call('siteGithubRepos', { page: page || 1 });
+  setGhRepos((r && r.repos) || []);
+  } catch (e) { setGhRepos([]); }
+  };
+  const ghConnect = async () => {
+  if (!ghTok.trim()) return ctx.toast('Paste a GitHub token', 'err');
+  setGhBusy(true);
+  try {
+  const r = await ctx.call('siteGithubConnect', { pat: ghTok.trim() });
+  setGhAuth(r || { connected: true });
+  setGhTok('');
+  ctx.toast('Connected as @' + ((r && r.login) || 'github'));
+  ghReposLoad();
+  } catch (e) { /* call() already toasted */ } finally { setGhBusy(false); }
+  };
+  const ghDisconnect = async () => {
+  try {
+  await ctx.call('siteGithubDisconnect', {});
+  setGhAuth({ connected: false }); setGhRepos([]); setGhBranches([]);
+  ctx.toast('Disconnected');
+  } catch (e) { /* toasted */ }
+  };
+  const ghPickRepo = async (full) => {
+  setGh(g => ({ ...g, repo: full }));
+  setGhBranches([]);
+  try {
+  const r = await ctx.call('siteGithubBranches', { repo: full });
+  setGhBranches((r && r.branches) || []);
+  setGh(g => ({ ...g, repo: full, branch: (r && r.default) || 'main' }));
+  } catch (e) { /* toasted */ }
+  };
+  useEffect(() => { if (ctx.project) ghStatus(); }, [ctx.project && ctx.project.id]);
+  const ghPreview = async () => {
+  setBusy(true); setGhOut('');
+  try {
+  const r = await ghCall(true);
+  setGhOut('Repository: ' + r.repo + '@' + r.branch + '\n' +
+  'Framework: ' + r.framework + '\n' +
+  'Files: ' + (r.total != null ? r.total : (r.files || []).length) + '\n' +
+  (r.files || []).slice(0, 12).join('\n'));
+  } catch (e) { setGhOut(String(e.message || e)); } finally { setBusy(false); }
+  };
+  const ghDeploy = async () => {
+  setBusy(true); setGhOut('Downloading and deploying…');
+  try {
+  const r = await ghCall(false);
+  const n = Array.isArray(r.files) ? r.files.length : (r.files || 0);
+  let warn = '';
+  try {
+  const fl = await ctx.call('siteFiles', { site });
+  if (!(fl || []).some(f => f.path === 'index.html')) {
+  warn = 'No index.html in this deploy — the site will open blank. Pick the folder that holds your built index.html.';
+  }
+  } catch (e) { /* the deploy result already tells the story */ }
+  setGhOut('Deployed ✓ ' + n + ' files · ' + Math.round((r.bytes || 0) / 1024) + ' KB\n' +
+  'Framework: ' + (r.framework || 'static') + (r.mode ? ' · mode: ' + r.mode : '') + '\n' +
+  'commit: ' + (r.commit || '—') + '\n' + (r.url || '') +
+  (warn ? '\n\n⚠ ' + warn : ''));
+  ctx.toast('Deployed from GitHub');
+  load();
+  } catch (e) { setGhOut(String(e.message || e)); } finally { setBusy(false); }
+  };
+  const ghSync = ghDeploy;
+  const ghPreviewBuild = async () => {
+  setBusy(true); setGhOut('Building a preview channel…');
+  try {
+  const r = await ctx.call('sitePreview', { site, repo: gh.repo, branch: gh.branch, root: gh.root });
+  setGhOut('Preview ready ✓ ' + r.files + ' files · ' + r.framework + '\n' + r.url +
+  '\nexpires ' + new Date(r.expires).toLocaleString());
+  ctx.toast('Preview channel ready');
+  } catch (e) { setGhOut(String(e.message || e)); } finally { setBusy(false); }
+  };
+
+  return { gh, setGh, ghOut, setGhOut, ghAuth, setGhAuth, ghTok, setGhTok,
+           ghRepos, setGhRepos, ghBranches, setGhBranches, ghQ, setGhQ, ghBusy, setGhBusy,
+           ghCall, ghStatus, ghReposLoad, ghConnect, ghDisconnect, ghPickRepo,
+           ghPreview, ghDeploy, ghSync, ghPreviewBuild };
+}
+
 function SitesPage({ ctx }) {
   const [tab, setTab] = useState('overview');
   const [cfg, setCfg] = useState(null);
@@ -2752,14 +2869,6 @@ function SitesPage({ ctx }) {
   const [fnTriggers, setFnTriggers] = useState(null);
   const [fnTest, setFnTest] = useState({ method: 'GET', path: '', body: '' });
   const [fnLogs, setFnLogs] = useState([]);
-  const [gh, setGh] = useState({ repo: '', branch: 'main', root: '', site: 'default' });
-  const [ghOut, setGhOut] = useState('');
-  const [ghAuth, setGhAuth] = useState({ connected: false, login: '' });
-  const [ghTok, setGhTok] = useState('');
-  const [ghRepos, setGhRepos] = useState([]);
-  const [ghBranches, setGhBranches] = useState([]);
-  const [ghQ, setGhQ] = useState('');
-  const [ghBusy, setGhBusy] = useState(false);
   const [dom, setDom] = useState({ domain: '', target: 'gasbase.pages.dev', verified: false });
   const [domBusy, setDomBusy] = useState(false);
   const [hook, setHook] = useState(null);
@@ -2785,6 +2894,11 @@ function SitesPage({ ctx }) {
     } catch (e) { /* surfaced by call */ }
   }, [ctx.token, ctx.project]);
   useEffect(() => { load(); }, []);
+  const ghx = useGithubDeploy(ctx, site, load, setBusy);
+  const { gh, setGh, ghOut, setGhOut, ghAuth, setGhAuth, ghTok, setGhTok,
+          ghRepos, setGhRepos, ghBranches, setGhBranches, ghQ, setGhQ, ghBusy, setGhBusy,
+          ghCall, ghStatus, ghReposLoad, ghConnect, ghDisconnect, ghPickRepo,
+          ghPreview, ghDeploy, ghSync, ghPreviewBuild } = ghx;
 
   const publishText = async () => {
     if (!code.trim()) return ctx.toast('The page is empty', 'err');
@@ -2935,10 +3049,6 @@ function SitesPage({ ctx }) {
   };
 
   // The backend pulls the repo as one zipball with the project token.
-  const ghCall = async (preview) => {
-    const payload = { site, repo: (gh.repo || '').trim(), branch: gh.branch || 'main', root: gh.root || '' };
-    return ctx.call(preview ? 'siteGithubPreview' : 'siteGithubDeploy', payload);
-  };
 
   const domSave = async () => {
     setDomBusy(true);
@@ -2982,90 +3092,9 @@ function SitesPage({ ctx }) {
     } catch (e) { /* call() already toasted */ } finally { setHookBusy(false); }
   };
 
-  const ghStatus = async () => {
-    try {
-      const r = await ctx.call('siteGithubStatus', {});
-      setGhAuth(r || { connected: false });
-      if (r && r.connected) ghReposLoad();
-    } catch (e) { setGhAuth({ connected: false }); }
-  };
-  const ghReposLoad = async (page) => {
-    try {
-      const r = await ctx.call('siteGithubRepos', { page: page || 1 });
-      setGhRepos((r && r.repos) || []);
-    } catch (e) { setGhRepos([]); }
-  };
-  const ghConnect = async () => {
-    if (!ghTok.trim()) return ctx.toast('Paste a GitHub token', 'err');
-    setGhBusy(true);
-    try {
-      const r = await ctx.call('siteGithubConnect', { pat: ghTok.trim() });
-      setGhAuth(r || { connected: true });
-      setGhTok('');
-      ctx.toast('Connected as @' + ((r && r.login) || 'github'));
-      ghReposLoad();
-    } catch (e) { /* call() already toasted */ } finally { setGhBusy(false); }
-  };
-  const ghDisconnect = async () => {
-    try {
-      await ctx.call('siteGithubDisconnect', {});
-      setGhAuth({ connected: false }); setGhRepos([]); setGhBranches([]);
-      ctx.toast('Disconnected');
-    } catch (e) { /* toasted */ }
-  };
-  const ghPickRepo = async (full) => {
-    setGh(g => ({ ...g, repo: full }));
-    setGhBranches([]);
-    try {
-      const r = await ctx.call('siteGithubBranches', { repo: full });
-      setGhBranches((r && r.branches) || []);
-      setGh(g => ({ ...g, repo: full, branch: (r && r.default) || 'main' }));
-    } catch (e) { /* toasted */ }
-  };
-  useEffect(() => { if (ctx.project) ghStatus(); }, [ctx.project && ctx.project.id]);
 
-  const ghPreview = async () => {
-    setBusy(true); setGhOut('');
-    try {
-      const r = await ghCall(true);
-      setGhOut('Repository: ' + r.repo + '@' + r.branch + '\n' +
-        'Framework: ' + r.framework + '\n' +
-        'Files: ' + (r.total != null ? r.total : (r.files || []).length) + '\n' +
-        (r.files || []).slice(0, 12).join('\n'));
-    } catch (e) { setGhOut(String(e.message || e)); } finally { setBusy(false); }
-  };
 
-  const ghDeploy = async () => {
-    setBusy(true); setGhOut('Downloading and deploying…');
-    try {
-      const r = await ghCall(false);
-      const n = Array.isArray(r.files) ? r.files.length : (r.files || 0);
-      let warn = '';
-      try {
-        const fl = await ctx.call('siteFiles', { site });
-        if (!(fl || []).some(f => f.path === 'index.html')) {
-          warn = 'No index.html in this deploy — the site will open blank. Pick the folder that holds your built index.html.';
-        }
-      } catch (e) { /* the deploy result already tells the story */ }
-      setGhOut('Deployed ✓ ' + n + ' files · ' + Math.round((r.bytes || 0) / 1024) + ' KB\n' +
-        'Framework: ' + (r.framework || 'static') + (r.mode ? ' · mode: ' + r.mode : '') + '\n' +
-        'commit: ' + (r.commit || '—') + '\n' + (r.url || '') +
-        (warn ? '\n\n⚠ ' + warn : ''));
-      ctx.toast('Deployed from GitHub');
-      load();
-    } catch (e) { setGhOut(String(e.message || e)); } finally { setBusy(false); }
-  };
 
-  const ghSync = ghDeploy;
-  const ghPreviewBuild = async () => {
-    setBusy(true); setGhOut('Building a preview channel…');
-    try {
-      const r = await ctx.call('sitePreview', { site, repo: gh.repo, branch: gh.branch, root: gh.root });
-      setGhOut('Preview ready ✓ ' + r.files + ' files · ' + r.framework + '\n' + r.url +
-        '\nexpires ' + new Date(r.expires).toLocaleString());
-      ctx.toast('Preview channel ready');
-    } catch (e) { setGhOut(String(e.message || e)); } finally { setBusy(false); }
-  };
 
   const copy = (t) => { if (navigator.clipboard) navigator.clipboard.writeText(t); ctx.toast('Copied'); };
   const tabs = [
