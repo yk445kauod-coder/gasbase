@@ -9,7 +9,7 @@ function usersSave_(pid, box) { return writeJson_(sub_(projectFolder_(pid), 'aut
 
 function authSignup_(pid, email, password, meta) {
   var mail = String(email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) throw new Error('Invalid email');
+  if (!isEmail_(mail)) throw new Error('Invalid email');
   if (!password || String(password).length < 6) throw new Error('Password must be at least 6 characters');
   var box = usersBox_(pid);
   if (box.users.some(function (u) { return u.email === mail; })) throw new Error('Email already registered');

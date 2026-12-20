@@ -46,7 +46,7 @@ function oauthSet_(input) {
 /* find a developer by email, or create one without a password */
 function devUpsert_(email, name, provider) {
   email = String(email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email unavailable from the provider');
+  if (!isEmail_(email)) throw new Error('Email unavailable from the provider');
 
   var p = platform_();
   var dev = devFind_(p, email);

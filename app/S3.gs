@@ -14,15 +14,6 @@ var S3_BUCKET_RX = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
 
 function objectsDir_(pid) { return sub_(projectFolder_(pid), 'objects'); }
 function bucketDir_(pid, bucket) { return sub_(objectsDir_(pid), bucket); }
-function bucketIndexFile_(pid, bucket) { return sub_(bucketDir_(pid, bucket), '_index.json'); }
-
-function s3BucketCheck_(name) {
-  var b = String(name || '').trim().toLowerCase();
-  if (!S3_BUCKET_RX.test(b)) {
-    throw new Error('Invalid bucket name "' + name + '": 3-63 chars, lowercase letters, digits, dots, dashes, underscores');
-  }
-  return b;
-}
 
 function s3IndexRead_(pid, bucket) {
   return readJson_(bucketDir_(pid, bucket), '_index.json', { keys: {}, updated: null });

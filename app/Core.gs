@@ -431,6 +431,20 @@ function callerEmail_() {
   return active;
 }
 
+/* One email rule. It was copied into Auth.gs, OAuth.gs and twice into
+   Platform.gs, so changing it meant finding all four. */
+function isEmail_(mail) {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(mail || '').trim());
+}
+
+/* One spelling per access policy. The same set used to be written as both
+   ['service','dev'] and ['dev','service'], which read like two different rules. */
+var ROLES_DEV = ['dev'];
+var ROLES_SERVICE = ['service'];
+var ROLES_DEV_SERVICE = ['dev', 'service'];
+var ROLES_DEV_SERVICE_USER = ['dev', 'service', 'user'];
+var ROLES_PUBLIC = ['dev', 'service', 'user', 'anon'];
+
 function need_(ctx, levels) {
   if (levels.indexOf(ctx.role) < 0) {
     throw new Error('Forbidden: requires ' + levels.join('/') + ' (got ' + ctx.role + ')');

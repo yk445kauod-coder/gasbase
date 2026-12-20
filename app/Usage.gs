@@ -27,7 +27,8 @@ function projectUsage_(pid) {
   };
 }
 
-function devUsage_(devId) {
+/* Takes the developer id; the full usage breakdown for the profile page. */
+function devUsageStats_(devId) {
   var total = { projects: 0, tables: 0, rows: 0, files: 0, bytes: 0 };
   var list = (projectsAll_() || []).filter(function (p) { return p.owner === devId; });
   total.projects = list.length;

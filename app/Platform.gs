@@ -71,7 +71,7 @@ function devCreate_(input) {
   var email = String(input.email || '').trim().toLowerCase();
   var plan = PLANS[input.plan] ? input.plan : 'free';
   if (!name) throw new Error('Developer name is required');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Invalid email');
+  if (!isEmail_(email)) throw new Error('Invalid email');
   if (String(input.password || '').length < 8) throw new Error('Password must be at least 8 characters');
 
   var p = platform_();
@@ -130,7 +130,8 @@ function devFromToken_(token) {
   return null;
 }
 
-function devUsage_(dev) {
+/* Takes the developer object; only what the quota check needs. */
+function devUsageQuota_(dev) {
   var list = projectsAll_().filter(function (x) { return x.owner === dev.id; });
   var rows = 0;
   list.forEach(function (pr) {
@@ -145,7 +146,7 @@ function devUsage_(dev) {
 }
 
 function devQuota_(dev) {
-  var used = devUsage_(dev);
+  var used = devUsageQuota_(dev);
   var lim = planOf_(dev);
   if (used.projects >= lim.projects) {
     throw new Error('You reached the project limit of your plan ' + lim.label + ' (' + lim.projects + ')');
@@ -168,27 +169,7 @@ function cfConfigured_() {
   return !!(c.account && c.token && c.namespace);
 }
 
-function cfKvPut_(key, value) {
-  var c = cfCfg_();
-  if (!cfConfigured_()) throw new Error('The edge is not configured: add the Cloudflare keys in the platform settings');
-  var res = UrlFetchApp.fetch(
-    'https://api.cloudflare.com/client/v4/accounts/' + c.account + '/storage/kv/namespaces/' + c.namespace + '/values/' + encodeURIComponent(key),
-    {
-      method: 'put', contentType: 'text/plain', payload: value, muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + c.token }
-    });
-  if (res.getResponseCode() >= 300) throw new Error('Cloudflare: ' + res.getContentText().slice(0, 200));
-  return true;
-}
 
-function cfKvDelete_(key) {
-  var c = cfCfg_();
-  if (!cfConfigured_()) return false;
-  var res = UrlFetchApp.fetch(
-    'https://api.cloudflare.com/client/v4/accounts/' + c.account + '/storage/kv/namespaces/' + c.namespace + '/values/' + encodeURIComponent(key),
-    { method: 'delete', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + c.token } });
-  return res.getResponseCode() < 300;
-}
 
 function signupEnabled_() {
   return props_().getProperty('SIGNUP') !== 'off';
@@ -233,7 +214,7 @@ function devById_(id) {
 }
 
 function devProfile_(dev) {
-  var usage = devUsage_(dev);
+  var usage = devUsageStats_(dev.id);
   var projects = projectsAll_().filter(function (x) { return x.owner === dev.id; });
   var tables = 0;
   projects.forEach(function (pr) {
@@ -250,7 +231,7 @@ function devUpdate_(dev, input) {
   var name = String(input.name || '').trim();
   var email = String(input.email || '').trim().toLowerCase();
   if (name.length < 2) throw new Error('Name is too short');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Invalid email');
+  if (!isEmail_(email)) throw new Error('Invalid email');
 
   var p = platform_();
   var clash = devFind_(p, email);

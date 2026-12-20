@@ -339,9 +339,6 @@ function sitePublicEnv_(pid, name) {
 
 /* ---------------- bindings ---------------- */
 
-function siteBindings_(pid, name) {
-  return siteCfg_(pid, name).site.bindings;
-}
 
 function siteBindingSet_(pid, input) {
   var cfg = siteCfg_(pid, input.site);
@@ -775,9 +772,6 @@ function siteFnEnvParse_(raw) {
   return out;
 }
 
-function siteFnEnvText_(env) {
-  return Object.keys(env || {}).map(function (k) { return k + '=' + env[k]; }).join('\n');
-}
 
 /* One time trigger runs every scheduled function; created only when needed. */
 function siteCronSync_(hosting) {
