@@ -335,6 +335,57 @@ const actions = {
     return { deleted: 1 };
   },
 
+  /* ---------------- realtime ---------------- */
+
+  /* A long poll. Apps Script could not hold a socket; neither can a plain
+     Worker, so the shape stays the same and the cost does not: the change log
+     is re-read on a backoff that grows to 5s instead of every 600ms. */
+  async rtPoll(env, p, pid, ctx) {
+    const since = Number(p.since || p.cursor || 0);
+    const tables = p.tables ? String(p.tables).split(',').map(slug) : null;
+    const waitMs = Math.min(Math.max(Number(p.wait || 20), 1), 25) * 1000;
+    const t0 = Date.now();
+    let tick = 600;
+    let box = await events(env, pid);
+    for (;;) {
+      let out = (box.log || []).filter((e) => e.seq > since);
+      if (tables) out = out.filter((e) => tables.indexOf(e.table) !== -1);
+      if (out.length) return { events: out, cursor: box.seq || 0, waited: Date.now() - t0, timedOut: false };
+      if (Date.now() - t0 >= waitMs) return { events: [], cursor: box.seq || 0, waited: Date.now() - t0, timedOut: true };
+      await new Promise((r) => setTimeout(r, tick));
+      tick = Math.min(Math.round(tick * 1.6), 5000);
+      box = await events(env, pid);
+    }
+  },
+
+  async rtHistory(env, p, pid) {
+    const box = await events(env, pid);
+    const since = Number(p.since || 0);
+    const tables = p.tables ? String(p.tables).split(',').map(slug) : null;
+    let out = (box.log || []).filter((e) => e.seq > since);
+    if (tables) out = out.filter((e) => tables.indexOf(e.table) !== -1);
+    return { events: out, cursor: box.seq || 0 };
+  },
+
+  /* ---------------- migration ---------------- */
+
+  /* Projects written before ownership existed carry no owner, which let any
+     signed-in caller through. This assigns the strays to the calling dev. */
+  async claimProjects(env, p, pid, ctx) {
+    if (!ctx) throw fail('Not signed in', 401);
+    if (ctx.role !== 'dev') throw fail('Only a dev can claim projects', 403);
+    const root = await readDoc(env, '_root', 'projects.json', { projects: [] });
+    let claimed = 0;
+    root.projects.forEach((pr) => {
+      if (!pr.owner) {
+        pr.owner = ctx.userId;
+        claimed++;
+      }
+    });
+    await writeDoc(env, '_root', 'projects.json', root);
+    return { claimed, total: root.projects.length, owner: ctx.userId };
+  },
+
   async changes(env, p, pid) {
     const box = await events(env, pid);
     const since = Number(p.since || 0);
