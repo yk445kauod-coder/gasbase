@@ -142,6 +142,16 @@ async function tableRule(env, pid, table, which) {
   return t[which] || 'auth';
 }
 
+async function requireProject(env, pid, ctx) {
+  if (!ctx) throw fail('Not signed in', 401);
+  if (ctx.role === 'dev') return null;
+  const root = await readDoc(env, '_root', 'projects.json', { projects: [] });
+  const proj = root.projects.find((x) => x.id === pid);
+  if (!proj) throw fail('Unknown project', 404);
+  if (proj.owner && proj.owner !== ctx.userId) throw fail('That project is not yours', 403);
+  return proj;
+}
+
 const actions = {
   async health() {
     return { service: 'gasBase-edge', time: new Date().toISOString(), store: 'kv', runtime: 'workers' };
@@ -194,23 +204,30 @@ const actions = {
 
   /* ---------------- projects and tables ---------------- */
 
-  async projects(env) {
+  async projects(env, p, pid, ctx) {
+    if (!ctx) throw fail('Not signed in', 401);
     const root = await readDoc(env, '_root', 'projects.json', { projects: [] });
-    return root.projects;
+    if (ctx.role === 'dev') return root.projects;
+    return root.projects.filter((x) => !x.owner || x.owner === ctx.userId);
   },
 
-  async projectCreate(env, p) {
+  async projectCreate(env, p, pid, ctx) {
     const name = String(p.name || '').trim();
     if (!name) throw fail('Project name is required', 400);
     const root = await readDoc(env, '_root', 'projects.json', { projects: [] });
-    const proj = { id: uid('p'), name, createdAt: now() };
+    /* A fresh store has no account yet, so the first project has to be
+       creatable anonymously. After that the door closes. */
+    if (!ctx && root.bootstrapped) throw fail('Not signed in', 401);
+    const proj = { id: uid('p'), name, owner: ctx ? ctx.userId : 'bootstrap', createdAt: now() };
     root.projects.push(proj);
+    root.bootstrapped = true;
     await writeDoc(env, '_root', 'projects.json', root);
     await writeDoc(env, proj.id, 'schema.json', { tables: {} });
     return proj;
   },
 
-  async tables(env, p, pid) {
+  async tables(env, p, pid, ctx) {
+    await requireProject(env, pid, ctx);
     const s = await schema(env, pid);
     return Object.keys(s.tables).map((name) => ({
       name,
@@ -220,7 +237,8 @@ const actions = {
     }));
   },
 
-  async tableCreate(env, p, pid) {
+  async tableCreate(env, p, pid, ctx) {
+    await requireProject(env, pid, ctx);
     const name = slug(p.table || p.name);
     if (!name) throw fail('Table name is required', 400);
     const s = await schema(env, pid);
