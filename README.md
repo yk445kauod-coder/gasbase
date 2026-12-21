@@ -97,15 +97,33 @@ You need Node 18+, Python 3, and a Google account.
    GAS_DEPLOYMENT_ID=...
    ```
 
-5. **Deploy**
+5. **Authorise once** — this writes `gas_token.json` next to the env file:
 
    ```bash
    cd app
+   python3 oauth_relogin.py
+   ```
+
+   It prints an `AUTH_URL`. Open it, approve, and if the browser lands on a
+   `127.0.0.1:3000` page that will not load (expected — the listener is on the
+   machine that ran the script), copy the whole URL out of the address bar and
+   feed it back:
+
+   ```bash
+   python3 oauth_relogin.py --callback '<paste it>'
+   ```
+
+6. **Deploy**
+
+   ```bash
    python3 deploy.py     # smoke test, push, version, deploy
    ```
 
 `deploy.py` refuses to deploy if the 30 in-memory render checks or the 11
 backend checks fail, so a broken build cannot reach your users.
+
+Credentials are looked up in `.secrets/` beside the repo; set
+`GASBASE_SECRETS=/path/to/dir` to keep them somewhere else.
 
 Or click *Make a copy* on https://gasbase.pages.dev/start/.
 

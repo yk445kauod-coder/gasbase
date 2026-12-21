@@ -3,9 +3,31 @@
 import json
 import sys, os, time, subprocess, urllib.request, urllib.parse, urllib.error
 
-ENV = '/workspace/.secrets/gasbase.env'
-TOK = '/workspace/.secrets/gas_token.json'
 D = os.path.dirname(os.path.abspath(__file__))
+
+
+def secrets_dir():
+    """Find .secrets for this checkout.
+
+    The path used to be hardcoded to one machine, so a fresh clone failed with a
+    FileNotFoundError pointing at a directory the user never had. Order: the
+    GASBASE_SECRETS override, then .secrets beside the repo, then the legacy
+    location.
+    """
+    cands = []
+    if os.environ.get('GASBASE_SECRETS'):
+        cands.append(os.environ['GASBASE_SECRETS'])
+    cands.append(os.path.join(os.path.dirname(D), '.secrets'))
+    cands.append('/workspace/.secrets')
+    for c in cands:
+        if os.path.isdir(c):
+            return c
+    return cands[0] if os.environ.get('GASBASE_SECRETS') else cands[1]
+
+
+SECRETS = secrets_dir()
+ENV = os.path.join(SECRETS, 'gasbase.env')
+TOK = os.path.join(SECRETS, 'gas_token.json')
 
 # every .gs in the folder ships; a file left out here would be deleted from the
 # project by the full-content PUT below and break the deployed app.
