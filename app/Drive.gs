@@ -187,6 +187,10 @@ var DRV = (function () {
 
   var rest = {
     mode: 'rest',
+    /* Rebuild a folder handle from an id alone, with no network round trip.
+       Callers that already hold a verified id use this to stop spending a
+       UrlFetchApp call per request just to re-check the folder exists. */
+    fromMeta: function (m) { return folderObj(m); },
     Access: { ANYONE: 'anyone', ANYONE_WITH_LINK: 'anyone', DOMAIN_WITH_LINK: 'domain' },
     Permission: { VIEW: 'reader', EDIT: 'writer', COMMENT: 'commenter' },
     getFolderById: function (id) { return folderObj(meta(id)); },
@@ -208,6 +212,7 @@ var DRV = (function () {
     DriveApp.getRootFolder();
     return {
       mode: 'native',
+      fromMeta: function (m) { return DriveApp.getFolderById(m.id); },
       Access: {
         ANYONE: DriveApp.Access.ANYONE,
         ANYONE_WITH_LINK: DriveApp.Access.ANYONE_WITH_LINK,

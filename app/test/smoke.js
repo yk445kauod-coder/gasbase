@@ -77,6 +77,7 @@ const mockDrive = {
   Access: { ANYONE: 'anyone', ANYONE_WITH_LINK: 'anyone', DOMAIN_WITH_LINK: 'domain' },
   Permission: { VIEW: 'reader', EDIT: 'writer', COMMENT: 'commenter' },
   getFolderById: id => { const f = files.get(id); if (!f) throw new Error('Drive 404 ' + id); return folderObj(f); },
+  fromMeta: m => { const f = files.get(m.id); if (!f) throw new Error('Drive 404 ' + m.id); return folderObj(f); },
   getFileById: id => { const f = files.get(id); if (!f) throw new Error('Drive 404 ' + id); return fileObj(f); },
   createFolder: name => folderObj(mk(name, FOLDER, null)),
   getFoldersByName: name => it(list("name = '" + name + "'").filter(f => f.mimeType === FOLDER), folderObj),

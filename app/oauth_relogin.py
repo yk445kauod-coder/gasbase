@@ -42,7 +42,22 @@ for line in open(ENV):
         env[k] = v
 CLIENT_ID, CLIENT_SECRET = env['GOOGLE_CLIENT_ID'], env['GOOGLE_CLIENT_SECRET']
 
-VERIFIER = base64.urlsafe_b64encode(secrets.token_bytes(64)).rstrip(b'=').decode()
+VERIFIER_FILE = '/workspace/.secrets/gas_pkce.json'
+MANUAL = '--callback' in sys.argv
+
+
+def saved_verifier():
+    try:
+        with open(VERIFIER_FILE) as f:
+            return json.load(f).get('verifier')
+    except Exception:
+        return None
+
+
+# A manual --callback run is a separate process from the run that printed the
+# URL, and the code it carries was issued against that run's challenge. Reuse
+# the stored verifier or the exchange fails with invalid_grant.
+VERIFIER = (saved_verifier() if MANUAL else None) or base64.urlsafe_b64encode(secrets.token_bytes(64)).rstrip(b'=').decode()
 CHALLENGE = base64.urlsafe_b64encode(
     hashlib.sha256(VERIFIER.encode()).digest()).rstrip(b'=').decode()
 STATE = secrets.token_urlsafe(24)
@@ -50,6 +65,16 @@ AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth?' + urllib.parse.urlenc
     'client_id': CLIENT_ID, 'redirect_uri': REDIRECT, 'scope': ' '.join(SCOPES),
     'response_type': 'code', 'access_type': 'offline', 'prompt': 'consent',
     'state': STATE, 'code_challenge': CHALLENGE, 'code_challenge_method': 'S256'})
+
+
+def persist_verifier():
+    try:
+        os.makedirs(os.path.dirname(VERIFIER_FILE), mode=0o700, exist_ok=True)
+        with open(VERIFIER_FILE, 'w') as f:
+            json.dump({'verifier': VERIFIER, 'state': STATE}, f)
+        os.chmod(VERIFIER_FILE, 0o600)
+    except Exception as e:
+        print('could not persist verifier:', e, flush=True)
 
 
 def exchange(code):
@@ -87,6 +112,10 @@ if '--callback' in sys.argv:
         raise SystemExit('Google said: ' + q['error'][0])
     exchange(q['code'][0])
     raise SystemExit(0)
+
+
+if not MANUAL:
+    persist_verifier()
 
 
 class H(BaseHTTPRequestHandler):
