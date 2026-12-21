@@ -15,23 +15,45 @@ no invoice, no data outside your account.
 
 ## Why it can be free and unverified
 
-The app asks for exactly three scopes:
+The app asks for four scopes:
 
 ```
-https://www.googleapis.com/auth/drive.file          # files gasBase created
+https://www.googleapis.com/auth/drive.file           # files gasBase created
 https://www.googleapis.com/auth/userinfo.email
 https://www.googleapis.com/auth/script.external_request
+https://www.googleapis.com/auth/script.scriptapp
 ```
 
 `drive.file` is **not** a sensitive or restricted scope, so the OAuth app can be
 published to production without Google review and without the CASA assessment
-that `auth/drive` would require.
+that `auth/drive` would require. Nothing here can read a file gasBase did not
+create itself.
 
-The catch: Apps Script's built-in `DriveApp` refuses to run below `auth/drive`.
-So `app/Drive.gs` implements the same surface over the **Drive REST v3 API**
+## Two Drive backends, and why the default is the slower one
+
+Apps Script's built-in `DriveApp` refuses to run below `auth/drive`. So
+`app/Drive.gs` implements the same surface over the **Drive REST v3 API**
 (`UrlFetchApp` + `ScriptApp.getOAuthToken()`), and every call site uses `DRV.*`
-instead of `DriveApp.*`. That single file is what keeps the public app
-verification-free.
+instead of `DriveApp.*`.
+
+| Backend | Needs | Cost per request |
+|---|---|---|
+| `rest` (default) | `drive.file` | ~1 UrlFetchApp call |
+| `native` | `auth/drive` | none |
+
+`DRV` prefers `native` and falls back to `rest` on its own. The manifest ships
+with `drive.file` **only**, because adding `auth/drive` to a published app means
+asking every user for their entire Drive and going through Google's CASA
+assessment.
+
+If you run your own deployment and do not care about verification, add
+`https://www.googleapis.com/auth/drive` to `app/appsscript.json` and the same
+code will use `DriveApp` and stop spending that quota. `health` reports which
+backend is live:
+
+```json
+{"service":"gasBase","drive":"rest","urlfetchToday":36}
+```
 
 ## Layout
 
@@ -47,12 +69,43 @@ Everything is stored in a `gasBase` folder in your Drive.
 
 **Run your own copy**
 
-```bash
-npx @google/clasp login
-npx @google/clasp create --type webapp --title gasBase
-npx @google/clasp push -f
-npx @google/clasp deploy --description "gasBase"
-```
+You need Node 18+, Python 3, and a Google account.
+
+1. **Create the script**
+
+   ```bash
+   npx @google/clasp login
+   npx @google/clasp create --type webapp --title gasBase
+   ```
+
+   Note the `scriptId` it prints and the deployment it creates.
+
+2. **Enable the Apps Script API** for your account:
+   https://script.google.com/home/usersettings
+
+3. **Create an OAuth client** (Desktop app) in a Google Cloud project, with the
+   Apps Script API enabled:
+   https://console.cloud.google.com/apis/credentials
+   Download the JSON and keep it out of the repo.
+
+4. **Fill in the credentials** in `.secrets/gasbase.env` (git-ignored):
+
+   ```
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   GAS_SCRIPT_ID=...
+   GAS_DEPLOYMENT_ID=...
+   ```
+
+5. **Deploy**
+
+   ```bash
+   cd app
+   python3 deploy.py     # smoke test, push, version, deploy
+   ```
+
+`deploy.py` refuses to deploy if the 30 in-memory render checks or the 11
+backend checks fail, so a broken build cannot reach your users.
 
 Or click *Make a copy* on https://gasbase.pages.dev/start/.
 
@@ -80,8 +133,14 @@ and updates both deployments: the console one and `gasBase edge (owner-run)`.
 
 ## Limits
 
-Google's own: 6 minutes per request, daily trigger and UrlFetch quotas, 15 GB of
-Drive on the free tier. gasBase adds none.
+Google's own: 6 minutes per request, 15 GB of Drive on the free tier, and
+20,000 UrlFetchApp calls a day on a consumer account.
+
+That last one is the real ceiling on the default backend. The console spends
+**~1 call per request** (it was 8.7 before cached folder ids stopped being
+re-validated over the network), so a free account carries roughly 20,000
+operations a day. `health` returns `urlfetchToday` so you can see the number
+instead of discovering it when the platform stops answering.
 
 ## Team & license
 
