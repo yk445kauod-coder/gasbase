@@ -311,7 +311,12 @@ function healthProbe_(pid, p) {
      nothing. The deep path creates and deletes a real project plus a table,
      a row, a query and a site file — a dozen Drive calls. Callers that want
      that proof must ask for it with `deep: true`. */
-  var base = { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_(), drive: DRV.mode, urlfetchToday: urlfetchCalls_() };
+  /* The probe must not be able to fail: it is the endpoint you call when things
+     are already broken, and answering "temporary Google limit" because the
+     Drive probe threw tells you nothing about what is actually wrong. */
+  var driveMode;
+  try { driveMode = DRV.mode; } catch (e) { driveMode = 'unavailable'; }
+  var base = { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_(), drive: driveMode, urlfetchToday: urlfetchCalls_() };
   if (!pid || !(p && p.deep)) return base;
   var props = props_();
   var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
