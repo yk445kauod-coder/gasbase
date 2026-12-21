@@ -1,0 +1,7 @@
+name = "gasbase-edge"
+pages_build_output_dir = "."
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "STORE"
+id = "0ae1250b052540d39b5c049e75cfd26b"
