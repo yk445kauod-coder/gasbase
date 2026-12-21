@@ -11,14 +11,20 @@ The manifest requests four scopes, and no more:
 
 | Scope | Why |
 |---|---|
-| `drive.file` | Create and read **only the files gasBase created itself**. It cannot see the rest of your Drive. |
+| `auth/drive` | **Full read and write access to your entire Google Drive.** This is what lets gasBase use Apps Script's native `DriveApp` service. |
+| `drive.file` | Create and read only the files gasBase created itself. Used as a fallback when `auth/drive` is not granted. |
 | `userinfo.email` | Show which account you are signed in as. |
 | `script.external_request` | Call Google APIs (Drive REST, Gmail, Sheets, Docs, Calendar) on your behalf. |
 | `script.scriptapp` | Manage its own triggers. |
 
-If you add `auth/drive` yourself to use the `DriveApp` backend, that changes:
-the app can then read your whole Drive. The manifest does not ship with it, and
-`health` tells you which backend is actually live.
+Be clear about the first one: gasBase **can** read every file in your Drive.
+It does not, and the code only ever touches the `gasBase` folder, but the
+permission is real and you should judge it as such. The alternative is removing
+`auth/drive` from `app/appsscript.json`, which keeps gasBase inside the folder it
+created and costs one UrlFetchApp call per storage operation.
+
+A published app holding `auth/drive` also needs Google verification and a CASA
+assessment. `health` reports which backend is live.
 
 ## API keys
 

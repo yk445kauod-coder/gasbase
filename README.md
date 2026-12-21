@@ -13,46 +13,43 @@ no invoice, no data outside your account.
 | **Agents (MCP)** | https://gasbase.pages.dev/agents/ |
 | **Brand kit** | https://gasbase.pages.dev/brand/ |
 
-## Why it can be free and unverified
-
-The app asks for four scopes:
+## What the app can access
 
 ```
-https://www.googleapis.com/auth/drive.file           # files gasBase created
+https://www.googleapis.com/auth/drive            # full Drive, read and write
+https://www.googleapis.com/auth/drive.file       # files gasBase created
 https://www.googleapis.com/auth/userinfo.email
 https://www.googleapis.com/auth/script.external_request
 https://www.googleapis.com/auth/script.scriptapp
 ```
 
-`drive.file` is **not** a sensitive or restricted scope, so the OAuth app can be
-published to production without Google review and without the CASA assessment
-that `auth/drive` would require. Nothing here can read a file gasBase did not
-create itself.
+**gasBase asks for full Drive access.** Be clear-eyed about what that means:
 
-## Two Drive backends, and why the default is the slower one
+- it is the only way to reach Apps Script's native `DriveApp` service
+- a public OAuth app holding `auth/drive` must go through Google verification
+  and a **CASA security assessment** before it can be distributed publicly;
+  until then users see the "Google has not verified this app" screen
+- if you would rather avoid all of that, delete the `auth/drive` line from
+  `app/appsscript.json` and gasBase falls back to `drive.file`, which is
+  verification-free but costs a UrlFetchApp call per storage operation
 
-Apps Script's built-in `DriveApp` refuses to run below `auth/drive`. So
-`app/Drive.gs` implements the same surface over the **Drive REST v3 API**
-(`UrlFetchApp` + `ScriptApp.getOAuthToken()`), and every call site uses `DRV.*`
-instead of `DriveApp.*`.
+## Two Drive backends
 
 | Backend | Needs | Cost per request |
 |---|---|---|
-| `rest` (default) | `drive.file` | ~1 UrlFetchApp call |
-| `native` | `auth/drive` | none |
+| `native` (default) | `auth/drive` | none - native Apps Script service |
+| `rest` (fallback) | `drive.file` | ~1 UrlFetchApp call |
 
-`DRV` prefers `native` and falls back to `rest` on its own. The manifest ships
-with `drive.file` **only**, because adding `auth/drive` to a published app means
-asking every user for their entire Drive and going through Google's CASA
-assessment.
+`app/Drive.gs` exposes one `DRV` surface with two implementations. It prefers
+`DriveApp` and falls back to the **Drive REST v3 API**
+(`UrlFetchApp` + `ScriptApp.getOAuthToken()`) when the scope is not granted, so
+the same code runs either way and every call site stays unchanged.
 
-If you run your own deployment and do not care about verification, add
-`https://www.googleapis.com/auth/drive` to `app/appsscript.json` and the same
-code will use `DriveApp` and stop spending that quota. `health` reports which
-backend is live:
+`health` reports which backend is live and how many UrlFetchApp calls you have
+spent today:
 
-```json
-{"service":"gasBase","drive":"rest","urlfetchToday":36}
+```
+{"service": "gasBase", "drive": "native", "urlfetchToday": 0}
 ```
 
 ## Layout
