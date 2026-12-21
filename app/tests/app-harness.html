@@ -1371,17 +1371,18 @@ function MobileDrawer({ ctx, open, onClose }) {
 function Modal({ title, sub, onClose, children }) {
   return html`<div className='fixed inset-0 z-[80] grid place-items-center p-4 bg-black/40'
       onClick=${e => { if (e.target === e.currentTarget) onClose(); }}>
-    <div className='w-full max-w-[520px] bg-panel border border-line rounded-2xl shadow-xl anim-pop'>
-      <div className='flex items-start justify-between gap-4 px-5 py-4 border-b border-line'>
+    <div className='w-full max-w-[520px] max-h-[calc(100dvh-2rem)] flex flex-col bg-panel border border-line rounded-2xl shadow-xl anim-pop'>
+      <div className='shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-line'>
         <div>
           <div className='font-display font-extrabold text-[15px]'>${title}</div>
           ${sub ? html`<div className='text-[12px] text-muted mt-0.5'>${sub}</div>` : null}
         </div>
-        <button type='button' onClick=${onClose} aria-label='Close' className='text-muted hover:text-ink'>
-          <${Icon} n='x'/>
+        <button type='button' onClick=${onClose} aria-label='Close'
+          className='-me-2 -mt-1 shrink-0 w-10 h-10 grid place-items-center rounded-lg text-muted hover:text-ink active:bg-panel2'>
+          <${Icon} n='x' c='w-5 h-5'/>
         </button>
       </div>
-      <div className='p-5'>${children}</div>
+      <div className='p-5 overflow-y-auto overscroll-contain'>${children}</div>
     </div>
   </div>`;
 }
@@ -1664,13 +1665,14 @@ function Shell({ ctx }) {
 
     <div className='flex-1 min-w-0 flex flex-col min-h-0'>
       <header className='gb-topbar shrink-0 flex items-center gap-2 px-4'>
-        <button className='md:hidden text-ink2' onClick=${() => setMenu(true)}>
-          <${Icon} n='sliders' c='w-4 h-4'/></button>
+        <button aria-label='القائمة' onClick=${() => setMenu(true)}
+          className='md:hidden -ms-2 w-10 h-10 grid place-items-center rounded-lg text-ink2 active:bg-panel2'>
+          <${Icon} n='sliders' c='w-5 h-5'/></button>
         <span className='text-[12px] text-muted truncate'>${(ctx.project && ctx.project.name) || ''}</span>
         <span className='text-[12px] text-faint'>/</span>
         <span className='text-[12.5px] font-medium'>${(NAV.find(n => n.id === ctx.view) || {}).label || ''}</span>
         <button onClick=${() => ctx.setTheme(ctx.theme === 'dark' ? 'light' : 'dark')}
-          className='ms-auto text-[11.5px] text-muted hover:text-ink border border-line rounded px-2 h-6'>
+          className='ms-auto shrink-0 text-[12px] text-muted hover:text-ink border border-line rounded-lg px-3 h-9'>
           ${ctx.theme === 'dark' ? 'Light' : 'Dark'}</button>
       </header>
       ${authzBar}
