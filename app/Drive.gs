@@ -1,13 +1,16 @@
 /**
- * Drive REST v3 adapter.
+ * Drive adapter with two back ends.
  *
- * DriveApp (the built-in service) refuses to run below the full `auth/drive`
- * scope, which forces Google verification on every third-party user. The REST
- * API works with `drive.file` (app-created files only), so gasBase talks to it
- * directly and keeps the public app verification-free.
+ * Drive REST works under `drive.file`, which keeps a third-party install
+ * verification-free — but every call is a UrlFetchApp call, and a consumer
+ * account gets 20,000 of those a day. On the owner's own deployment that is a
+ * self-inflicted ceiling: DriveApp is a native service and costs nothing from
+ * that quota.
  *
- * Only the surface gasBase needs is implemented, shaped like DriveApp so call
- * sites stay unchanged.
+ * So the native service is preferred whenever the scope allows it, and REST is
+ * the fallback for installs that cannot hold `auth/drive`. Both expose the same
+ * surface — DriveApp's own API already has this shape — so call sites never
+ * learn which one they are talking to.
  */
 var DRV = (function () {
   var API = 'https://www.googleapis.com/drive/v3';
@@ -154,7 +157,8 @@ var DRV = (function () {
     };
   }
 
-  return {
+  var rest = {
+    mode: 'rest',
     Access: { ANYONE: 'anyone', ANYONE_WITH_LINK: 'anyone', DOMAIN_WITH_LINK: 'domain' },
     Permission: { VIEW: 'reader', EDIT: 'writer', COMMENT: 'commenter' },
     getFolderById: function (id) { return folderObj(meta(id)); },
@@ -167,4 +171,32 @@ var DRV = (function () {
         "' and trashed = false"), folderObj);
     }
   };
+
+  /* DriveApp's objects already answer every method the call sites use, so the
+     native back end is a passthrough. Everything that touches DriveApp lives
+     inside the probe: outside Apps Script the symbol does not exist at all, and
+     building the object eagerly would throw before the fallback is reached. */
+  try {
+    DriveApp.getRootFolder();
+    return {
+      mode: 'native',
+      Access: {
+        ANYONE: DriveApp.Access.ANYONE,
+        ANYONE_WITH_LINK: DriveApp.Access.ANYONE_WITH_LINK,
+        DOMAIN_WITH_LINK: DriveApp.Access.DOMAIN_WITH_LINK
+      },
+      Permission: {
+        VIEW: DriveApp.Permission.VIEW,
+        EDIT: DriveApp.Permission.EDIT,
+        COMMENT: DriveApp.Permission.COMMENT
+      },
+      getFolderById: function (id) { return DriveApp.getFolderById(id); },
+      getFileById: function (id) { return DriveApp.getFileById(id); },
+      createFolder: function (name) { return DriveApp.createFolder(name); },
+      getFoldersByName: function (name) { return DriveApp.getFoldersByName(name); }
+    };
+  } catch (e) {
+    /* no auth/drive scope, or no DriveApp at all: REST under drive.file */
+    return rest;
+  }
 })();
