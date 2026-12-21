@@ -1454,13 +1454,14 @@ function Shell({ ctx }) {
 
     <div className='flex-1 min-w-0 flex flex-col min-h-0'>
       <header className='gb-topbar shrink-0 flex items-center gap-2 px-4'>
-        <button className='md:hidden text-ink2' onClick=${() => setMenu(true)}>
-          <${Icon} n='sliders' c='w-4 h-4'/></button>
+        <button aria-label='القائمة' onClick=${() => setMenu(true)}
+          className='md:hidden -ms-2 w-10 h-10 grid place-items-center rounded-lg text-ink2 active:bg-panel2'>
+          <${Icon} n='sliders' c='w-5 h-5'/></button>
         <span className='text-[12px] text-muted truncate'>${(ctx.project && ctx.project.name) || ''}</span>
         <span className='text-[12px] text-faint'>/</span>
         <span className='text-[12.5px] font-medium'>${(NAV.find(n => n.id === ctx.view) || {}).label || ''}</span>
         <button onClick=${() => ctx.setTheme(ctx.theme === 'dark' ? 'light' : 'dark')}
-          className='ms-auto text-[11.5px] text-muted hover:text-ink border border-line rounded px-2 h-6'>
+          className='ms-auto shrink-0 text-[12px] text-muted hover:text-ink border border-line rounded-lg px-3 h-9'>
           ${ctx.theme === 'dark' ? 'Light' : 'Dark'}</button>
       </header>
       ${authzBar}
