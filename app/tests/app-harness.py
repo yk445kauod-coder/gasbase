@@ -3,7 +3,7 @@
 import re, pathlib
 
 SRC = pathlib.Path(__file__).resolve().parent.parent
-OUT = pathlib.Path('/workspace/tools/gasbase-logo/app-harness.html')
+OUT = pathlib.Path(__file__).resolve().parent / 'app-harness.html'
 
 ui = (SRC / 'Ui.html').read_text()
 js = re.search(r'<script>\n(.*)\n</script>', (SRC / 'App.html').read_text(), re.S).group(1)
