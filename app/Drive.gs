@@ -12,6 +12,32 @@
  * surface — DriveApp's own API already has this shape — so call sites never
  * learn which one they are talking to.
  */
+/**
+ * How many UrlFetchApp calls this script has made today.
+ *
+ * The REST back end spends one of Google's 20,000 daily urlfetch calls on every
+ * storage operation, and nothing in the product ever told you how close you
+ * were. CacheService is not atomic, so this is a gauge and not an accounting
+ * ledger — but a gauge is what you need to notice a runaway loop before the
+ * platform stops answering.
+ */
+function urlfetchKey_() {
+  return 'gb:uf:' + Utilities.formatDate(new Date(), 'GMT', 'yyyyMMdd');
+}
+
+function noteUrlFetch_() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var n = Number(cache.get(urlfetchKey_()) || 0) + 1;
+    cache.put(urlfetchKey_(), String(n), 21600);
+  } catch (e) {}
+}
+
+function urlfetchCalls_() {
+  try { return Number(CacheService.getScriptCache().get(urlfetchKey_()) || 0); }
+  catch (e) { return null; }
+}
+
 var DRV = (function () {
   var API = 'https://www.googleapis.com/drive/v3';
   var UP = 'https://www.googleapis.com/upload/drive/v3';
@@ -27,6 +53,7 @@ var DRV = (function () {
       params.payload = JSON.stringify(body);
       params.contentType = 'application/json';
     }
+    noteUrlFetch_();
     var res = UrlFetchApp.fetch(url, params);
     var code = res.getResponseCode();
     if (code >= 400) {
@@ -124,6 +151,7 @@ var DRV = (function () {
       getUrl: function () { return m.webViewLink || ('https://drive.google.com/file/d/' + m.id + '/view'); },
       getDownloadUrl: function () { return 'https://drive.google.com/uc?id=' + m.id + '&export=download'; },
       getBlob: function () {
+        noteUrlFetch_();
         var res = UrlFetchApp.fetch(API + '/files/' + m.id + '?alt=media',
           { headers: { Authorization: 'Bearer ' + token() }, muteHttpExceptions: true });
         if (res.getResponseCode() >= 400) {

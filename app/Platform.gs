@@ -311,7 +311,7 @@ function healthProbe_(pid, p) {
      nothing. The deep path creates and deletes a real project plus a table,
      a row, a query and a site file — a dozen Drive calls. Callers that want
      that proof must ask for it with `deep: true`. */
-  var base = { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_(), drive: DRV.mode };
+  var base = { service: 'gasBase', time: new Date().toISOString(), edge: cfConfigured_(), drive: DRV.mode, urlfetchToday: urlfetchCalls_() };
   if (!pid || !(p && p.deep)) return base;
   var props = props_();
   var bucket = 'HEALTH_' + Math.floor(Date.now() / 3600000);
