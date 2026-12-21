@@ -124,18 +124,26 @@ function fileIn_(folder, name, create) {
   return (FILE_MEMO_[key] = made);
 }
 
+var VERIFY_TTL = 600;
+
 function root_() {
   var props = props_();
   var id = cacheGet_('root') || idxGet_('root');
   if (id) {
-    try {
-      var f = DRV.getFolderById(id);
-      if (!f.isTrashed()) {
-        if (props.getProperty('ROOT_MERGED')) { cachePut_('root', id, CACHE_TTL_ID); return f; }
-        return mergeRoots_();
-      }
-    } catch (e) { /* stale id */ }
-    idxDel_('root'); cacheDrop_('root');
+    /* The id used to be re-validated with a Drive round trip on every single
+       request, which is a UrlFetchApp call each time. Verify at most once per
+       VERIFY_TTL and then work from the id. */
+    if (!cacheGet_('root:ok')) {
+      try {
+        if (DRV.getFolderById(id).isTrashed()) id = null;
+      } catch (e) { id = null; }
+      if (!id) { idxDel_('root'); cacheDrop_('root'); }
+      else cachePut_('root:ok', '1', VERIFY_TTL);
+    }
+    if (id) {
+      if (props.getProperty('ROOT_MERGED')) { cachePut_('root', id, CACHE_TTL_ID); return DRV.fromMeta({ id: id }); }
+      return mergeRoots_();
+    }
   }
   var best = mergeRoots_();
   if (best) return best;
@@ -209,11 +217,14 @@ function projectFolder_(pid) {
   var key = 'd:' + root_().getId() + ':p_' + pid;
   var id = cacheGet_(key) || idxGet_(key);
   if (id) {
-    try {
-      var hit = DRV.getFolderById(id);
-      if (!hit.isTrashed()) { cachePut_(key, id, CACHE_TTL_ID); return hit; }
-    } catch (e) { /* stale id, heal below */ }
-    idxDel_(key); cacheDrop_(key);
+    if (!cacheGet_(key + ':ok')) {
+      try {
+        if (DRV.getFolderById(id).isTrashed()) id = null;
+      } catch (e) { id = null; }
+      if (!id) { idxDel_(key); cacheDrop_(key); }
+      else cachePut_(key + ':ok', '1', VERIFY_TTL);
+    }
+    if (id) { cachePut_(key, id, CACHE_TTL_ID); return DRV.fromMeta({ id: id }); }
   }
   // the id index can be missing for projects created by an older build,
   // so fall back to the folder name before giving up
