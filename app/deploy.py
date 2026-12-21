@@ -108,9 +108,41 @@ def main():
         st, d = call('GET', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, dep_id), None, tok)
         return d.get('deploymentConfig', {}).get('versionNumber') if st == 200 else None
 
+    def prune_versions(keep=5):
+        """Apps Script caps a project at 200 versions and then every create
+        fails with RESOURCE_EXHAUSTED. Keep the newest few and delete the rest,
+        never touching a version an existing deployment still points at."""
+        st, res = call('GET', 'https://script.googleapis.com/v1/projects/%s/versions' % sid, None, tok)
+        if st != 200:
+            return
+        nums = sorted(v['versionNumber'] for v in res.get('versions', []))
+        st2, ds = call('GET', 'https://script.googleapis.com/v1/projects/%s/deployments' % sid, None, tok)
+        pinned = set()
+        if st2 == 200:
+            for d in ds.get('deployments', []):
+                n = d.get('deploymentConfig', {}).get('versionNumber')
+                if n:
+                    pinned.add(n)
+        victims = [n for n in nums[:-keep] if n not in pinned]
+        gone = 0
+        for n in victims:
+            st3, _ = call('DELETE', 'https://script.googleapis.com/v1/projects/%s/versions/%s' % (sid, n), None, tok)
+            if st3 in (200, 204):
+                gone += 1
+        if gone:
+            print('PRUNE removed', gone, 'old versions, kept the newest', keep)
+
     def version():
         st, ver = call('POST', 'https://script.googleapis.com/v1/projects/%s/versions' % sid,
                        {'description': 'gasBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
+        if st == 429:
+            # Apps Script caps a project at 200 versions. There is no delete
+            # method in the API (DELETE on a version 404s), so this cannot be
+            # cleared from here: delete old versions in the editor's project
+            # history, or deploy to a fresh project.
+            raise SystemExit('VERSION 429 — this project is at the 200-version cap. '
+                             'The API cannot delete versions. Open the script editor, '
+                             'project history, delete the oldest versions, then deploy again.')
         print('VERSION', st, ver.get('versionNumber'))
         return ver.get('versionNumber')
     # fail fast: the same sources run in Node against an in-memory Drive
