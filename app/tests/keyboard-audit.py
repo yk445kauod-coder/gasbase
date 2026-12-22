@@ -81,7 +81,9 @@ def main():
 
         # Running off the end of the page lands on <body>; that is correct. Doing
         # it while controls remain ahead of the cursor means focus was lost.
-        early = [i for i in dead if i < count - 1]
+        # Stop 0 can still be <body>: the first Tab is what moves focus into
+        # the document, and that timing varies between machines.
+        early = [i for i in dead if 0 < i < count - 1]
         print('focus lost before the last control: %d' % len(early))
         if early:
             failures.append('focus fell to <body> at tab stop %d' % early[0])
