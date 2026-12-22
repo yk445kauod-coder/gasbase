@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>mobile frame</title>
+<style>body{margin:0;font:14px/1.5 monospace}#m{padding:8px;background:#111;color:#0f0;white-space:pre-wrap}</style></head>
+<body>
+<div id="m">measuring…</div>
+<iframe id="f" src="app-harness.html" style="width:375px;height:812px;border:1px solid #333"></iframe>
+<script>
+try{localStorage.setItem('mb_tour_v1','1');}catch(e){}
+setInterval(function(){
+  try{
+    var d=document.getElementById('f').contentDocument;
+    if(!d||!d.body){document.getElementById('m').textContent='waiting…';return;}
+    var vw=d.documentElement.clientWidth, sw=d.documentElement.scrollWidth, bad=[];
+    d.querySelectorAll('body *').forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.width>vw+1&&r.height>1){bad.push(el.tagName.toLowerCase()+'.'+String(el.className||'').split(' ').slice(0,2).join('.')+'='+Math.round(r.width));}
+    });
+    document.getElementById('m').textContent='VW='+vw+'  SCROLL='+sw+'  OVERFLOW='+(sw-vw)+'\n'+(bad.slice(0,6).join('\n')||'(no element wider than the viewport)');
+  }catch(e){document.getElementById('m').textContent='ERR '+e.message;}
+},600);
+</script>
+</body></html>
