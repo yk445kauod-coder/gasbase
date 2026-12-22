@@ -153,6 +153,8 @@ body{font-family:Inter,'IBM Plex Sans','Noto Sans Arabic',ui-sans-serif,system-u
 button{font-family:inherit}
 input,select,textarea{background:rgb(var(--panel2));border:1px solid rgb(var(--line));
   border-radius:6px;color:rgb(var(--ink));font-size:13px;padding:6px 10px}
+:focus-visible{outline:2px solid rgb(var(--brand));outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
 input:focus,select:focus,textarea:focus{outline:none;border-color:rgb(var(--brand));
   box-shadow:0 0 0 3px rgb(var(--brand) / .18)}
 </style>
