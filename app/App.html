@@ -1844,7 +1844,7 @@ function SqlPage({ ctx }) {
       <div className='flex items-center gap-2 px-3.5 py-2 border-b border-line'>
         <span className='text-[12px] font-semibold'>Results</span>
         <span className='text-[11px] text-faint font-mono'>${lastSelect.rowCount} rows${lastSelect.total && lastSelect.total > lastSelect.rowCount ? ' From ' + lastSelect.total : ''}</span>
-        <${Btn} v='bare' s='sm' icon='copy' className='ms-auto' onClick=${() => {
+        <${Btn} v='bare' s='sm' icon='copy' title='نسخ' className='ms-auto' onClick=${() => {
           try { navigator.clipboard.writeText(JSON.stringify(lastSelect.rows, null, 2)); ctx.toast('JSON copied'); } catch (e) {}
         }}>JSON<//>
       </div>
@@ -2192,9 +2192,9 @@ function CopyRow({ value, ctx, mono }) {
     setTimeout(() => setDone(false), 1400);
   };
   return html`<div className='flex gap-2 items-center'>
-    <input readOnly value=${value} onFocus=${e => e.target.select()}
+    <input readOnly value=${value} onFocus=${e => e.target.select()} aria-label='قيمة للنسخ'
       className=${inputCls + ' font-mono text-[11.5px] bg-panel2 ' + (mono ? 'text-ink2' : '')}/>
-    <${Btn} v='ghost' s='sm' icon=${done ? 'check' : 'copy'} onClick=${doCopy}/>
+    <${Btn} v='ghost' s='sm' icon=${done ? 'check' : 'copy'} title='نسخ' onClick=${doCopy}/>
   </div>`;
 }
 
@@ -2227,7 +2227,7 @@ function ApiPage({ ctx }) {
         ${['curl', 'JavaScript', 'Python'].map((t, i) => html`<button key=${t} onClick=${() => setTab(i)}
           className=${'px-2.5 py-1 rounded-md text-[12px] font-mono transition ' +
             (tab === i ? 'bg-panel2 text-ink shadow-sm' : 'text-muted hover:text-ink')}>${t}</button>`)}
-        <${Btn} v='bare' s='sm' icon='copy' className='ms-auto' onClick=${() => { if (navigator.clipboard) navigator.clipboard.writeText(snippets[tab]); ctx.toast('Copied'); }}/>
+        <${Btn} v='bare' s='sm' icon='copy' title='نسخ' className='ms-auto' onClick=${() => { if (navigator.clipboard) navigator.clipboard.writeText(snippets[tab]); ctx.toast('Copied'); }}/>
       </div>
       <pre dir='ltr' className='bg-panel2 border border-line rounded-lg p-3.5 overflow-auto font-mono text-[11.5px] leading-relaxed text-ink2'>${snippets[tab]}</pre>
     </div>
