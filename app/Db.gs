@@ -210,6 +210,46 @@ function rowsQuery_(pid, name, opts) {
   return { rows: rows, total: total, table: name, columns: meta.columns };
 }
 
+/* Numeric aggregates over rows the caller can already read. count is always
+   present; the stats stay null when the field holds no numbers, so a caller
+   never sees avg: 0 for a column that simply has no numbers in it. */
+function rowsAggregate_(pid, p, ctx) {
+  requireProject_(pid);
+  if (!canRead_(pid, p.table, ctx)) {
+    var _m = tableMeta_(pid, p.table);
+    throw new Error('Forbidden: cannot read "' + p.table + '" (role=' + ctx.role + ' read=' + _m.read + ' rls=' + _m.rls + ')');
+  }
+  var q = merge_({}, p);
+  var scope = rlsScope_(pid, p.table, ctx, false);
+  if (scope) q.where = scopeWhere_(scope, p.where);
+  q.limit = 0;
+  q.offset = 0;
+  delete q.select;
+  delete q.expand;
+  var rows = rowsQuery_(pid, p.table, q).rows;
+  var field = p.field || p.column || null;
+  var out = { table: p.table, count: rows.length, field: field,
+              numbers: 0, sum: null, avg: null, min: null, max: null };
+  if (!field) return out;
+  var sum = 0, min = null, max = null;
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i][field];
+    if (v === null || v === undefined || v === '') continue;
+    var n = Number(v);
+    if (isNaN(n)) continue;
+    out.numbers++;
+    sum += n;
+    if (min === null || n < min) min = n;
+    if (max === null || n > max) max = n;
+  }
+  if (!out.numbers) return out;
+  out.sum = sum;
+  out.avg = sum / out.numbers;
+  out.min = min;
+  out.max = max;
+  return out;
+}
+
 /* Count matching rows without shipping them to the caller. Shares rowsList_'s
    auth and RLS scope, so a count can never reveal rows the caller cannot read. */
 function rowsCount_(pid, p, ctx) {
