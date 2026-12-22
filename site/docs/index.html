@@ -241,6 +241,8 @@ curl -X POST <span class="s">$GASBASE_URL</span> \
           <tr><td><code>rowInsert</code></td><td><code>rows</code> (array) or <code>row</code></td><td>Stamps <code>_owner</code> when the table is owner-scoped.</td></tr>
           <tr><td><code>rowUpdate</code></td><td><code>id</code> or <code>where</code>, <code>patch</code></td><td>Scoped to the caller's rows on <code>write: own</code>.</td></tr>
           <tr><td><code>rowDelete</code></td><td><code>id</code> or <code>where</code></td><td>Same scoping as update.</td></tr>
+          <tr><td><code>rowCount</code></td><td><code>project</code>, <code>table</code>, <code>where</code></td><td>How many rows match, without shipping them. Returns <code>{table, count}</code>.</td></tr>
+          <tr><td><code>rowAggregate</code></td><td><code>project</code>, <code>table</code>, <code>field</code>, <code>where</code></td><td>Returns <code>{count, numbers, sum, avg, min, max}</code>. The stats are <code>null</code> when the field holds no numbers, so a blank column is never reported as an average of zero.</td></tr>
           <tr><td><code>changes</code></td><td><code>project</code>, <code>since</code></td><td>Event log since a timestamp, for live UIs.</td></tr>
         </tbody>
       </table></div>
