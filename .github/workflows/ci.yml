@@ -17,6 +17,28 @@ jobs:
         with:
           node-version: 22
       - name: Python syntax
-        run: python3 -m py_compile app/*.py app/tests/*.py
+        run: python3 -m py_compile app/*.py app/tests/*.py scripts/*.py
       - name: JavaScript syntax
         run: node --check app/test/smoke.js
+
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and axe
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          npm install --no-save axe-core
+      - name: Console audit (layout, axe, all twelve screens)
+        run: |
+          python3 app/tests/app-harness.py
+          python3 app/tests/ui-audit.py
+      - name: Site audit (axe, every page)
+        run: python3 scripts/site-audit.py
