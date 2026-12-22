@@ -120,6 +120,7 @@ var PUBLIC_ACTIONS = {
   /* the login surface: these validate credentials themselves and must stay
      reachable by a caller that has no session yet */
   instance: 1, plans: 1, authInfo: 1, authz: 1, oauthProviders: 1, oauthConfig: 1,
+  remoteConfig: 1,
   whoami: 1, googleSignIn: 1, devLogin: 1, devSignup: 1, devGoogle: 1, devMe: 1,
   githubStart: 1, githubCallback: 1
 };
@@ -289,6 +290,9 @@ var HANDLERS = {
   rows: function (p, ctx, pid) { return rowsList_(pid, p, ctx); },
   rowCount: function (p, ctx, pid) { return rowsCount_(pid, p, ctx); },
   rowAggregate: function (p, ctx, pid) { return rowsAggregate_(pid, p, ctx); },
+  /* Remote Config: read is public (an app needs it before login), write is not */
+  remoteConfig: function (p, ctx, pid) { return remoteConfigGet_(pid); },
+  remoteConfigSet: function (p, ctx, pid) { return remoteConfigSet_(pid, p, ctx); },
   rowInsert: function (p, ctx, pid) {
     requireProject_(pid);
     if (!canWrite_(pid, p.table, ctx)) throw new Error('Forbidden: cannot write "' + p.table + '"');
