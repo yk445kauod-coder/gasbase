@@ -205,7 +205,7 @@ const MCP_TOOLS = [
   T('mb_api_reference', 'The whole HTTP API as text.', {}, [], null, null, async (a, api) => {
     const t = await api('tables');
     return {
-      endpoint: 'POST https://gasbase.pages.dev/api  {action, payload, token}',
+      endpoint: 'POST $GASBASE_URL  {action, payload, token}',
       actions: ['rows', 'rowInsert', 'rowUpdate', 'rowDelete', 'tables', 'tableCreate', 'tableAlter', 'tableDrop',
         'sql', 's3Buckets', 's3Put', 's3Get', 's3List', 's3Delete', 's3Presign', 'rtSnapshot', 'rtPoll', 'rtChanges',
         'users', 'userCreate', 'sitePut', 'siteList', 'files', 'upload', 'sendEmail', 'createEvent', 'createDoc',
