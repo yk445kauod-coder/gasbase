@@ -242,10 +242,10 @@ footer a:hover{color:var(--brand)}
 <span class="k">insert into</span> orders <span class="k">values</span> (<span class="s">'o_1'</span>, 250);
 
 <span class="k">select</span> * <span class="k">from</span> orders;</pre>
-      <pre data-p="1" hidden><span class="c"># أي لغة، أي مكان</span>
-curl https://gasbase.pages.dev/api \
-  -H <span class="s">"x-mb-key: $KEY"</span> \
-  -d <span class="s">'{"action":"rows","table":"orders"}'</span></pre>
+      <pre data-p="1" hidden><span class="c"># $GASBASE_URL = the /exec URL of your deployment</span>
+curl "$GASBASE_URL" \
+  -H <span class="s">"content-type: application/json"</span> \
+  -d <span class="s">'{"action":"rows","project":"$PID","payload":{"apikey":"$KEY","table":"orders"}}'</span></pre>
       <pre data-p="2" hidden><span class="c"># في Claude / Cursor</span>
 claude mcp add --transport http gasbase \
   https://gasbase.pages.dev/mcp \

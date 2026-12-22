@@ -161,7 +161,7 @@ tr:last-child td{border-bottom:0}
         <div class="card"><div class="n">03</div><b>Call the endpoint</b><p>POST an <code>action</code> with your key. Or let an agent do it over MCP.</p></div>
       </div>
       <pre><span class="c"># create a table with row-level security on</span>
-curl -X POST <span class="s">https://gasbase.pages.dev/api</span> \
+curl -X POST <span class="s">$GASBASE_URL</span> \
   -H <span class="k">'content-type: text/plain'</span> \
   -d <span class="k">'{
     "action": "tableCreate",
@@ -358,7 +358,7 @@ POST <span class="s">/sql</span>
         </tbody>
       </table></div>
       <pre><span class="c"># sign a user up, then reuse the token</span>
-curl -X POST <span class="s">https://gasbase.pages.dev/api</span> -H <span class="k">'content-type: text/plain'</span> \
+curl -X POST <span class="s">$GASBASE_URL</span> -H <span class="k">'content-type: text/plain'</span> \
   -d <span class="k">'{"action":"signup","payload":{"project":"notes","email":"you@acme.dev","password":"…"}}'</span>
 
 <span class="c"># → { "ok": true, "data": { "token": "u_…", "uid": "u_3", "email": "you@acme.dev" } }</span></pre>
