@@ -1644,6 +1644,20 @@ function TablesPage({ ctx }) {
     finally { setBusy(false); }
   };
 
+  // Per-table row counts. ctx.call is the silent variant: a table the caller
+  // cannot read must not raise a toast storm just for a badge.
+  const [counts, setCounts] = useState({});
+  const tableNames = list.map(t => t.name).join(',');
+  useEffect(() => {
+    let alive = true;
+    const names = tableNames ? tableNames.split(',') : [];
+    if (!names.length) { setCounts({}); return undefined; }
+    Promise.all(names.slice(0, 12).map(n =>
+      ctx.call('rowCount', { table: n }).then(r => [n, r && r.count]).catch(() => [n, null])
+    )).then(pairs => { if (alive) setCounts(Object.fromEntries(pairs)); });
+    return () => { alive = false; };
+  }, [tableNames]);
+
   const pick = t => { ctx.setTable(t.name || t); };
 
   return html`<div className='flex h-full min-h-0'>
@@ -1658,6 +1672,7 @@ function TablesPage({ ctx }) {
             (ctx.table === t.name ? 'bg-panel2 text-ink font-medium' : 'text-ink2 hover:bg-panel2 hover:text-ink')}>
           <${Icon} n='grid' c='w-3.5 h-3.5 shrink-0 opacity-60'/>
           <span className='truncate' dir='ltr'>${t.name}</span>
+          <span className='ms-auto shrink-0 text-[10.5px] text-faint mono'>${counts[t.name] != null ? counts[t.name] : ''}</span>
         </button>`)}
         ${!list.length ? html`<p className='text-[12px] text-faint px-2 py-3'>No tables yet</p>` : null}
       </div>
