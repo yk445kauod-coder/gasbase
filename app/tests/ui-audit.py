@@ -22,6 +22,9 @@ AXE_CANDIDATES = [
 ]
 AXE = next((p for p in AXE_CANDIDATES if p and pathlib.Path(p).exists()), None)
 
+SCREENS = ['Projects', 'Table editor', 'SQL', 'Queries', 'Storage', 'Users',
+           'Deploy', 'Google services', 'Agents', 'API', 'Profile', 'Settings']
+
 VIEWPORTS = [
     (375, 812, 'phone'),
     (414, 896, 'phone-large'),
@@ -94,6 +97,28 @@ def main():
                 print('%-28s %-8s x%-3d %s' % (v['id'], v['impact'], v['n'], v['help']))
                 print('    ', v['sample'])
             print('\n%d violation type(s)' % len(found))
+            page.close()
+
+        print('\n== screens (axe, after dismissing the tour) ==')
+        if AXE:
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.goto(PAGE.as_uri())
+            page.wait_for_timeout(2500)
+            page.evaluate("document.getElementById('out') && document.getElementById('out').remove()")
+            try:
+                page.get_by_role('button', name='Skip').first.click(timeout=1500)
+            except Exception:
+                pass
+            page.add_script_tag(path=AXE)
+            bad = 0
+            for screen in SCREENS:
+                page.locator('nav button.gb-nav-item', has_text=screen).first.click(timeout=5000)
+                page.wait_for_timeout(800)
+                found = page.evaluate(RUN_AXE)
+                if found:
+                    bad += 1
+                print('%-16s %s' % (screen, ', '.join(v['id'] for v in found) if found else 'clean'))
+            print('%d/%d screens clean' % (len(SCREENS) - bad, len(SCREENS)))
             page.close()
 
         browser.close()
