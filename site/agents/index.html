@@ -3,8 +3,8 @@
 <title>gasBase — connect your agent</title>
 <meta name="description" content="The exact MCP setup for 19 agents, each with its own config file and syntax.">
 <style>
-:root{--paper:#F8F9FA;--ink:#202124;--ink2:#5F6368;--ink3:#80868B;--line:#DADCE0;--line2:#F1EEE7;
---brand:#1A73E8;--code:#14130F;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace}
+:root{--paper:#F8F9FA;--ink:#202124;--ink2:#5F6368;--ink3:#5F6368;--line:#DADCE0;--line2:#F1EEE7;
+--brand:#1557B0;--code:#14130F;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);
@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 40px;font
     </header>
     <p class="where"><span>Where</span>CLI, or .mcp.json / ~/.claude.json</p>
     <div class="code"><button class="copy" data-t="claude-code">Copy</button>
-      <pre id="claude-code-c">claude mcp add --transport http gasbase {{URL}} \
+      <pre tabindex="0" id="claude-code-c">claude mcp add --transport http gasbase {{URL}} \
   --header &quot;Authorization: Bearer {{KEY}}&quot;</pre></div>
     <p class="note">`type` is required in JSON — a bare `url` is treated as stdio and skipped.</p>
     <p class="src">docs · <span>code.claude.com/docs/en/mcp</span></p>
@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 40px;font
     </header>
     <p class="where"><span>Where</span>~/.codex/config.toml</p>
     <div class="code"><button class="copy" data-t="codex">Copy</button>
-      <pre id="codex-c">[mcp_servers.gasbase]
+      <pre tabindex="0" id="codex-c">[mcp_servers.gasbase]
 url = &quot;{{URL}}&quot;
 http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     <p class="note">No `type` key — a `url` implies Streamable HTTP.</p>
@@ -145,7 +145,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>~/.copilot/mcp-config.json  (or `/mcp add`)</p>
     <div class="code"><button class="copy" data-t="copilot-cli">Copy</button>
-      <pre id="copilot-cli-c">{
+      <pre tabindex="0" id="copilot-cli-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;type&quot;: &quot;http&quot;,
@@ -166,7 +166,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>~/.gemini/settings.json</p>
     <div class="code"><button class="copy" data-t="gemini">Copy</button>
-      <pre id="gemini-c">{
+      <pre tabindex="0" id="gemini-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;httpUrl&quot;: &quot;{{URL}}&quot;,
@@ -185,7 +185,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>opencode.jsonc  (or ~/.config/opencode/opencode.json)</p>
     <div class="code"><button class="copy" data-t="opencode">Copy</button>
-      <pre id="opencode-c">{
+      <pre tabindex="0" id="opencode-c">{
   &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
   &quot;mcp&quot;: {
     &quot;servers&quot;: {
@@ -209,7 +209,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>.devin/mcp_config.json  (or ~/.config/devin/mcp_config.json)</p>
     <div class="code"><button class="copy" data-t="devin-cli">Copy</button>
-      <pre id="devin-cli-c">{
+      <pre tabindex="0" id="devin-cli-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;url&quot;: &quot;{{URL}}&quot;,
@@ -229,7 +229,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>~/.pi/agent/mcp.json  (or .pi/mcp.json, after project trust)</p>
     <div class="code"><button class="copy" data-t="pi">Copy</button>
-      <pre id="pi-c">{
+      <pre tabindex="0" id="pi-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;url&quot;: &quot;{{URL}}&quot;,
@@ -248,7 +248,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>$XDG_CONFIG_HOME/muse/settings.json  (or ~/.config/muse/settings.json)</p>
     <div class="code"><button class="copy" data-t="muse">Copy</button>
-      <pre id="muse-c">{
+      <pre tabindex="0" id="muse-c">{
   &quot;schema_version&quot;: 1,
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
@@ -269,7 +269,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>.cursor/mcp.json  (or ~/.cursor/mcp.json)</p>
     <div class="code"><button class="copy" data-t="grok">Copy</button>
-      <pre id="grok-c">{
+      <pre tabindex="0" id="grok-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;url&quot;: &quot;{{URL}}&quot;,
@@ -290,7 +290,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>.cursor/mcp.json  (project) or ~/.cursor/mcp.json</p>
     <div class="code"><button class="copy" data-t="cursor">Copy</button>
-      <pre id="cursor-c">{
+      <pre tabindex="0" id="cursor-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;url&quot;: &quot;{{URL}}&quot;,
@@ -309,7 +309,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>Command Palette → Chat: Open Customizations → MCP Servers</p>
     <div class="code"><button class="copy" data-t="vscode">Copy</button>
-      <pre id="vscode-c">{
+      <pre tabindex="0" id="vscode-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;type&quot;: &quot;http&quot;,
@@ -330,7 +330,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>MCPs panel → Add custom server</p>
     <div class="code"><button class="copy" data-t="windsurf">Copy</button>
-      <pre id="windsurf-c">{
+      <pre tabindex="0" id="windsurf-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;url&quot;: &quot;{{URL}}&quot;,
@@ -350,7 +350,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>~/.config/zed/settings.json → context_servers</p>
     <div class="code"><button class="copy" data-t="zed">Copy</button>
-      <pre id="zed-c">{
+      <pre tabindex="0" id="zed-c">{
   &quot;context_servers&quot;: {
     &quot;gasbase&quot;: {
       &quot;url&quot;: &quot;{{URL}}&quot;,
@@ -369,7 +369,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>~/.gemini/config/mcp_config.json  (or &lt;workspace&gt;/.agents/mcp_config.json)</p>
     <div class="code"><button class="copy" data-t="antigravity">Copy</button>
-      <pre id="antigravity-c">{
+      <pre tabindex="0" id="antigravity-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;serverUrl&quot;: &quot;{{URL}}&quot;,
@@ -389,7 +389,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>Cline panel → MCP Servers → Configure → Configure MCP Servers</p>
     <div class="code"><button class="copy" data-t="cline">Copy</button>
-      <pre id="cline-c">{
+      <pre tabindex="0" id="cline-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;type&quot;: &quot;streamableHttp&quot;,
@@ -411,7 +411,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>Global mcp_settings.json or project .roo/mcp.json</p>
     <div class="code"><button class="copy" data-t="roo">Copy</button>
-      <pre id="roo-c">{
+      <pre tabindex="0" id="roo-c">{
   &quot;mcpServers&quot;: {
     &quot;gasbase&quot;: {
       &quot;type&quot;: &quot;streamable-http&quot;,
@@ -433,7 +433,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>~/.continue/config.yaml</p>
     <div class="code"><button class="copy" data-t="continue">Copy</button>
-      <pre id="continue-c">mcpServers:
+      <pre tabindex="0" id="continue-c">mcpServers:
   - name: gasbase
     type: streamable-http
     url: &quot;{{URL}}&quot;
@@ -453,7 +453,7 @@ http_headers = { Authorization = &quot;Bearer {{KEY}}&quot; }</pre></div>
     </header>
     <p class="where"><span>Where</span>Settings → Connectors → Add → Add custom connector</p>
     <div class="code"><button class="copy" data-t="claude-app">Copy</button>
-      <pre id="claude-app-c">URL:            {{URL}}
+      <pre tabindex="0" id="claude-app-c">URL:            {{URL}}
 Sign-in method: API key
 Send as:        Authorization: Bearer
 Key:            {{KEY}}</pre></div>
@@ -468,7 +468,7 @@ Key:            {{KEY}}</pre></div>
     </header>
     <p class="where"><span>Where</span>Plugins tab → Connect, or desktop app → Settings → MCP servers</p>
     <div class="code"><button class="copy" data-t="chatgpt">Copy</button>
-      <pre id="chatgpt-c">Name:      gasbase
+      <pre tabindex="0" id="chatgpt-c">Name:      gasbase
 Transport: Streamable HTTP
 URL:       {{URL}}
 Auth:      OAuth (&quot;Connect&quot;)</pre></div>
@@ -483,7 +483,7 @@ Auth:      OAuth (&quot;Connect&quot;)</pre></div>
     </header>
     <p class="where"><span>Where</span>Connectors</p>
     <div class="code"><button class="copy" data-t="mistral">Copy</button>
-      <pre id="mistral-c">Add a connector → MCP server
+      <pre tabindex="0" id="mistral-c">Add a connector → MCP server
 URL:  {{URL}}
 Auth: Bearer {{KEY}}</pre></div>
     <p class="note">Connector-based; verify header support in your workspace before relying on it.</p>
