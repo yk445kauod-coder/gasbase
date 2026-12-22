@@ -210,6 +210,24 @@ function rowsQuery_(pid, name, opts) {
   return { rows: rows, total: total, table: name, columns: meta.columns };
 }
 
+/* Count matching rows without shipping them to the caller. Shares rowsList_'s
+   auth and RLS scope, so a count can never reveal rows the caller cannot read. */
+function rowsCount_(pid, p, ctx) {
+  requireProject_(pid);
+  if (!canRead_(pid, p.table, ctx)) {
+    var _m = tableMeta_(pid, p.table);
+    throw new Error('Forbidden: cannot read "' + p.table + '" (role=' + ctx.role + ' read=' + _m.read + ' rls=' + _m.rls + ')');
+  }
+  var q = merge_({}, p);
+  var scope = rlsScope_(pid, p.table, ctx, false);
+  if (scope) q.where = scopeWhere_(scope, p.where);
+  q.limit = 1;
+  q.offset = 0;
+  delete q.select;
+  delete q.expand;
+  return { table: p.table, count: rowsQuery_(pid, p.table, q).total };
+}
+
 function rowsInsert_(pid, name, input, actor) {
   tableMeta_(pid, name);
   var list = Array.isArray(input) ? input : [input];

@@ -287,6 +287,7 @@ var HANDLERS = {
 
   /* rows */
   rows: function (p, ctx, pid) { return rowsList_(pid, p, ctx); },
+  rowCount: function (p, ctx, pid) { return rowsCount_(pid, p, ctx); },
   rowInsert: function (p, ctx, pid) {
     requireProject_(pid);
     if (!canWrite_(pid, p.table, ctx)) throw new Error('Forbidden: cannot write "' + p.table + '"');
