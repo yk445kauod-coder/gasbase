@@ -2299,7 +2299,7 @@ function SettingsPage({ ctx }) {
         ${stat('Size', (s.bytes / 1048576).toFixed(2), 'MB')}${stat('Users', s.users)}
       </div>
       ${card('Project name', 'بيظهر في القائمة وفي الـ API.', html`<div className='flex gap-2'>
-        <input className=${inputCls} value=${name} onInput=${e => setName(e.target.value)}/>
+        <input className=${inputCls} aria-label='اسم المشروع' value=${name} onInput=${e => setName(e.target.value)}/>
         <${Btn} v='primary' busy=${busy} onClick=${async () => { setBusy(true); await ctx.renameProject(name); setBusy(false); }}>Save<//>
       </div>`)}
       ${card('فحص الاتصال', 'يتأكد إن مجلد المشروع موجود فعلًا في Drive ويصلحه لو مش موجود.', html`<div>
@@ -2813,18 +2813,18 @@ function AgentsPage({ ctx }) {
       <div className='space-y-2'>
         <div className='flex gap-2 items-center'>
           <span className='text-[11px] text-faint w-16 shrink-0'>1 · Endpoint</span>
-          <input readOnly value=${mcpUrl} onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px] bg-panel2'} dir='ltr'/>
-          <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(mcpUrl)}/>
+          <input readOnly value=${mcpUrl} aria-label='MCP endpoint' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px] bg-panel2'} dir='ltr'/>
+          <${Btn} v='ghost' s='sm' icon='copy' title='نسخ' onClick=${() => copy(mcpUrl)}/>
         </div>
         <div className='flex gap-2 items-center'>
           <span className='text-[11px] text-faint w-16 shrink-0'>2 · Key</span>
-          <input readOnly value=${key} onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px] bg-panel2'} dir='ltr'/>
-          <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(key)}/>
+          <input readOnly value=${key} aria-label='API key' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px] bg-panel2'} dir='ltr'/>
+          <${Btn} v='ghost' s='sm' icon='copy' title='نسخ' onClick=${() => copy(key)}/>
         </div>
       </div>
       <div className='mt-2.5 flex flex-wrap gap-2'>
         <${Btn} v='primary' s='sm' icon='copy' onClick=${() => copy('claude mcp add --transport http gasbase ' + mcpUrl + ' --header "Authorization: Bearer ' + key + '"', 'أمر Claude Code جاهز')}>Claude Code command<//>
-        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(JSON.stringify({ mcpServers: { gasbase: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer ' + key } } } }, null, 2), 'إعداد JSON جاهز')}>JSON config<//>
+        <${Btn} v='ghost' s='sm' icon='copy' title='نسخ' onClick=${() => copy(JSON.stringify({ mcpServers: { gasbase: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer ' + key } } } }, null, 2), 'إعداد JSON جاهز')}>JSON config<//>
       </div>
     </div>
 
@@ -2894,7 +2894,7 @@ function AgentsPage({ ctx }) {
         ? JSON.stringify({ servers: { gasbase: { type: 'stdio', command: 'npx', args: ['-y', 'gasbase-mcp'], env: m.mcp.gasbase.env } } }, null, 2)
         : JSON.stringify(m.mcpNpx, null, 2)}</pre>
       <div className='mt-2.5 flex gap-2'>
-        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(tab === 1 ? JSON.stringify({ servers: { gasbase: { type: 'stdio', command: 'npx', args: ['-y', 'gasbase-mcp'], env: m.mcp.gasbase.env } } }, null, 2) : JSON.stringify(m.mcpNpx, null, 2))}>Copy config<//>
+        <${Btn} v='ghost' s='sm' icon='copy' title='نسخ' onClick=${() => copy(tab === 1 ? JSON.stringify({ servers: { gasbase: { type: 'stdio', command: 'npx', args: ['-y', 'gasbase-mcp'], env: m.mcp.gasbase.env } } }, null, 2) : JSON.stringify(m.mcpNpx, null, 2))}>Copy config<//>
         <${Btn} v='bare' s='sm' icon='copy' onClick=${() => copy(JSON.stringify(m.mcp, null, 2))}>Copy the node version<//>
       </div>
     </div>
@@ -2906,7 +2906,7 @@ function AgentsPage({ ctx }) {
       </div>
       <pre dir='auto' className='bg-panel2 border border-line rounded-lg p-3 text-[11.5px] leading-relaxed whitespace-pre-wrap'>${m.prompt}</pre>
       <div className='mt-2.5'>
-        <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(m.prompt)}>Copy request<//>
+        <${Btn} v='ghost' s='sm' icon='copy' title='نسخ' onClick=${() => copy(m.prompt)}>Copy request<//>
       </div>
     </div>
 
@@ -2925,8 +2925,8 @@ function AgentsPage({ ctx }) {
           <h4 className='text-[13px] font-bold'>Hosting</h4>
           <p className='text-muted text-[12px] mt-1 mb-2'>HTML pages from Drive are served from our domain — no Google consent screen.</p>
           <div className='flex gap-2 items-center'>
-            <input readOnly value=${site} onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px] bg-panel2'}/>
-            <${Btn} v='ghost' s='sm' icon='copy' onClick=${() => copy(site)}/>
+            <input readOnly value=${site} aria-label='Site URL' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px] bg-panel2'}/>
+            <${Btn} v='ghost' s='sm' icon='copy' title='نسخ' onClick=${() => copy(site)}/>
           </div>
         </div>
         <div className='bg-panel border border-line rounded-xl p-4'>
@@ -3355,7 +3355,7 @@ function SitesPage({ ctx }) {
                 : 'Publish HTML files or deploy a repository — either way the bytes live in your own Drive.'}
             </p>
             <div className='flex gap-1.5 mt-3'>
-              <input readOnly dir='ltr' value=${base} onFocus=${e => e.target.select()}
+              <input readOnly dir='ltr' value=${base} aria-label='Public link' onFocus=${e => e.target.select()}
                 className=${inputCls + ' font-mono text-[11px]'}/>
               <${Btn} v='bare' s='icon' icon='copy' title='Copy link' onClick=${() => copy(base)}/>
               <a href=${base} target='_blank' rel='noopener'
@@ -3994,14 +3994,14 @@ function SitesPage({ ctx }) {
         <div className='grid sm:grid-cols-2 gap-2.5 mt-3'>
           <${Field} label='Webhook URL'>
             <div className='flex gap-1.5'>
-              <input readOnly dir='ltr' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px]'}
+              <input readOnly dir='ltr' aria-label='Webhook URL' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px]'}
                 value=${(hook && hook.url) || ''}/>
               <${Btn} v='bare' s='icon' icon='copy' title='Copy' onClick=${() => { if (hook) { navigator.clipboard && navigator.clipboard.writeText(hook.url); ctx.toast('Copied'); } }}/>
             </div>
           <//>
           <${Field} label='Secret'>
             <div className='flex gap-1.5'>
-              <input readOnly dir='ltr' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px]'}
+              <input readOnly dir='ltr' aria-label='Webhook secret' onFocus=${e => e.target.select()} className=${inputCls + ' font-mono text-[11px]'}
                 value=${(hook && hook.secret) || ''}/>
               <${Btn} v='bare' s='icon' icon='copy' title='Copy' onClick=${() => { if (hook) { navigator.clipboard && navigator.clipboard.writeText(hook.secret); ctx.toast('Copied'); } }}/>
               <${Btn} v='bare' s='icon' icon='refresh' title='Rotate secret' busy=${hookBusy}
