@@ -15,6 +15,9 @@ from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent
 PAGE = HERE / 'app-harness.html'
 CHROME = os.environ.get('CHROME_PATH', '/usr/bin/chromium')
+LAUNCH = {'args': ['--no-sandbox']}
+if pathlib.Path(CHROME).exists():
+    LAUNCH['executable_path'] = CHROME
 AXE_CANDIDATES = [
     os.environ.get('AXE_PATH', ''),
     '/workspace/.tools/node_modules/axe-core/axe.min.js',
@@ -64,7 +67,7 @@ def main():
         sys.exit('run app-harness.py first')
     failures = 0
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        browser = pw.chromium.launch(**LAUNCH)
 
         print('== layout ==')
         for w, h, label in VIEWPORTS:
@@ -96,6 +99,7 @@ def main():
             for v in found:
                 print('%-28s %-8s x%-3d %s' % (v['id'], v['impact'], v['n'], v['help']))
                 print('    ', v['sample'])
+            failures += len(found)
             print('\n%d violation type(s)' % len(found))
             page.close()
 
@@ -118,6 +122,7 @@ def main():
                 if found:
                     bad += 1
                 print('%-16s %s' % (screen, ', '.join(v['id'] for v in found) if found else 'clean'))
+            failures += bad
             print('%d/%d screens clean' % (len(SCREENS) - bad, len(SCREENS)))
             page.close()
 
