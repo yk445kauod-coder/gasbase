@@ -154,6 +154,26 @@ def main():
         if gone:
             print('PRUNE removed', gone, 'old versions, kept the newest', keep)
 
+    def version_headroom():
+        """Apps Script refuses to create version 201 and the API cannot delete
+        versions, so the only way out is manual. Warn while there is still time."""
+        total, page = 0, None
+        while True:
+            url = 'https://script.googleapis.com/v1/projects/%s/versions?pageSize=100' % sid
+            if page:
+                url += '&pageToken=' + page
+            st, res = call('GET', url, None, tok)
+            if st != 200:
+                return
+            total += len(res.get('versions', []))
+            page = res.get('nextPageToken')
+            if not page:
+                break
+        if total >= 180:
+            print(('WARNING %d/200 versions used. At 200 the project stops '
+                   'accepting new versions and the API cannot delete them - '
+                   'clear some in the editor project history first.') % total)
+
     def version():
         st, ver = call('POST', 'https://script.googleapis.com/v1/projects/%s/versions' % sid,
                        {'description': 'gasBase ' + time.strftime('%Y-%m-%d %H:%M')}, tok)
@@ -201,6 +221,7 @@ def main():
         ok, _ = push('USER_DEPLOYING')
         if not ok:
             raise SystemExit(1)
+        version_headroom()
         vnum = version()
         st4, out4 = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, edge_id),
                          {'deploymentConfig': {'scriptId': sid, 'versionNumber': vnum,
@@ -219,6 +240,7 @@ def main():
     ok, _ = push()
     if not ok:
         raise SystemExit(1)
+    version_headroom()
     vnum = version()
     st3, out = call('PUT', 'https://script.googleapis.com/v1/projects/%s/deployments/%s' % (sid, dep),
                     {'deploymentConfig': {'scriptId': sid, 'versionNumber': vnum,
