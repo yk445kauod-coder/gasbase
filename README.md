@@ -16,11 +16,11 @@ no invoice, no data outside your account.
 ## What the app can access
 
 ```
-https://www.googleapis.com/auth/drive            # full Drive, read and write
-https://www.googleapis.com/auth/drive.file       # files gasBase created
-https://www.googleapis.com/auth/userinfo.email
-https://www.googleapis.com/auth/script.external_request
-https://www.googleapis.com/auth/script.scriptapp
+`https://www.googleapis.com/auth/drive`            # full Drive, read and write
+`https://www.googleapis.com/auth/drive.file`       # files gasBase created
+`https://www.googleapis.com/auth/userinfo.email`
+`https://www.googleapis.com/auth/script.external_request`
+`https://www.googleapis.com/auth/script.scriptapp`
 ```
 
 **gasBase asks for full Drive access.** Be clear-eyed about what that means:
