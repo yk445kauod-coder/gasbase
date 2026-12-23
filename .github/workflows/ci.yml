@@ -40,6 +40,8 @@ jobs:
         run: |
           python3 app/tests/app-harness.py
           python3 app/tests/ui-audit.py
+      - name: Colour ratchet
+        run: python3 app/tests/color-audit.py
       - name: Keyboard audit (focus rings, tab order, names)
         run: python3 app/tests/keyboard-audit.py
       - name: Site audit (axe, every page)
