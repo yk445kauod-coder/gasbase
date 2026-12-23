@@ -77,10 +77,10 @@ const Btn = ({ children, onClick, v = 'ghost', s = 'md', busy, disabled, icon, c
   const base = 'inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-all duration-150 disabled:opacity-40 disabled:pointer-events-none select-none';
   const sz = { sm: 'px-2.5 py-1.5 text-[12px]', md: 'px-3.5 py-2 text-[13px]', icon: 'p-2' }[s];
   const vr = {
-    primary: 'bg-brand text-[#0b1f16] hover:brightness-95 shadow-sm',
+    primary: 'bg-brand text-onbrand hover:brightness-95 shadow-sm',
     ghost: 'border border-line bg-panel text-ink hover:bg-panel2',
     soft: 'bg-panel2 text-ink2 hover:bg-line',
-    danger: 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-[#0b1f16]',
+    danger: 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-onbrand',
     bare: 'text-muted hover:text-ink hover:bg-panel2'
   }[v];
   return html`<button title=${title} onClick=${onClick} disabled=${disabled || busy} className=${base + ' ' + sz + ' ' + vr + ' ' + className}>
@@ -97,7 +97,7 @@ const inputCls = 'w-full rounded-lg border border-line bg-panel px-3 py-2 text-[
 
 const Toasts = ({ items }) => html`<div className='fixed bottom-10 left-5 z-[90] flex flex-col gap-2'>
   ${items.map(t => html`<div key=${t.id} className=${'anim-toast flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-[12.5px] shadow-lg ' +
-      (t.kind === 'err' ? 'bg-brand text-[#0b1f16]' : 'bg-ink text-paper')}>
+      (t.kind === 'err' ? 'bg-brand text-onbrand' : 'bg-ink text-paper')}>
     <${Icon} n=${t.kind === 'err' ? 'alert' : 'check'} c='w-4 h-4'/>
     <span>${t.msg}</span>
   </div>`)}
@@ -754,7 +754,7 @@ function GasAuth({ err, retry, busy }) {
         <div className='text-[13px] text-muted mb-4'>Preparing your workspace in your Google account…</div>`}
       <button type='button' onClick=${() => retry()}
         className=${'w-full h-11 rounded-xl font-semibold text-[13.5px] transition ' +
-          (busy ? 'bg-panel2 text-faint cursor-wait' : 'bg-brand text-[#0b1f16] hover:brightness-95')}>
+          (busy ? 'bg-panel2 text-faint cursor-wait' : 'bg-brand text-onbrand hover:brightness-95')}>
         ${busy ? 'لحظة…' : (err ? 'Try again' : 'متابعة')}
       </button>
       <p className='text-[11px] text-faint mt-4 leading-relaxed'>
@@ -1567,7 +1567,7 @@ function Topbar({ ctx, onMenu }) {
         <${Icon} n='logout' c='w-[19px] h-[19px]'/>
       </button>
       <button onClick=${() => ctx.setView('profile')} title='Profile'
-        className='ms-1 w-9 h-9 grid place-items-center rounded-full bg-brand text-[#0b1f16] text-[12.5px] font-bold'>
+        className='ms-1 w-9 h-9 grid place-items-center rounded-full bg-brand text-onbrand text-[12.5px] font-bold'>
         ${initial}
       </button>
     </div>
@@ -1695,7 +1695,7 @@ function TablesPage({ ctx }) {
           <input value=${ctx.q || ''} onInput=${e => ctx.setQ(e.target.value)} placeholder='Filter rows...'
             className='h-7 !py-0 text-[12px] w-[160px]'/>
           <button onClick=${addRow} disabled=${busy || !ctx.table}
-            className='h-7 px-2.5 rounded bg-brand text-[12px] font-semibold text-[#0b1f16] disabled:opacity-40'>Insert row</button>
+            className='h-7 px-2.5 rounded bg-brand text-[12px] font-semibold text-onbrand disabled:opacity-40'>Insert row</button>
           <button onClick=${() => ctx.exportCsv && ctx.exportCsv()}
             className='h-7 px-2.5 rounded border border-line text-[12px] text-ink2 hover:text-ink'>Export</button>
           <button onClick=${() => ctx.loadRows()}
@@ -3379,7 +3379,7 @@ function SitesPage({ ctx }) {
                 className=${inputCls + ' font-mono text-[11px]'}/>
               <${Btn} v='bare' s='icon' icon='copy' title='Copy link' onClick=${() => copy(base)}/>
               <a href=${base} target='_blank' rel='noopener'
-                className='inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-brand text-[#0b1f16] text-[12px] font-semibold hover:brightness-95'>
+                className='inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-brand text-onbrand text-[12px] font-semibold hover:brightness-95'>
                 <${Icon} n='external' c='w-3.5 h-3.5'/> Open
               </a>
             </div>
