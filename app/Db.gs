@@ -474,3 +474,24 @@ function rowsList_(pid, p, ctx) {
   if (scope) q.where = scopeWhere_(scope, p.where);
   return rowsQuery_(pid, p.table, q);
 }
+
+/* What the caller may do with a table, before it tries. A UI can hide an action
+   instead of firing a request that fails. Answers with the same canRead_ /
+   canWrite_ the real handlers use, so the answer cannot drift from the truth. */
+function rowsCheck_(pid, p, ctx) {
+  requireProject_(pid);
+  var table = p.table;
+  var meta = tableMeta_(pid, table);
+  var read = false, write = false;
+  try { read = !!canRead_(pid, table, ctx); } catch (e) { read = false; }
+  try { write = !!canWrite_(pid, table, ctx); } catch (e) { write = false; }
+  return {
+    table: table,
+    role: ctx.role,
+    read: read,
+    write: write,
+    mode: { read: meta.read || (meta.rls === false ? 'public' : 'auth'),
+            write: meta.write || (meta.rls === false ? 'auth' : 'own') },
+    ownerField: meta.ownerField || OWNER_FIELD
+  };
+}

@@ -290,6 +290,8 @@ var HANDLERS = {
   rows: function (p, ctx, pid) { return rowsList_(pid, p, ctx); },
   rowCount: function (p, ctx, pid) { return rowsCount_(pid, p, ctx); },
   rowAggregate: function (p, ctx, pid) { return rowsAggregate_(pid, p, ctx); },
+  /* what the caller may do with this table, so a UI can ask first */
+  rowCheck: function (p, ctx, pid) { return rowsCheck_(pid, p, ctx); },
   /* Remote Config: read is public (an app needs it before login), write is not */
   remoteConfig: function (p, ctx, pid) { return remoteConfigGet_(pid); },
   remoteConfigSet: function (p, ctx, pid) { return remoteConfigSet_(pid, p, ctx); },
