@@ -19,12 +19,14 @@
   --line:46 46 46; --ink:250 250 250; --ink2:180 180 180; --muted:158 158 158; --faint:140 140 140;
   --brand:62 207 142; --success:62 207 142;
   --tint:20 45 35; --warn:250 178 50; --danger:244 63 94;
+  --on-brand:11 31 22;
 }
 .dark{
   --paper:18 18 18; --panel:26 26 26; --panel2:32 32 32;
   --line:46 46 46; --ink:250 250 250; --ink2:180 180 180; --muted:158 158 158; --faint:140 140 140;
   --brand:62 207 142; --success:62 207 142;
   --tint:20 45 35; --warn:250 178 50; --danger:244 63 94;
+  --on-brand:11 31 22;
 }
 html,body{height:100%}
 body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));
@@ -169,6 +171,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:rgb(var(--bran
           ink:'rgb(var(--ink) / <alpha-value>)', ink2:'rgb(var(--ink2) / <alpha-value>)',
           muted:'rgb(var(--muted) / <alpha-value>)', faint:'rgb(var(--faint) / <alpha-value>)',
           brand:'rgb(var(--brand) / <alpha-value>)', success:'rgb(var(--success) / <alpha-value>)',
+          onbrand:'rgb(var(--on-brand) / <alpha-value>)',
           tint:'rgb(var(--tint) / <alpha-value>)', danger:'rgb(var(--danger) / <alpha-value>)', warn:'rgb(var(--warn) / <alpha-value>)'
         },
         fontFamily: {
