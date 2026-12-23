@@ -1661,7 +1661,7 @@ function TablesPage({ ctx }) {
   const pick = t => { ctx.setTable(t.name || t); };
 
   return html`<div className='flex h-full min-h-0'>
-    <aside className='w-[210px] shrink-0 border-e border-line flex flex-col min-h-0 bg-panel'>
+    <aside className='hidden md:flex w-[210px] shrink-0 border-e border-line flex-col min-h-0 bg-panel'>
       <div className='p-2 border-b border-line'>
         <input value=${tq} onInput=${e => setTq(e.target.value)} placeholder='Search tables...'
           className='w-full h-7 !py-0 text-[12px]'/>
@@ -1683,8 +1683,13 @@ function TablesPage({ ctx }) {
     </aside>
 
     <section className='flex-1 min-w-0 flex flex-col min-h-0'>
-      <div className='h-[38px] shrink-0 flex items-center gap-2 px-3 border-b border-line'>
-        <span className='mono text-[13px] font-medium' dir='ltr'>${ctx.table || '-'}</span>
+      <div className='min-h-[38px] shrink-0 flex items-center gap-2 px-3 py-1.5 border-b border-line flex-wrap'>
+        <select value=${ctx.table || ''} onChange=${e => ctx.setTable(e.target.value)} aria-label='Table'
+          className='md:hidden h-7 !py-0 text-[12px] max-w-[120px] shrink-0'>
+          <option value=''>Table…</option>
+          ${list.map(t => html`<option key=${t.name} value=${t.name}>${t.name}</option>`)}
+        </select>
+        <span className='hidden md:inline mono text-[13px] font-medium' dir='ltr'>${ctx.table || '-'}</span>
         <span className='text-[11px] text-faint mono'>${ctx.total != null ? ctx.total : rows.length} rows</span>
         <div className='ms-auto flex items-center gap-1.5'>
           <input value=${ctx.q || ''} onInput=${e => ctx.setQ(e.target.value)} placeholder='Filter rows...'
