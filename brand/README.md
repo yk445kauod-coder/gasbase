@@ -23,7 +23,7 @@ it is the identity layer.
 
 ## Mark
 
-Four tiles of a sheet: three outline cells and one filled, the row you can actually control.
+Bespoke construction, drawn for this project only: A database cylinder whose front face is a Drive triangle: your data, in your own Drive.
 
 ## Rules
 
