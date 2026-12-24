@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="gasbase">
+  <rect width="128" height="128" rx="26" fill="#0b0f14"/>
+  <g fill="none" stroke="#22c55e" stroke-width="10" stroke-linejoin="round">
+      <rect x="24" y="24" width="36" height="36" rx="8"/>
+      <rect x="68" y="24" width="36" height="36" rx="8"/>
+      <rect x="24" y="68" width="36" height="36" rx="8"/>
+    </g>
+    <rect x="68" y="68" width="36" height="36" rx="8" fill="#86efac"/>
+</svg>

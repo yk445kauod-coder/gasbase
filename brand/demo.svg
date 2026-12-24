@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="gasbase animated brand preview">
+  <rect width="640" height="360" rx="20" fill="#0b0f14"/>
+  <g opacity="0.12" stroke="#22c55e" stroke-width="1">
+    <path d="M0 120 H640 M0 240 H640"/>
+  </g>
+  <g transform="translate(48 112) scale(1.05)">
+    <g>
+      <g fill="none" stroke="#22c55e" stroke-width="10" stroke-linejoin="round">
+      <rect x="24" y="24" width="36" height="36" rx="8"/>
+      <rect x="68" y="24" width="36" height="36" rx="8"/>
+      <rect x="24" y="68" width="36" height="36" rx="8"/>
+    </g>
+    <rect x="68" y="68" width="36" height="36" rx="8" fill="#86efac"/>
+      <animateTransform attributeName="transform" type="translate" values="0 8; 0 0; 0 0; 0 8" dur="4s" repeatCount="indefinite" keyTimes="0;0.15;0.85;1" calcMode="spline" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.2 0.8 0.2 1"/>
+    </g>
+  </g>
+  <circle cx="112" cy="176" r="54" fill="none" stroke="#22c55e" stroke-opacity="0.35">
+    <animate attributeName="r" values="54;70;54" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="stroke-opacity" values="0.35;0;0.35" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="208" y="160" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="42" font-weight="700" fill="#f8fafc">gasbase</text>
+  <text x="210" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#22c55e">a backend in your own Drive</text>
+  <rect x="210" y="216" width="120" height="4" rx="2" fill="#22c55e" opacity="0.8">
+    <animate attributeName="width" values="0;220;220;0" dur="4s" repeatCount="indefinite"/>
+  </rect>
+  <text x="210" y="262" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#94a3b8">Tables, auth, row-level security and REST.</text>
+  <text x="210" y="284" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#94a3b8">No server to rent, no database to babysit.</text>
+  <text x="592" y="334" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">animated brand preview</text>
+</svg>

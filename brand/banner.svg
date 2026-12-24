@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="gasbase - a backend in your own Drive">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f14"/>
+      <stop offset="1" stop-color="#151c26"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g opacity="0.13" stroke="#22c55e" stroke-width="1">
+    <path d="M0 160 H1280 M0 320 H1280 M0 480 H1280"/>
+    <path d="M320 0 V640 M640 0 V640 M960 0 V640"/>
+  </g>
+  <g transform="translate(88 128) scale(2.5)">
+    <g fill="none" stroke="#22c55e" stroke-width="10" stroke-linejoin="round">
+      <rect x="24" y="24" width="36" height="36" rx="8"/>
+      <rect x="68" y="24" width="36" height="36" rx="8"/>
+      <rect x="24" y="68" width="36" height="36" rx="8"/>
+    </g>
+    <rect x="68" y="68" width="36" height="36" rx="8" fill="#86efac"/>
+  </g>
+  <text x="432" y="300" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="92" font-weight="700" letter-spacing="-2" fill="#f8fafc">gasbase</text>
+  <text x="436" y="356" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="26" fill="#22c55e">a backend in your own Drive</text>
+  <text x="436" y="408" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#94a3b8">Tables, auth, row-level security and REST.</text>
+  <text x="436" y="442" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#94a3b8">No server to rent, no database to babysit.</text>
+  <rect x="364" y="470" width="64.0" height="38" rx="19" fill="none" stroke="#22c55e" stroke-opacity="0.45"/>
+  <text x="380" y="495" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#22c55e">HTML</text>
+  <rect x="442.0" y="470" width="53.5" height="38" rx="19" fill="none" stroke="#22c55e" stroke-opacity="0.45"/>
+  <text x="458.0" y="495" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#22c55e">MIT</text>
+  <rect x="509.5" y="470" width="137.5" height="38" rx="19" fill="none" stroke="#22c55e" stroke-opacity="0.45"/>
+  <text x="525.5" y="495" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#22c55e">open source</text>
+  <text x="88" y="588" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#64748b">github.com/yk445kauod-coder/gasbase</text>
+</svg>
