@@ -1,7 +1,5 @@
 # gasBase
 
-<p align="center"><img src="brand/banner.svg" alt="gasbase - a backend in your own Drive" width="100%"></p>
-
 A full backend on your own Google Drive — tables, auth, row-level security,
 storage, hosting, SQL and MCP agents — with a Firebase-style console. No server,
 no invoice, no data outside your account.

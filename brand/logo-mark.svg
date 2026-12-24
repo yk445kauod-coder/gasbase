@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="gasbase">
-  <rect width="128" height="128" rx="26" fill="#0b0f14"/>
-  <ellipse cx="64" cy="36" rx="34" ry="11" fill="none" stroke="#22c55e" stroke-width="8"/>
-    <path d="M30 36 V90 A34 11 0 0 0 98 90 V36" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
-    <path d="M64 58 L82 88 H46 Z" fill="#86efac"/>
-</svg>
