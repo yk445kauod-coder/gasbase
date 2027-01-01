@@ -112,6 +112,18 @@ Drive يكلّف ~2–4 ثوانٍ لكل عملية كتابة. تحسينات 
 - **النطاق المخصص**: CNAME إلى Cloudflare Worker (خطة مجانية) يمرّر الطلبات إلى الـ `/exec`.
 - **النشر**: كل حفظ = نسخة جديدة تلقائيًا؛ لا حاجة لـ CI.
 
+**مشروع جديد من الصفر** (بدل تحديث مشروع موجود):
+
+```bash
+python3 app/new_app.py --title "gasBase egytronic" --dry-run   # يعرض الخطة
+python3 app/new_app.py --title "gasBase egytronic"            # ينشئ وينشر
+python3 app/new_app.py --title "gasBase egytronic" --adopt    # ويخلّي deploy.py يحدّثه بعد كده
+```
+
+بيعمل: `POST /projects` → `PUT /content` → `POST /versions` → `POST /deployments`،
+وبيطبع رابط `/exec`. نفس `app/.secrets` اللي `deploy.py` بيقرأها، والتوكن لازم
+يكون فيه `script.projects` و`script.deployments`.
+
 ## الحدود
 
 - 6 دقائق لكل تنفيذ، ~18MB للجدول الواحد، حصة Drive اليومية.
