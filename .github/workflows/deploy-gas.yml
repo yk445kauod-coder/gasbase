@@ -66,6 +66,14 @@ jobs:
         if: steps.gate.outputs.ready == 'true'
         run: python3 app/deploy.py
 
+      # gasbase.pages.dev is served by site/_worker.js, which proxies to the EDGE
+      # deployment — not the production one the step above just moved. Without
+      # this the site keeps serving the previous version and a merge looks
+      # deployed when it is not.
+      - name: Move the edge the site actually calls
+        if: steps.gate.outputs.ready == 'true'
+        run: python3 app/deploy.py --edge
+
       - name: Clean up
         if: always()
         run: rm -rf app/.secrets
