@@ -12,6 +12,23 @@
 var S3_MAX_OBJECT = 20 * 1024 * 1024;
 var S3_BUCKET_RX = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
 
+/**
+ * Bucket names are Drive folder names, so they have to be safe on both sides:
+ * lowercase, no spaces, no path separators, 3-63 characters. Everything that
+ * touches a bucket goes through here, which is why its absence broke every
+ * object call with "s3BucketCheck_ is not defined".
+ */
+function s3BucketCheck_(name) {
+  var b = String(name === undefined || name === null ? '' : name).trim().toLowerCase();
+  if (!b) throw new Error('Missing "bucket"');
+  if (b.length < 3) throw new Error('Bucket name is too short (min 3 chars)');
+  if (b.length > 63) throw new Error('Bucket name is too long (max 63 chars)');
+  if (!S3_BUCKET_RX.test(b)) {
+    throw new Error('Bucket name must start and end with a letter or digit and contain only a-z, 0-9, dot, dash or underscore');
+  }
+  return b;
+}
+
 function objectsDir_(pid) { return sub_(projectFolder_(pid), 'objects'); }
 function bucketDir_(pid, bucket) { return sub_(objectsDir_(pid), bucket); }
 
