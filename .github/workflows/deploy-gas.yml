@@ -1,0 +1,71 @@
+name: Deploy to Apps Script
+
+# app/deploy.py pushes every .gs and both HTML files, then moves the deployment
+# to a new version. It needs two things this repository cannot commit:
+# GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (OAuth client) and a refresh token.
+# Add them once under Settings → Secrets and variables → Actions:
+#
+#   GASBASE_ENV        the body of app/.secrets/gasbase.env
+#   GAS_TOKEN_JSON     the body of app/.secrets/gas_token.json
+#
+# Until they exist the job says so and exits green, so a missing secret never
+# blocks a merge.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**.gs'
+      - 'app/*.html'
+      - 'app/appsscript.json'
+      - 'app/deploy.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-gas
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the deployment secrets
+        id: gate
+        env:
+          GASBASE_ENV: ${{ secrets.GASBASE_ENV }}
+          GAS_TOKEN_JSON: ${{ secrets.GAS_TOKEN_JSON }}
+        run: |
+          if [ -z "$GASBASE_ENV" ] || [ -z "$GAS_TOKEN_JSON" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GASBASE_ENV or GAS_TOKEN_JSON is missing — skipping the deploy."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write .secrets
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          GASBASE_ENV: ${{ secrets.GASBASE_ENV }}
+          GAS_TOKEN_JSON: ${{ secrets.GAS_TOKEN_JSON }}
+        run: |
+          mkdir -p app/.secrets
+          printf '%s\n' "$GASBASE_ENV" > app/.secrets/gasbase.env
+          printf '%s\n' "$GAS_TOKEN_JSON" > app/.secrets/gas_token.json
+          chmod 600 app/.secrets/*
+
+      - name: Push and redeploy
+        if: steps.gate.outputs.ready == 'true'
+        run: python3 app/deploy.py
+
+      - name: Clean up
+        if: always()
+        run: rm -rf app/.secrets
