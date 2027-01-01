@@ -419,7 +419,9 @@ function matches_(row, where) {
     if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
       var ops = Object.keys(cond);
       for (var j = 0; j < ops.length; j++) {
-        var op = ops[j], t = cond[op];
+        // The docs advertise contains / gt / in; the switch wants $contains / $gt /
+        // $in. Accept both so a filter cannot fail silently by matching nothing.
+        var op = String(ops[j]).charAt(0) === '$' ? ops[j] : '$' + ops[j], t = cond[ops[j]];
         switch (op) {
           case '$eq': if (value !== t) return false; break;
           case '$ne': if (value === t) return false; break;
